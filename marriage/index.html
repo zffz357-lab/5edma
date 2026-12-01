@@ -76,22 +76,24 @@
 <div class="notice">التسجيل والتفعيل غير متصلين بقاعدة البيانات بعد. لا تدخل كلمة مرورك الحقيقية في هذه المعاينة.</div>
 <button class="primary-btn full" type="submit">متابعة</button></form></div>
 
-<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" onsubmit="submitDemo(event,'request')">
+<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitDemo(event,'request')">
 <button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
 <div class="form-grid">
-<label>العمر<input type="number" min="18" max="90" required></label>
-<label>المهنة<input required placeholder="المهنة"></label>
-<label>المدينة / المنطقة<input required placeholder="مثلاً: دمشق"></label>
-<label>الطائفة<select><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
-<label>الطائفة المطلوبة<select><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
-<label>العمر المطلوب من / إلى<div class="age-range"><input type="number" min="18" placeholder="من"><input type="number" min="18" placeholder="إلى"></div></label>
-<label class="full-field">نبذة عن صاحب الطلب<textarea rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
-<label class="full-field">مواصفات الشريك المطلوب<textarea rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
-<label>طريقة التواصل<select><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
-<label>مرجع تحويل شام كاش (اختياري)<input placeholder="رقم مرجع التحويل"></label>
+<label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
+<label>العمر<input name="age" type="number" min="18" max="90" required></label>
+<label>المهنة<input name="job" required placeholder="المهنة"></label>
+<label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
+<label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
+<label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
+<label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label>طريقة التواصل<select name="contact"><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+<label>مرجع تحويل شام كاش (اختياري)<input name="payment_ref" placeholder="رقم مرجع التحويل"></label>
 </div>
-<div class="notice">نشر الطلب مدفوع حسب تسعيرة الإدارة. أرسل الطلب للمراجعة؛ لن يظهر قبل الموافقة والتحقق من الدفع.</div>
-<button class="primary-btn full" type="submit">إرسال للمراجعة (تجريبي)</button></form></div>
+<label>نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label>
+<div class="notice">سيتم إرسال بياناتك إلى إدارة خدمة عبر واتساب. لا يُنشر طلبك إلا بعد مراجعته وموافقتك والتحقق من الدفع عند الحاجة.</div>
+<button class="primary-btn full" type="submit">إرسال الطلب عبر واتساب</button></form></div>
 
 <div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">الدفع عبر شام كاش وتفعيل الاشتراك بعد مراجعة الإدارة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
 <script src="js/app.js"></script>
