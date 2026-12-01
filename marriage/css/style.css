@@ -94,3 +94,35 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
  .section{padding:0 13px}
  .trust-strip{margin:30px 12px;grid-template-columns:1fr}
 }
+
+/* Unified user interface additions */
+.top-actions,.hero-actions{display:flex;align-items:center;gap:10px}
+.ghost-btn,.outline-btn{border:1px solid #dce1ea;background:#fff;border-radius:12px;padding:9px 15px;color:var(--navy);font-weight:bold}
+.outline-btn{background:transparent;color:#fff;border-color:#ffffff70}
+.hero-actions{flex-wrap:wrap}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.filters label,.form-grid>label{display:block;font-size:12px;font-weight:bold;color:#46516a}
+.filters input,.filters select,.form-grid input,.form-grid select,.form-grid textarea{display:block;width:100%;margin-top:5px;border:1px solid #dfe3eb;border-radius:10px;padding:10px;background:#fff;font:inherit;font-size:13px;color:#253047}
+.offer-card[hidden]{display:none}
+.how{margin-top:50px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.steps article{background:#fff;border:1px solid #eceef3;border-radius:16px;padding:18px}
+.steps article>b{color:var(--gold);font-size:23px}
+.steps h3{font-size:15px;margin:5px 0}
+.steps p{font-size:12px;color:var(--muted);margin:0}
+.gender-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gender-options label{border:1px solid #dfe3eb;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+.check-line{display:flex!important;align-items:center;gap:8px;font-weight:normal!important}
+.check-line input{width:auto}
+.wide-modal{width:min(100%,650px);max-height:90vh;overflow:auto}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full-field{grid-column:1/-1}
+.age-range{display:flex;gap:8px}
+.modal input,.modal textarea,.modal select{font-family:inherit}
+@media(max-width:700px){
+ .top-actions{gap:5px}.top-actions button{font-size:11px;padding:8px}
+ .filters,.steps{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .full-field{grid-column:auto}
+ .hero-actions{align-items:stretch}
+}
