@@ -126,3 +126,34 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
  .full-field{grid-column:auto}
  .hero-actions{align-items:stretch}
 }
+
+/* Real marriage cards, private statistics and featured banners */
+.real-offer{display:block;position:relative;padding:17px;border-radius:19px;overflow:hidden}
+.real-offer.free-offer{background:linear-gradient(145deg,#fff,#f2ebf8);border-color:#e2d5ee}
+.real-offer.women-vip{background:linear-gradient(145deg,#fff7fa,#f7dce9);border:1px solid #e8b6cc}
+.real-offer.men-vip{background:linear-gradient(145deg,#f5f9ff,#dceaff);border:1px solid #b7ccec}
+.offer-top{display:flex;align-items:center;gap:12px;min-width:0}
+.offer-top .avatar{display:grid;place-items:center;font-size:30px;background:#eee7f6;color:#745a94;border-radius:16px}
+.women-vip .avatar{background:#f4d5e3;color:#a34870}
+.men-vip .avatar{background:#d7e6fb;color:#285d9d}
+.offer-kind{font-size:10px;font-weight:bold;color:#806298}
+.women-vip .offer-kind{color:#a34870}
+.men-vip .offer-kind{color:#285d9d}
+.offer-info h3{margin:2px 0;font-size:16px}
+.offer-info p{margin:0;font-size:11px;color:#778096}
+.admin-sticker{font-size:10px;color:white;padding:6px 9px;border-radius:10px;white-space:nowrap}
+.offer-details{margin:14px 0 10px;padding:12px;border-radius:12px;background:#ffffffa8}
+.offer-details p{font-size:12px;margin:5px 0;line-height:1.8}
+.offer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #00000012;padding-top:10px}
+.like-button{border:1px solid #e9c2d1;background:#fff;color:#b34872;border-radius:20px;padding:7px 13px;font-size:12px}
+.like-button.liked{background:#b34872;color:#fff}
+.owner-stats{font-size:11px;color:#28734e;font-weight:bold}
+.private-hint{font-size:10px;color:#8990a0}
+.featured-banners{display:grid;gap:9px;margin:14px 0}
+.featured-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 18px;border-radius:15px;color:#fff;background:linear-gradient(110deg,var(--banner-color),#30243c);box-shadow:0 7px 20px #00000012}
+.featured-banner b{font-size:14px}
+.featured-banner small{margin-right:auto;font-size:11px}
+.featured-banner span{font-size:11px;background:#ffffff25;padding:5px 9px;border-radius:20px}
+.banner-moving{animation:bannerGlow 3s ease-in-out infinite alternate}
+@keyframes bannerGlow{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(-3px);filter:brightness(1.12)}}
+@media(max-width:700px){.offer-footer{justify-content:space-between}.private-hint{width:100%}.featured-banner{gap:7px}.featured-banner small{width:100%;margin:0}}
