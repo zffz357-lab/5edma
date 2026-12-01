@@ -47,15 +47,9 @@
 </section>
 
 <section class="section list-section" id="listSection">
-<div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">نماذج من الطلبات العادية</h2></div><span class="count" id="resultCount">مثالان توضيحيان</span></div>
-<div class="filters">
-<label>المنطقة<select id="cityFilter" onchange="applyFilters()"><option value="">كل المناطق</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>اللاذقية</option></select></label>
-<label>العمر<select id="ageFilter" onchange="applyFilters()"><option value="">كل الأعمار</option><option value="18-25">18–25</option><option value="26-35">26–35</option><option value="36-45">36–45</option><option value="46-99">46 فما فوق</option></select></label>
-<label>المهنة<input id="jobFilter" placeholder="ابحث بالمهنة" oninput="applyFilters()"></label>
-</div>
-<div class="cards" id="offerCards"></div><div class="offer-info"><span class="sample">نموذج توضيحي</span><h3>طلب زواج عادي</h3><p>العمر: 29 سنة · المهنة: مهندس</p><p>المنطقة: دمشق</p></div><span class="free-tag">عادي</span></article>
-<article class="offer-card" data-city="ريف دمشق" data-age="32" data-job="موظف"><div class="avatar">♂</div><div class="offer-info"><span class="sample">نموذج توضيحي</span><h3>طلب زواج عادي</h3><p>العمر: 32 سنة · المهنة: موظف</p><p>المنطقة: ريف دمشق</p></div><span class="free-tag">عادي</span></article>
-</div>
+<div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
+
+<div class="cards" id="offerCards"></div>
 <p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
 </section>
 
@@ -68,8 +62,8 @@
 
 <div class="modal-backdrop" id="loginModal"><form class="modal">
 <button type="button" class="close" onclick="closeModal('loginModal')">×</button><div class="modal-symbol">💍</div><h2>إنشاء حساب / تسجيل الدخول</h2><p>حساب خاص بقسم الزواج فقط.</p>
-<label>رقم الهاتف</label><input id="phone" type="tel" required placeholder="رقم الهاتف">
-<label>كلمة المرور</label><input id="password" type="password" minlength="8" required placeholder="8 أحرف أو أرقام على الأقل">
+<label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="09[0-9]{8}" autocomplete="tel" required placeholder="09xxxxxxxx">
+<label>كلمة المرور</label><input id="password" type="password" minlength="6" required placeholder="كلمة المرور — 6 أحرف على الأقل">
 <label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ♂ ذكر</label><label><input type="radio" name="gender" value="female" required> ♀ أنثى</label></div>
 <label class="check-line"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
 <div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>

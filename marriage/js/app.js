@@ -9,8 +9,18 @@ let currentCategory = 'free';
 let currentRequests = [];
 let authMode = 'register';
 
+function normalizePhone(phone) {
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  const persian = '۰۱۲۳۴۵۶۷۸۹';
+  return String(phone || '')
+    .replace(/[٠-٩]/g, d => String(arabic.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String(persian.indexOf(d)))
+    .replace(/\D/g, '');
+}
+
 function phoneEmail(phone) {
-  return 'u' + phone.replace(/\D/g, '') + '@members.5edma.app';
+  const digits = normalizePhone(phone);
+  return 'u' + digits + '@example.com';
 }
 
 function authMessage(message, error = false) {
@@ -65,12 +75,12 @@ async function submitAuth(event) {
   event.preventDefault();
   if (!marriageDB) return authMessage('تعذر الاتصال بقاعدة البيانات.', true);
 
-  const phone = document.getElementById('phone').value.trim();
+  const phone = normalizePhone(document.getElementById('phone').value);
   const password = document.getElementById('password').value;
-  if (phone.replace(/\D/g, '').length < 8)
-    return authMessage('يرجى إدخال رقم هاتف صحيح.', true);
-  if (password.length < 8)
-    return authMessage('كلمة المرور يجب ألا تقل عن 8 أحرف.', true);
+  if (!/^09\d{8}$/.test(phone))
+    return authMessage('رقم الهاتف يجب أن يتكون من 10 أرقام ويبدأ بـ 09.', true);
+  if (password.length < 6)
+    return authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.', true);
 
   const submit = document.querySelector('#loginModal [type="submit"]');
   submit.disabled = true;
