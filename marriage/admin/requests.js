@@ -19,6 +19,12 @@
   #marriageRequestsAdmin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
   #marriageRequestsAdmin .stat{background:#f5f0f8;padding:12px;text-align:center;border-radius:9px}
   #marriageRequestsAdmin .stat b{display:block;font-size:23px;color:#684782}
+  #marriageRequestsAdmin .badge-choices{display:flex;flex-wrap:wrap;gap:9px;padding:10px;background:#faf7fc;border-radius:10px}
+  #marriageRequestsAdmin .badge-choice{display:flex;align-items:center;gap:7px;border:1px solid #e5dce9;border-radius:9px;padding:7px;background:white}
+  #marriageRequestsAdmin .badge-choice input[type=checkbox]{width:auto;margin:0}
+  #marriageRequestsAdmin .badge-choice input[type=color]{width:34px;height:30px;padding:2px;margin:0}
+  #marriageRequestsAdmin .admin-badges-preview{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+  #marriageRequestsAdmin .admin-badges-preview span{padding:4px 8px;border-radius:15px;color:white;font-size:12px}
   `;
   document.head.appendChild(style);
 
@@ -61,8 +67,10 @@
           <label>العمر المطلوب إلى<input id="raTo" type="number" min="18"></label>
           <label>طريقة التواصل<select id="raContact"><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
           <label>المستوى المادي<select id="raFinancial"><option>متوسط</option><option>فقير</option><option>غني</option></select></label>
-          <label>الشارة الإدارية<input id="raBadge" placeholder="⭐ مميز أو 💎 اختيار خاص"></label>
-          <label>لون الشارة<input id="raColor" type="color" value="#b99b62"></label>
+          <div style="grid-column:1/-1">
+            <label>الشارات الإدارية — يمكنك اختيار أكثر من شارة، وتغيير لون كل واحدة</label>
+            <div id="raBadgeChoices" class="badge-choices">جارٍ تحميل مكتبة الشارات...</div>
+          </div>
           <label>نوع البنر<select id="raBanner"><option value="none">بدون</option><option value="static">ثابت</option><option value="carousel">متحرك</option></select></label>
           <label>أولوية البنر<input id="raPriority" type="number" min="0" value="0"></label>
           <label>بداية النشر<input id="raStarts" type="datetime-local"></label>
@@ -89,6 +97,8 @@
       <div id="raList">جارٍ التحميل...</div>
       <div id="raLikesBox"></div>`;
     el('dashboard').appendChild(root);
+    await loadBadgeLibrary();
+    renderBadgeChoices([]);
 
     el('raForm').addEventListener('submit',save);
     el('raCancel').onclick = resetForm;
@@ -147,9 +157,80 @@
     el('raList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
   }
 
+
+  let badgeLibrary = [];
+
+  async function loadBadgeLibrary(){
+    const defaults = [
+      ['⭐','مميز','#d4a017'],['💎','اختيار خاص','#36a6c8'],
+      ['👑','VIP','#b78b22'],['🌹','موصى به','#d65b91'],
+      ['✨','فرصة مميزة','#a477d1'],['💍','جاد بالزواج','#b58a62'],
+      ['❤️','قلب طيب','#df5268'],['🏆','عرض استثنائي','#c18b32'],
+      ['🌟','نجم القسم','#e4a52e'],['🕊️','زواج بالحلال','#6c9e91'],
+      ['🔥','طلب نشط','#e47c38'],['🎖️','عضو موثوق','#7289bd'],
+      ['💐','اختيار الإدارة','#c77ba8'],['🦋','مميز جداً','#6cabc2'],
+      ['📌','مثبت','#777777']
+    ];
+    const {data,error} = await db.from('marriage_admin_settings')
+      .select('setting_value').eq('setting_key','badges').maybeSingle();
+    if(error) console.warn('تعذر تحميل مكتبة الشارات:',error.message);
+    try {
+      const saved = data?.setting_value ? JSON.parse(data.setting_value) : null;
+      badgeLibrary = Array.isArray(saved) && saved.length ? saved : defaults;
+    } catch (_) {
+      badgeLibrary = defaults;
+    }
+    badgeLibrary = badgeLibrary.map(b => Array.isArray(b)
+      ? {emoji:String(b[0]||'⭐'),label:String(b[1]||''),color:validBadgeColor(b[2])}
+      : {emoji:String(b.emoji||'⭐'),label:String(b.label||b.name||''),color:validBadgeColor(b.color)}
+    ).filter(b => b.label);
+    renderBadgeChoices([]);
+  }
+
+  function validBadgeColor(c){
+    return /^#[0-9a-f]{6}$/i.test(c||'') ? c : '#b99b62';
+  }
+
+  function parseSavedBadges(raw,color){
+    if(!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed)) return parsed.map(b => Array.isArray(b)
+        ? {emoji:String(b[0]||'⭐'),label:String(b[1]||''),color:validBadgeColor(b[2])}
+        : {emoji:String(b.emoji||'⭐'),label:String(b.label||''),color:validBadgeColor(b.color)}
+      ).filter(b=>b.label);
+    } catch (_) {}
+    return [{emoji:'⭐',label:String(raw),color:validBadgeColor(color)}];
+  }
+
+  function renderBadgeChoices(selected){
+    const box = el('raBadgeChoices');
+    if(!box) return;
+    const chosen = new Map((selected||[]).map(b=>[b.emoji+'|'+b.label,b]));
+    box.innerHTML = badgeLibrary.map((b,i)=>{
+      const old = chosen.get(b.emoji+'|'+b.label);
+      return '<label class="badge-choice">'+
+        '<input type="checkbox" data-badge-check="'+i+'" '+(old?'checked':'')+'>'+
+        '<span>'+esc(b.emoji+' '+b.label)+'</span>'+
+        '<input type="color" data-badge-color="'+i+'" value="'+validBadgeColor(old?.color||b.color)+'" title="لون هذه الشارة">'+
+        '</label>';
+    }).join('') || 'لا توجد شارات. أضف شارات من إعدادات القسم أولاً.';
+  }
+
+  function readSelectedBadges(){
+    const box = el('raBadgeChoices');
+    if(!box) return [];
+    return Array.from(box.querySelectorAll('[data-badge-check]:checked')).map(check=>{
+      const i = Number(check.dataset.badgeCheck);
+      const b = badgeLibrary[i];
+      const color = box.querySelector('[data-badge-color="'+i+'"]');
+      return {emoji:b.emoji,label:b.label,color:validBadgeColor(color?.value||b.color)};
+    });
+  }
+
   function resetForm(){
     el('raForm').reset(); el('raId').value=''; el('raPublish').checked=true;
-    el('raColor').value='#b99b62'; el('raPriority').value=0;
+    renderBadgeChoices([]); el('raPriority').value=0;
     el('raFormTitle').textContent='إضافة طلب جديد'; el('raMessage').textContent='';
   }
   function edit(id){
@@ -160,8 +241,9 @@
     set('raType',x.request_type);set('raReligion',x.religion);
     set('raPreferred',x.preferred_religion);set('raFrom',x.age_from);
     set('raTo',x.age_to);set('raContact',x.contact_method);
-    set('raFinancial',x.financial_level||'متوسط');set('raBadge',x.admin_badge);
-    set('raColor',x.badge_color||'#b99b62');set('raBanner',x.banner_mode||'none');
+    set('raFinancial',x.financial_level||'متوسط');
+    renderBadgeChoices(parseSavedBadges(x.admin_badge,x.badge_color));
+    set('raBanner',x.banner_mode||'none');
     set('raPriority',x.banner_priority||0);set('raAbout',x.about);
     set('raPartner',x.partner);set('raNote',x.admin_note);
     set('raStarts',localDate(x.starts_at));set('raEnds',localDate(x.ends_at));
@@ -176,6 +258,7 @@
   async function save(e){
     e.preventDefault();
     const iso=id=>el(id).value?new Date(el(id).value).toISOString():null;
+    const selectedBadges = readSelectedBadges();
     const payload={
       member_id:el('raOwner').value,gender:el('raGender').value,
       age:Number(el('raAge').value),job:el('raJob').value.trim(),
@@ -184,7 +267,8 @@
       age_from:el('raFrom').value?Number(el('raFrom').value):null,
       age_to:el('raTo').value?Number(el('raTo').value):null,
       contact_method:el('raContact').value,financial_level:el('raFinancial').value,
-      admin_badge:el('raBadge').value||null,badge_color:el('raColor').value,
+      admin_badge:selectedBadges.length?JSON.stringify(selectedBadges):null,
+      badge_color:selectedBadges[0]?.color||'#b99b62',
       banner_mode:el('raBanner').value,banner_priority:Number(el('raPriority').value)||0,
       starts_at:iso('raStarts'),ends_at:iso('raEnds'),
       about:el('raAbout').value,partner:el('raPartner').value,

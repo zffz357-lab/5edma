@@ -290,7 +290,7 @@ async function renderRequestCard(r) {
         <h3>${r.gender==='female'?'آنسة':'شاب'} · ${r.age} سنة</h3>
         <p>${escapeHTML(r.city||'')} · ${escapeHTML(r.job||'')}</p>
       </div>
-      ${r.admin_badge?`<span class="admin-sticker" style="background:${safeColor(r.badge_color)}">${escapeHTML(r.admin_badge)}</span>`:''}
+      ${renderAdminBadges(r)}
     </div>
     <div class="offer-details">
       <p><b>نبذة:</b> ${escapeHTML(r.about||'')}</p>
@@ -339,10 +339,32 @@ function renderBanners(requests) {
   wrap.innerHTML = banners.map((r,i)=>`
     <div class="featured-banner ${r.banner_mode==='carousel'?'banner-moving':''}"
       style="--banner-color:${safeColor(r.badge_color)}">
-      <span>✦ ${escapeHTML(r.admin_badge||'عرض مميز')}</span>
+      ${renderAdminBadges(r) || '<span>✦ عرض مميز</span>'}
       <b>${r.gender==='female'?'عرض نسائي مميز':'عرض رجالي مميز'} · ${r.age} سنة</b>
       <small>${escapeHTML(r.city||'')} · ${escapeHTML(r.job||'')}</small>
     </div>`).join('');
+}
+
+
+function renderAdminBadges(request) {
+  if (!request.admin_badge) return '';
+  let badges = [];
+  try {
+    const parsed = JSON.parse(request.admin_badge);
+    if (Array.isArray(parsed)) {
+      badges = parsed.map(b => Array.isArray(b)
+        ? {emoji:b[0]||'⭐',label:b[1]||'',color:b[2]}
+        : {emoji:b.emoji||'⭐',label:b.label||'',color:b.color}
+      ).filter(b=>b.label);
+    }
+  } catch (_) {}
+  if (!badges.length) {
+    badges = [{emoji:'',label:String(request.admin_badge),color:request.badge_color}];
+  }
+  return '<span class="admin-sticker-group">'+badges.map(b =>
+    '<span class="admin-sticker" style="background:'+safeColor(b.color||request.badge_color)+'">'+
+    escapeHTML((b.emoji ? b.emoji+' ' : '')+b.label)+'</span>'
+  ).join('')+'</span>';
 }
 
 function safeColor(value) {
