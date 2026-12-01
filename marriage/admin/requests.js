@@ -1,0 +1,223 @@
+(() => {
+  const URL = 'https://mankbdsgolwabyjlhgbq.supabase.co';
+  const KEY = 'sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
+  const db = window.supabase.createClient(URL, KEY);
+  let members = [], requests = [];
+
+  const style = document.createElement('style');
+  style.textContent = `
+  #marriageRequestsAdmin{background:white;border-radius:15px;padding:16px;margin:14px 0}
+  #marriageRequestsAdmin input,#marriageRequestsAdmin select,#marriageRequestsAdmin textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0 10px;font:inherit}
+  #marriageRequestsAdmin .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+  #marriageRequestsAdmin .item{border:1px solid #eee;border-right:5px solid #9673a8;border-radius:10px;padding:12px;margin:9px 0}
+  #marriageRequestsAdmin .item.vip{border-right-color:#d58bb4}
+  #marriageRequestsAdmin button{border:0;border-radius:8px;padding:9px 12px;margin:3px;cursor:pointer;font-weight:bold}
+  #marriageRequestsAdmin .purple{background:#65427d;color:white}
+  #marriageRequestsAdmin .green{background:#16834b;color:white}
+  #marriageRequestsAdmin .red{background:#c43c48;color:white}
+  #marriageRequestsAdmin .dark{background:#29252d;color:white}
+  #marriageRequestsAdmin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+  #marriageRequestsAdmin .stat{background:#f5f0f8;padding:12px;text-align:center;border-radius:9px}
+  #marriageRequestsAdmin .stat b{display:block;font-size:23px;color:#684782}
+  `;
+  document.head.appendChild(style);
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const el = id => document.getElementById(id);
+
+  async function start() {
+    const {data} = await db.auth.getSession();
+    if (!data.session) return;
+    const {data:admin} = await db.from('admin_users')
+      .select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+    if (!admin) return;
+    if (el('marriageRequestsAdmin')) return;
+
+    const root = document.createElement('section');
+    root.id = 'marriageRequestsAdmin';
+    root.innerHTML = `
+      <h2>إدارة طلبات الزواج</h2>
+      <div class="stats">
+        <div class="stat"><b id="raAll">0</b>كل الطلبات</div>
+        <div class="stat"><b id="raPublished">0</b>منشورة</div>
+        <div class="stat"><b id="raLikes">0</b>إعجابات</div>
+        <div class="stat"><b id="raViews">0</b>مشاهدات</div>
+      </div>
+      <hr>
+      <h3 id="raFormTitle">إضافة طلب جديد</h3>
+      <form id="raForm">
+        <input type="hidden" id="raId">
+        <div class="grid">
+          <label>صاحب الطلب<select id="raOwner" required></select></label>
+          <label>الجنس<select id="raGender"><option value="male">رجل</option><option value="female">امرأة</option></select></label>
+          <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
+          <label>المهنة<input id="raJob" required></label>
+          <label>المدينة<input id="raCity" required></label>
+          <label>نوع الطلب<select id="raType"><option value="عادي">عادي</option><option value="VIP">VIP</option></select></label>
+          <label>الطائفة<input id="raReligion"></label>
+          <label>الطائفة المطلوبة<input id="raPreferred"></label>
+          <label>العمر المطلوب من<input id="raFrom" type="number" min="18"></label>
+          <label>العمر المطلوب إلى<input id="raTo" type="number" min="18"></label>
+          <label>طريقة التواصل<select id="raContact"><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+          <label>المستوى المادي<select id="raFinancial"><option>متوسط</option><option>فقير</option><option>غني</option></select></label>
+          <label>الشارة الإدارية<input id="raBadge" placeholder="⭐ مميز أو 💎 اختيار خاص"></label>
+          <label>لون الشارة<input id="raColor" type="color" value="#b99b62"></label>
+          <label>نوع البنر<select id="raBanner"><option value="none">بدون</option><option value="static">ثابت</option><option value="carousel">متحرك</option></select></label>
+          <label>أولوية البنر<input id="raPriority" type="number" min="0" value="0"></label>
+          <label>بداية النشر<input id="raStarts" type="datetime-local"></label>
+          <label>نهاية النشر<input id="raEnds" type="datetime-local"></label>
+        </div>
+        <label>نبذة صاحب الطلب<textarea id="raAbout" required></textarea></label>
+        <label>مواصفات الشريك المطلوب<textarea id="raPartner" required></textarea></label>
+        <label>ملاحظة إدارية<textarea id="raNote"></textarea></label>
+        <label><input id="raPublish" type="checkbox" checked style="width:auto"> نشر الطلب</label><br>
+        <button class="purple" type="submit">حفظ الطلب</button>
+        <button class="dark" type="button" id="raCancel">تفريغ النموذج</button>
+        <p id="raMessage"></p>
+      </form>
+      <hr>
+      <h3>الطلبات المنشورة وغير المنشورة</h3>
+      <input id="raSearch" placeholder="بحث بالمدينة أو المهنة أو العمر">
+      <select id="raFilter">
+        <option value="all">كل الطلبات</option>
+        <option value="published">المنشورة</option>
+        <option value="hidden">غير المنشورة</option>
+        <option value="VIP">VIP</option>
+        <option value="عادي">العادية</option>
+      </select>
+      <div id="raList">جارٍ التحميل...</div>
+      <div id="raLikesBox"></div>`;
+    el('dashboard').appendChild(root);
+
+    el('raForm').addEventListener('submit',save);
+    el('raCancel').onclick = resetForm;
+    el('raSearch').oninput = render;
+    el('raFilter').onchange = render;
+    await load();
+  }
+
+  async function load() {
+    const [m,r] = await Promise.all([
+      db.from('marriage_members').select('user_id,phone,gender,status')
+        .eq('status','approved'),
+      db.from('marriage_requests').select('*').order('created_at',{ascending:false})
+    ]);
+    if(m.error) return el('raList').textContent = m.error.message;
+    if(r.error) return el('raList').textContent = r.error.message;
+    members = m.data || [];
+    requests = r.data || [];
+    el('raOwner').innerHTML = '<option value="">اختر صاحب الطلب</option>' +
+      members.map(x=>'<option value="'+x.user_id+'">'+esc(x.phone)+' — '+(x.gender==='male'?'رجل':'امرأة')+'</option>').join('');
+    let likes=0,views=0;
+    for(const x of requests){
+      const {data} = await db.rpc('marriage_request_private_stats',{p_request_id:x.id});
+      const s=Array.isArray(data)?data[0]:data;
+      x._likes=Number(s?.likes_count||0); x._views=Number(s?.views_count||0);
+      likes+=x._likes; views+=x._views;
+    }
+    el('raAll').textContent=requests.length;
+    el('raPublished').textContent=requests.filter(x=>x.is_published).length;
+    el('raLikes').textContent=likes; el('raViews').textContent=views;
+    render();
+  }
+
+  function render() {
+    const f=el('raFilter').value, q=el('raSearch').value.trim().toLowerCase();
+    const list=requests.filter(x=>
+      (f==='all'||(f==='published'&&x.is_published)||(f==='hidden'&&!x.is_published)||x.request_type===f) &&
+      (!q||[x.city,x.job,x.age,x.about].join(' ').toLowerCase().includes(q))
+    );
+    el('raList').innerHTML=list.map(x=>{
+      const owner=members.find(m=>m.user_id===x.member_id);
+      return '<div class="item '+(x.request_type==='VIP'?'vip':'')+'">'+
+        '<b>'+(x.gender==='male'?'رجل':'امرأة')+' · '+esc(x.age)+' سنة · '+esc(x.city)+'</b>'+
+        '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'متوقف')+'</p>'+
+        '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
+        '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
+        '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
+        '<div><button class="purple" data-edit="'+x.id+'">تعديل</button>'+
+        '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
+        '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
+        '<button class="red" data-del="'+x.id+'">حذف</button></div></div>';
+    }).join('') || 'لا توجد طلبات مطابقة.';
+    el('raList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+    el('raList').querySelectorAll('[data-pub]').forEach(b=>b.onclick=()=>publish(b.dataset.pub));
+    el('raList').querySelectorAll('[data-likes]').forEach(b=>b.onclick=()=>showLikes(b.dataset.likes));
+    el('raList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
+  }
+
+  function resetForm(){
+    el('raForm').reset(); el('raId').value=''; el('raPublish').checked=true;
+    el('raColor').value='#b99b62'; el('raPriority').value=0;
+    el('raFormTitle').textContent='إضافة طلب جديد'; el('raMessage').textContent='';
+  }
+  function edit(id){
+    const x=requests.find(r=>r.id===id); if(!x)return;
+    const set=(id,v)=>el(id).value=v??'';
+    set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
+    set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raType',x.request_type);set('raReligion',x.religion);
+    set('raPreferred',x.preferred_religion);set('raFrom',x.age_from);
+    set('raTo',x.age_to);set('raContact',x.contact_method);
+    set('raFinancial',x.financial_level||'متوسط');set('raBadge',x.admin_badge);
+    set('raColor',x.badge_color||'#b99b62');set('raBanner',x.banner_mode||'none');
+    set('raPriority',x.banner_priority||0);set('raAbout',x.about);
+    set('raPartner',x.partner);set('raNote',x.admin_note);
+    set('raStarts',localDate(x.starts_at));set('raEnds',localDate(x.ends_at));
+    el('raPublish').checked=!!x.is_published;
+    el('raFormTitle').textContent='تعديل الطلب';
+    el('marriageRequestsAdmin').scrollIntoView({behavior:'smooth'});
+  }
+  function localDate(v){
+    if(!v)return '';const d=new Date(v);
+    return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  }
+  async function save(e){
+    e.preventDefault();
+    const iso=id=>el(id).value?new Date(el(id).value).toISOString():null;
+    const payload={
+      member_id:el('raOwner').value,gender:el('raGender').value,
+      age:Number(el('raAge').value),job:el('raJob').value.trim(),
+      city:el('raCity').value.trim(),request_type:el('raType').value,
+      religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
+      age_from:el('raFrom').value?Number(el('raFrom').value):null,
+      age_to:el('raTo').value?Number(el('raTo').value):null,
+      contact_method:el('raContact').value,financial_level:el('raFinancial').value,
+      admin_badge:el('raBadge').value||null,badge_color:el('raColor').value,
+      banner_mode:el('raBanner').value,banner_priority:Number(el('raPriority').value)||0,
+      starts_at:iso('raStarts'),ends_at:iso('raEnds'),
+      about:el('raAbout').value,partner:el('raPartner').value,
+      admin_note:el('raNote').value,is_published:el('raPublish').checked
+    };
+    if(!payload.member_id)return el('raMessage').textContent='اختر صاحب الطلب أولاً.';
+    const id=el('raId').value;
+    const result=id?await db.from('marriage_requests').update(payload).eq('id',id):
+      await db.from('marriage_requests').insert(payload);
+    if(result.error)return el('raMessage').textContent='خطأ: '+result.error.message;
+    el('raMessage').textContent='تم حفظ الطلب بنجاح.';
+    resetForm();await load();
+  }
+  async function publish(id){
+    const x=requests.find(r=>r.id===id);if(!x)return;
+    const {error}=await db.from('marriage_requests').update({is_published:!x.is_published}).eq('id',id);
+    if(error)return alert(error.message);await load();
+  }
+  async function remove(id){
+    if(!confirm('تأكيد حذف الطلب نهائياً؟'))return;
+    const {error}=await db.from('marriage_requests').delete().eq('id',id);
+    if(error)return alert(error.message);await load();
+  }
+  async function showLikes(id){
+    const box=el('raLikesBox');box.textContent='جارٍ تحميل الإعجابات...';
+    const {data,error}=await db.rpc('marriage_request_like_details',{p_request_id:id});
+    if(error)return box.textContent='تعذر عرض الإعجابات: '+error.message;
+    box.innerHTML='<h3>الأعضاء الذين أعجبوا بالطلب</h3>'+
+      ((data||[]).map(x=>'<p>'+esc(x.phone||'رقم غير متوفر')+' — '+(x.gender==='male'?'رجل':'امرأة')+
+      ' — '+(x.liked_at?new Date(x.liked_at).toLocaleString('ar'):'')+'</p>').join('')||'لا توجد إعجابات بعد.');
+  }
+
+  const observer=new MutationObserver(()=>{if(!el('dashboard')?.classList.contains('hidden'))start()});
+  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  if(!el('dashboard')?.classList.contains('hidden'))start();
+})();
