@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b52">
+<title>زواج بالحلال | خدمة</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#">
+    <span class="brand-icon">💍</span>
+    <span><b>خدمة</b><small>زواج بالحلال</small></span>
+  </a>
+  <button class="login-btn" onclick="openLogin()">تسجيل الدخول</button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">5EDMA · زواج بالحلال</span>
+    <h1>بداية حكاية<br><span>تُبنى على التفاهم</span></h1>
+    <p>مساحة للباحثين عن شريك الحياة، بخصوصية واحترام وإشراف إدارة خدمة.</p>
+    <button class="primary-btn" onclick="openLogin()">ابدأ رحلتك <span>←</span></button>
+  </div>
+  <div class="hero-art">
+    <div class="ring">💍</div>
+    <div class="art-caption">المودة · الاحترام · التوافق</div>
+  </div>
+</section>
+
+<section class="welcome section">
+  <div>
+    <span class="eyebrow purple">مساحتك الخاصة</span>
+    <h2>اختر القسم المناسب</h2>
+    <p>تصفح العروض وفق نوع حسابك وصلاحيات اشتراكك.</p>
+  </div>
+  <div class="preview-note">نسخة معاينة للتصميم — العروض المعروضة أمثلة توضيحية وليست طلبات حقيقية.</div>
+</section>
+
+<section class="category-grid">
+  <article class="category free-card" onclick="selectCategory('free')">
+    <div class="category-icon">♧</div>
+    <span class="category-label">مجاني</span>
+    <h3>طلبات الزواج العادية</h3>
+    <p>طلبات الرجال العادية، متاحة للنساء المسجلات دون اشتراك VIP.</p>
+    <span class="category-link">تصفح الطلبات ←</span>
+    <div class="gender-art">♂　♀</div>
+  </article>
+
+  <article class="category women-card" onclick="selectCategory('women')">
+    <div class="category-icon">✿</div>
+    <span class="category-label vip-label">VIP · للرجال</span>
+    <h3>عروض النساء المميزة</h3>
+    <p>عروض نسائية مميزة، تتطلب اشتراكاً فعالاً لمشاهدتها.</p>
+    <span class="category-link">اكتشف العروض ←</span>
+    <div class="flower-art">✿</div>
+  </article>
+
+  <article class="category men-card" onclick="selectCategory('men')">
+    <div class="category-icon">♛</div>
+    <span class="category-label vip-label">VIP · للنساء</span>
+    <h3>عروض الرجال المميزة</h3>
+    <p>طلبات رجال مميزة، متاحة للنساء المشتركات في VIP.</p>
+    <span class="category-link">اكتشف العروض ←</span>
+    <div class="crown-art">♛</div>
+  </article>
+</section>
+
+<section class="list-section section" id="listSection">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow purple" id="sectionEyebrow">تصفح</span>
+      <h2 id="sectionTitle">نماذج من العروض</h2>
+    </div>
+    <span class="count" id="resultCount">معاينة</span>
+  </div>
+  <div class="cards" id="offerCards">
+    <article class="offer-card">
+      <div class="avatar purple-avatar">♂</div>
+      <div class="offer-info"><span class="sample">نموذج توضيحي</span><h3>طلب زواج عادي</h3><p>العمر: 29 سنة · المهنة: مهندس</p><p>المنطقة: دمشق</p></div>
+      <span class="free-tag">عادي</span>
+    </article>
+    <article class="offer-card">
+      <div class="avatar purple-avatar">♂</div>
+      <div class="offer-info"><span class="sample">نموذج توضيحي</span><h3>طلب زواج عادي</h3><p>العمر: 32 سنة · المهنة: موظف</p><p>المنطقة: ريف دمشق</p></div>
+      <span class="free-tag">عادي</span>
+    </article>
+  </div>
+  <p class="empty-message" id="emptyMessage">هذه بطاقات تجريبية لتوضيح شكل العرض فقط. ستظهر الطلبات الحقيقية بعد تجهيز النظام واعتمادها من الإدارة.</p>
+</section>
+
+<section class="trust-strip">
+  <div>🔒 <b>خصوصية البيانات</b><small>عرض المعلومات وفق الصلاحيات</small></div>
+  <div>✓ <b>مراجعة إدارية</b><small>لا ينشر أي طلب تلقائياً</small></div>
+  <div>♡ <b>تواصل منظم</b><small>وفق موافقة الطرفين</small></div>
+</section>
+</main>
+
+<footer><b>خدمة 5EDMA</b> <span>·</span> زواج بالحلال <small>نسعى لتجربة جادة ومحترمة</small></footer>
+
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('loginModal')">×</button>
+    <div class="modal-symbol">💍</div>
+    <h2>الدخول إلى زواج بالحلال</h2>
+    <p>هذا القسم يتطلب حساباً خاصاً وتأكيداً من إدارة خدمة.</p>
+    <label>رقم الهاتف</label>
+    <input id="phone" type="tel" placeholder="أدخل رقم هاتفك">
+    <label>الجنس</label>
+    <div class="gender-options">
+      <button type="button" class="gender-choice" onclick="chooseGender('male',this)">♂ ذكر</button>
+      <button type="button" class="gender-choice" onclick="chooseGender('female',this)">♀ أنثى</button>
+    </div>
+    <div class="notice">بعد إرسال طلب التفعيل، تتواصل معك الإدارة وتمنحك رمز تحقق يدوي. لا يوجد إرسال SMS في هذه النسخة.</div>
+    <button class="primary-btn full" onclick="showDemoNotice()">متابعة طلب التفعيل</button>
+    <small class="fine-print">يشترط أن يكون المستخدم بالغاً 18 عاماً أو أكثر.</small>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="vipModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('vipModal')">×</button>
+    <div class="modal-symbol">♛</div>
+    <h2>هذا القسم مخصص للمشتركين</h2>
+    <p id="vipText">مشاهدة العروض تتطلب اشتراك VIP فعالاً.</p>
+    <div class="notice">تُحدد الأسعار ومدة الاشتراك من إدارة تطبيق خدمة. الدفع عبر شام كاش، وتفعيل الاشتراك بعد مراجعة الإدارة.</div>
+    <button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button>
+  </div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
