@@ -46,6 +46,64 @@
 </article>
 </section>
 
+
+<section class="section women-teaser-section" id="womenVipTeasers">
+  <div class="teaser-heading">
+    <div>
+      <span class="eyebrow purple">مساحة VIP النسائية</span>
+      <h2>لمحة عن العروض المميزة</h2>
+      <p>تعرّف على شكل البطاقات والتفاصيل التي ستجدها في قسم VIP.</p>
+    </div>
+    <span class="teaser-count">نماذج توضيحية</span>
+  </div>
+
+  <div class="women-teaser-grid">
+    <article class="women-teaser-card">
+      <div class="teaser-art rose-art">🌷</div>
+      <span class="demo-ribbon">نموذج تجريبي · غير حقيقي</span>
+      <h3>نموذج توضيحي 01</h3>
+      <p class="teaser-subtitle">بطاقة عرض نسائي VIP</p>
+      <div class="teaser-facts">
+        <span>♡ نبذة تعريفية</span>
+        <span>♡ مواصفات الشريك</span>
+        <span>♡ معلومات الطلب</span>
+      </div>
+      <div class="teaser-lock"><span>🔒</span><b>التفاصيل الكاملة</b><small>تظهر ضمن الطلبات الحقيقية المتاحة للمشتركين</small></div>
+      <button class="teaser-button" onclick="openModal('vipModal')">تعرّف على اشتراك VIP</button>
+    </article>
+
+    <article class="women-teaser-card">
+      <div class="teaser-art lilac-art">🌸</div>
+      <span class="demo-ribbon">نموذج تجريبي · غير حقيقي</span>
+      <h3>نموذج توضيحي 02</h3>
+      <p class="teaser-subtitle">بطاقة عرض نسائي VIP</p>
+      <div class="teaser-facts">
+        <span>♡ العمر والمدينة</span>
+        <span>♡ نبذة شخصية</span>
+        <span>♡ الشريك المناسب</span>
+      </div>
+      <div class="teaser-lock"><span>🔒</span><b>التفاصيل الكاملة</b><small>لا تمثل هذه البطاقة عضوة مسجلة</small></div>
+      <button class="teaser-button" onclick="openModal('vipModal')">تعرّف على اشتراك VIP</button>
+    </article>
+
+    <article class="women-teaser-card">
+      <div class="teaser-art gold-art">💐</div>
+      <span class="demo-ribbon">نموذج تجريبي · غير حقيقي</span>
+      <h3>نموذج توضيحي 03</h3>
+      <p class="teaser-subtitle">بطاقة عرض نسائي VIP</p>
+      <div class="teaser-facts">
+        <span>♡ بيانات الطلب</span>
+        <span>♡ التوافق المطلوب</span>
+        <span>♡ طريقة التواصل</span>
+      </div>
+      <div class="teaser-lock"><span>🔒</span><b>التفاصيل الكاملة</b><small>العروض الفعلية تنشر بعد مراجعة الإدارة</small></div>
+      <button class="teaser-button" onclick="openModal('vipModal')">تعرّف على اشتراك VIP</button>
+    </article>
+  </div>
+
+  <p class="teaser-disclaimer">تنويه: جميع البطاقات أعلاه تجريبية للشرح والتعريف بالتصميم، وليست ملفات أو طلبات لفتيات حقيقيات.</p>
+</section>
+
 <section class="section list-section" id="listSection">
 <div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
 
@@ -88,7 +146,7 @@
 <div class="notice">سيتم إرسال بياناتك إلى إدارة خدمة عبر واتساب. لا يُنشر طلبك إلا بعد مراجعته وموافقتك والتحقق من الدفع عند الحاجة.</div>
 <button class="primary-btn full" type="submit">إرسال الطلب عبر واتساب</button></form></div>
 
-<div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">الدفع عبر شام كاش وتفعيل الاشتراك بعد مراجعة الإدارة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
+<div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">بعد طلب الاشتراك، تتواصل معك الإدارة لترتيب الدفع وتفعيل الباقة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/app.js"></script>
 </body></html>
