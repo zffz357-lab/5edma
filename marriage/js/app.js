@@ -23,7 +23,6 @@ function submitDemo(event,type){
   ['نبذة عن صاحب الطلب','about'],
   ['مواصفات الشريك المطلوب','partner'],
   ['طريقة التواصل','contact'],
-  ['مرجع تحويل شام كاش','payment_ref'],
   ['نوع الطلب','request_type']
  ];
 
