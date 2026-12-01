@@ -89,6 +89,8 @@
           </div>
           <label>نوع البنر<select id="raBanner"><option value="none">بدون</option><option value="static">ثابت</option><option value="carousel">متحرك</option></select></label>
           <label>أولوية البنر<input id="raPriority" type="number" min="0" value="0"></label>
+          <label><input id="raBannerEnabled" type="checkbox" style="width:auto"> تفعيل ظهور البنر</label>
+          <label>انتهاء تثبيت البنر<input id="raBannerUntil" type="datetime-local"></label>
           <label>بداية النشر<input id="raStarts" type="datetime-local"></label>
           <label>نهاية النشر<input id="raEnds" type="datetime-local"></label>
         </div>
@@ -193,13 +195,17 @@
         '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'متوقف')+'</p>'+
         '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
         '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
+        '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
+        '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
         '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
         '<div><button class="purple" data-edit="'+x.id+'">تعديل</button>'+
+        '<button class="'+(x.banner_enabled?'dark':'green')+'" data-banner="'+x.id+'">'+(x.banner_enabled?'إيقاف البنر':'تفعيل البنر')+'</button>'+
         '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
         '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
         '<button class="red" data-del="'+x.id+'">حذف</button></div></div>';
     }).join('') || 'لا توجد طلبات مطابقة.';
     el('raList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+    el('raList').querySelectorAll('[data-banner]').forEach(b=>b.onclick=()=>toggleBanner(b.dataset.banner));
     el('raList').querySelectorAll('[data-pub]').forEach(b=>b.onclick=()=>publish(b.dataset.pub));
     el('raList').querySelectorAll('[data-likes]').forEach(b=>b.onclick=()=>showLikes(b.dataset.likes));
     el('raList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
@@ -292,7 +298,8 @@
     set('raFinancial',x.financial_level||'متوسط');
     renderBadgeChoices(parseSavedBadges(x.admin_badge,x.badge_color));
     set('raBanner',x.banner_mode||'none');
-    set('raPriority',x.banner_priority||0);set('raAbout',x.about);
+    set('raPriority',x.banner_priority||0);set('raBannerUntil',localDate(x.banner_until));
+    el('raBannerEnabled').checked=!!x.banner_enabled;set('raAbout',x.about);
     set('raPartner',x.partner);set('raNote',x.admin_note);
     set('raStarts',localDate(x.starts_at));set('raEnds',localDate(x.ends_at));
     el('raPublish').checked=!!x.is_published;
@@ -318,6 +325,8 @@
       admin_badge:selectedBadges.length?JSON.stringify(selectedBadges):null,
       badge_color:selectedBadges[0]?.color||'#b99b62',
       banner_mode:el('raBanner').value,banner_priority:Number(el('raPriority').value)||0,
+      banner_enabled:el('raBannerEnabled').checked,
+      banner_until:iso('raBannerUntil'),
       starts_at:iso('raStarts'),ends_at:iso('raEnds'),
       about:el('raAbout').value,partner:el('raPartner').value,
       admin_note:el('raNote').value,is_published:el('raPublish').checked
@@ -334,6 +343,16 @@
     const x=requests.find(r=>r.id===id);if(!x)return;
     const {error}=await db.from('marriage_requests').update({is_published:!x.is_published}).eq('id',id);
     if(error)return alert(error.message);await load();
+  }
+  async function toggleBanner(id){
+    const x=requests.find(r=>r.id===id);if(!x)return;
+    if(!x.banner_enabled && (!x.banner_mode || x.banner_mode==='none')){
+      alert('عدّل الطلب واختر نوع البنر أولاً: ثابت أو متحرك.');return;
+    }
+    const {error}=await db.from('marriage_requests')
+      .update({banner_enabled:!x.banner_enabled}).eq('id',id);
+    if(error)return alert('تعذر تعديل البنر: '+error.message);
+    await load();
   }
   async function remove(id){
     if(!confirm('تأكيد حذف الطلب نهائياً؟'))return;

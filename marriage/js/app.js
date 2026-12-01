@@ -202,7 +202,7 @@ async function loadFeed(category) {
     'id','member_id','gender','age','job','city','religion',
     'preferred_religion','age_from','age_to','about','partner',
     'contact_method','financial_level','request_type','admin_badge',
-    'badge_color','card_theme','banner_mode','banner_priority',
+    'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
 
@@ -332,9 +332,10 @@ function renderBanners(requests) {
   }
   const now = Date.now();
   const banners = requests.filter(r =>
+    r.banner_enabled === true &&
     r.banner_mode && r.banner_mode !== 'none' &&
     (!r.banner_until || new Date(r.banner_until).getTime() > now)
-  );
+  ).sort((a,b)=>(Number(b.banner_priority)||0)-(Number(a.banner_priority)||0));
   if (!banners.length) {wrap.innerHTML='';return;}
   wrap.innerHTML = banners.map((r,i)=>`
     <div class="featured-banner ${r.banner_mode==='carousel'?'banner-moving':''}"
