@@ -76,7 +76,7 @@
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
-          <label>نوع الطلب<select id="raType"><option value="عادي">عادي</option><option value="VIP">VIP</option></select></label>
+          <label>نوع الطلب<select id="raType"><option value="عادي">عادي — إضافة يدوية</option><option value="VIP">VIP</option></select></label>
           <label>الطائفة<input id="raReligion"></label>
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
           <label>العمر المطلوب من<input id="raFrom" type="number" min="18"></label>
@@ -199,12 +199,14 @@
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
         '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
         '<div><button class="purple" data-edit="'+x.id+'">تعديل</button>'+
+        (x.gender==='male' ? '<button class="'+(x.request_type==='VIP'?'green':'purple')+'" data-type="'+x.id+'" data-next-type="'+(x.request_type==='VIP'?'عادي':'VIP')+'">'+(x.request_type==='VIP'?'إرجاع إلى عادي':'ترقية إلى VIP')+'</button>' : (x.request_type==='VIP'?'<span style="color:#b45b91;font-weight:bold">النساء VIP دائماً</span>':'<span style="color:#9673a8">طلب نسائي عادي — إضافة يدوية</span>'))+
         '<button class="'+(x.banner_enabled?'dark':'green')+'" data-banner="'+x.id+'">'+(x.banner_enabled?'إيقاف البنر':'تفعيل البنر')+'</button>'+
         '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
         '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
         '<button class="red" data-del="'+x.id+'">حذف</button></div></div>';
     }).join('') || 'لا توجد طلبات مطابقة.';
     el('raList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+    el('raList').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>changeType(b.dataset.type,b.dataset.nextType));
     el('raList').querySelectorAll('[data-banner]').forEach(b=>b.onclick=()=>toggleBanner(b.dataset.banner));
     el('raList').querySelectorAll('[data-pub]').forEach(b=>b.onclick=()=>publish(b.dataset.pub));
     el('raList').querySelectorAll('[data-likes]').forEach(b=>b.onclick=()=>showLikes(b.dataset.likes));
@@ -333,11 +335,28 @@
     };
     if(!payload.member_id)return el('raMessage').textContent='اختر صاحب الطلب أولاً.';
     const id=el('raId').value;
+    const existing=id?requests.find(x=>x.id===id):null;
+    if(existing && existing.gender==='female' && existing.request_type==='VIP' && payload.request_type!=='VIP'){
+      return el('raMessage').textContent='لا يمكن تحويل طلب امرأة VIP إلى عادي. أضيفي طلباً عادياً منفصلاً إذا لزم الأمر.';
+    }
     const result=id?await db.from('marriage_requests').update(payload).eq('id',id):
       await db.from('marriage_requests').insert(payload);
     if(result.error)return el('raMessage').textContent='خطأ: '+result.error.message;
     el('raMessage').textContent='تم حفظ الطلب بنجاح.';
     resetForm();await load();
+  }
+  async function changeType(id,nextType){
+    const x=requests.find(r=>r.id===id);if(!x)return;
+    if(x.gender!=='male')return alert('لا يمكن تغيير تصنيف طلبات النساء من هنا.');
+    if(!['VIP','عادي'].includes(nextType))return;
+    const message=nextType==='VIP'
+      ? 'تأكيد ترقية طلب الرجل إلى قسم VIP؟'
+      : 'تأكيد إرجاع طلب الرجل إلى القسم العادي؟';
+    if(!confirm(message+'\nسيبقى الطلب نفسه مع إعجاباته ومشاهداته وبنره.'))return;
+    const {error}=await db.from('marriage_requests')
+      .update({request_type:nextType}).eq('id',id);
+    if(error)return alert('تعذر تغيير التصنيف: '+error.message);
+    await load();
   }
   async function publish(id){
     const x=requests.find(r=>r.id===id);if(!x)return;
