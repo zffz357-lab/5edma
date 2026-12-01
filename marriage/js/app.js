@@ -43,13 +43,20 @@ function setAuthMode(mode) {
   const radios = form.querySelectorAll('input[name="gender"]');
   const ageCheck = form.querySelector('input[type="checkbox"]');
 
-  submit.textContent = mode === 'register' ? 'إنشاء الحساب' : 'تسجيل الدخول';
+  submit.textContent = mode === 'register' ? 'إنشاء الحساب' : 'دخول إلى حسابي';
   radios.forEach(x => {
     x.required = mode === 'register';
     x.disabled = mode !== 'register';
   });
   ageCheck.required = mode === 'register';
   ageCheck.disabled = mode !== 'register';
+
+  const genderTitle = form.querySelector('.gender-options')?.previousElementSibling;
+  if (genderTitle) genderTitle.hidden = mode !== 'register';
+  const genderOptions = form.querySelector('.gender-options');
+  if (genderOptions) genderOptions.hidden = mode !== 'register';
+  const ageLine = ageCheck.closest('.check-line');
+  if (ageLine) ageLine.hidden = mode !== 'register';
 
   let toggle = document.getElementById('authModeToggle');
   if (!toggle) {
@@ -69,6 +76,24 @@ function setAuthMode(mode) {
   if (notice) notice.textContent = mode === 'register'
     ? 'التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.'
     : 'أدخل رقم الهاتف وكلمة المرور اللذين سجلت بهما.';
+}
+
+function marriageDeviceId() {
+  const key = '5edma_marriage_device_id';
+  let id = localStorage.getItem(key);
+
+  if (!id) {
+    const bytes = new Uint8Array(24);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+      id = 'device_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    } else {
+      id = 'device_' + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    }
+    localStorage.setItem(key, id);
+  }
+
+  return id;
 }
 
 async function submitAuth(event) {
@@ -92,12 +117,29 @@ async function submitAuth(event) {
       if (!gender || !adult)
         throw new Error('حدد الجنس وأكد أن عمرك 18 عاماً أو أكثر.');
 
+      const deviceId = marriageDeviceId();
+      const {data:available, error:availabilityError} = await marriageDB
+        .rpc('marriage_device_available', {p_device_id:deviceId});
+
+      if (availabilityError) throw availabilityError;
+      if (available !== true)
+        throw new Error('هذا الجهاز سبق أن سُجّل منه حساب. لا يمكن إنشاء حساب إضافي.');
+
       const {data,error} = await marriageDB.auth.signUp({
         email: phoneEmail(phone), password
       });
       if (error) throw error;
       if (!data.session)
         throw new Error('يجب تعطيل Confirm email من إعدادات Supabase Auth أولاً.');
+
+      const {data:deviceClaimed, error:deviceClaimError} = await marriageDB
+        .rpc('marriage_claim_device', {p_device_id:deviceId});
+
+      if (deviceClaimError) throw deviceClaimError;
+      if (deviceClaimed !== true) {
+        await marriageDB.auth.signOut();
+        throw new Error('تعذر ربط هذا الجهاز بالحساب. تواصل مع الإدارة قبل إعادة المحاولة.');
+      }
 
       const {error:memberError} = await marriageDB.from('marriage_members').insert({
         user_id:data.user.id, phone, gender, status:'pending'
@@ -106,6 +148,7 @@ async function submitAuth(event) {
 
       marriageUser = data.user;
       marriageMember = {phone,gender,status:'pending'};
+      updateLoginButton();
       authMessage('تم التسجيل. حسابك بانتظار موافقة الإدارة.');
       return;
     }
@@ -114,6 +157,11 @@ async function submitAuth(event) {
       email:phoneEmail(phone), password
     });
     if (error) throw error;
+
+    // ربط الجهاز بالحساب عند أول دخول؛ لا نمنع دخول الحساب القديم إذا كان الجهاز مربوطاً بحساب آخر.
+    const {error:deviceClaimError} = await marriageDB
+      .rpc('marriage_claim_device', {p_device_id:marriageDeviceId()});
+    if (deviceClaimError) console.warn('تعذر تسجيل ربط الجهاز:', deviceClaimError.message);
 
     const {data:member,error:memberError} = await marriageDB
       .from('marriage_members').select('phone,gender,status')
@@ -126,6 +174,7 @@ async function submitAuth(event) {
 
     marriageUser = data.user;
     marriageMember = member;
+    updateLoginButton();
 
     if (member.status !== 'approved') {
       const messages = {
@@ -150,11 +199,54 @@ async function submitAuth(event) {
 
 function updateLoginButton() {
   const btn = document.querySelector('.login-btn');
-  if (btn) btn.textContent =
-    marriageMember?.status === 'approved' ? 'حسابي' : 'دخول / حساب جديد';
+  if (btn) btn.textContent = marriageMember
+    ? (marriageMember.status === 'approved' ? 'حسابي' : 'حالة العضوية')
+    : 'دخول / حساب جديد';
+
+  let logout = document.getElementById('marriageLogoutBtn');
+  if (!logout && btn) {
+    logout = document.createElement('button');
+    logout.type = 'button';
+    logout.id = 'marriageLogoutBtn';
+    logout.className = 'ghost-btn';
+    logout.textContent = 'تسجيل الخروج';
+    logout.addEventListener('click', logoutMarriageAccount);
+    btn.after(logout);
+  }
+  if (logout) logout.hidden = !marriageUser;
+}
+
+async function logoutMarriageAccount() {
+  if (!marriageDB || !marriageUser) return;
+  const btn = document.getElementById('marriageLogoutBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const {error} = await marriageDB.auth.signOut();
+    if (error) throw error;
+    marriageUser = null;
+    marriageMember = null;
+    updateLoginButton();
+    closeModal('loginModal');
+    location.reload();
+  } catch (e) {
+    authMessage(e.message || 'تعذر تسجيل الخروج.', true);
+    if (btn) btn.disabled = false;
+  }
 }
 
 function openModal(id) {
+  if (id === 'loginModal') {
+    setAuthMode('login');
+    if (marriageMember) {
+      const messages = {
+        approved: 'أنت مسجل الدخول بالفعل.',
+        pending: 'حسابك بانتظار موافقة الإدارة.',
+        rejected: 'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
+        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
+      };
+      authMessage(messages[marriageMember.status] || 'حالة عضويتك غير مفعلة.', marriageMember.status !== 'approved');
+    }
+  }
   if ((id === 'requestModal' || id === 'vipModal') &&
       (!marriageMember || marriageMember.status !== 'approved')) {
     document.getElementById('loginModal').classList.add('show');
@@ -448,7 +540,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   marriageDB = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const form = document.querySelector('#loginModal > form');
   form.addEventListener('submit',submitAuth);
-  setAuthMode('register');
+  setAuthMode('login');
 
   const {data} = await marriageDB.auth.getSession();
   if (data.session) {
@@ -458,7 +550,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
       .eq('user_id',marriageUser.id).maybeSingle();
     marriageMember = member;
     updateLoginButton();
-    if (member?.status === 'approved') await loadFeed('free');
+    if (member?.status === 'approved') {
+      await loadFeed('free');
+    } else if (member) {
+      const messages = {
+        pending: 'حسابك محفوظ وبانتظار موافقة الإدارة.',
+        rejected: 'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
+        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
+      };
+      authMessage(messages[member.status] || 'حسابك غير مفعل.', true);
+    }
   }
 
   document.querySelectorAll('.modal-backdrop').forEach(modal=>{
