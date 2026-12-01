@@ -157,3 +157,28 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
 .banner-moving{animation:bannerGlow 3s ease-in-out infinite alternate}
 @keyframes bannerGlow{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(-3px);filter:brightness(1.12)}}
 @media(max-width:700px){.offer-footer{justify-content:space-between}.private-hint{width:100%}.featured-banner{gap:7px}.featured-banner small{width:100%;margin:0}}
+
+
+/* Public VIP teaser cards - illustrative only */
+.women-teaser-section{margin-top:38px}
+.teaser-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:17px}
+.teaser-heading p{font-size:13px;color:var(--muted);margin:3px 0}
+.teaser-count{background:#f7e5ed;color:#99516f;border-radius:20px;padding:6px 12px;font-size:10px;font-weight:bold;white-space:nowrap}
+.women-teaser-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.women-teaser-card{position:relative;overflow:hidden;text-align:center;background:linear-gradient(155deg,#fffafd,#f8e5ee);border:1px solid #edc7d8;border-radius:20px;padding:17px 15px;box-shadow:0 8px 24px #8e527011}
+.teaser-art{width:76px;height:76px;margin:3px auto 10px;border-radius:24px;display:grid;place-items:center;font-size:39px}
+.rose-art{background:#f8dce8}
+.lilac-art{background:#eee3f6}
+.gold-art{background:#f5ead5}
+.demo-ribbon{display:inline-block;background:#fff;color:#9a526e;border:1px dashed #dba9bf;border-radius:20px;padding:4px 9px;font-size:9px;font-weight:bold}
+.women-teaser-card h3{font-size:15px;color:#75435a;margin:9px 0 0}
+.teaser-subtitle{font-size:10px;color:#a06b82;margin:2px 0 12px}
+.teaser-facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:right}
+.teaser-facts span{background:#ffffffb8;border-radius:8px;padding:6px;font-size:10px;color:#76576a}
+.teaser-lock{margin-top:12px;padding:12px 8px;border:1px solid #e9cbd8;border-radius:12px;background:#fff9fc;display:grid;justify-items:center;gap:3px}
+.teaser-lock>span{font-size:20px}
+.teaser-lock b{font-size:11px;color:#75435a}
+.teaser-lock small{font-size:9px;color:#947b88}
+.teaser-button{width:100%;margin-top:11px;border:0;border-radius:11px;padding:10px;background:linear-gradient(100deg,#a95779,#814361);color:#fff;font-size:11px;font-weight:bold}
+.teaser-disclaimer{text-align:center;color:#8b7782;font-size:10px;margin:13px 0 0}
+@media(max-width:700px){.women-teaser-grid{grid-template-columns:1fr}.teaser-heading{align-items:start;flex-direction:column}.women-teaser-card{padding:16px}}
