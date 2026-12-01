@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b52">
+<title>زواج بالحلال | خدمة</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#"><span class="brand-icon">💍</span><span><b>خدمة</b><small>زواج بالحلال</small></span></a>
+<div class="top-actions">
+<button class="ghost-btn" onclick="openModal('requestModal')">＋ إضافة طلب</button>
+<button class="login-btn" onclick="openModal('loginModal')">دخول / حساب جديد</button>
+</div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-content">
+<span class="eyebrow">5EDMA · زواج بالحلال</span>
+<h1>بداية حكاية<br><span>تُبنى على التفاهم</span></h1>
+<p>مساحة جادة للباحثين عن شريك الحياة، بخصوصية واحترام وإشراف إدارة خدمة.</p>
+<button class="primary-btn" onclick="openModal('loginModal')">ابدأ رحلتك ←</button>
+</div>
+<div class="hero-art"><div class="ring">💍</div><div class="art-caption">المودة · الاحترام · التوافق</div></div>
+</section>
+
+<section class="section welcome">
+<div><span class="eyebrow purple">مساحتك الخاصة</span><h2>اختر القسم المناسب</h2><p>تصفح الأقسام حسب نوع الحساب والاشتراك.</p></div>
+<div class="preview-note">الطلبات المنشورة والمعتمدة من إدارة خدمة فقط.</div>
+</section>
+
+<section class="category-grid" id="categories">
+<article class="category free-card" onclick="selectCategory('free')">
+<div class="category-icon">♧</div><span class="category-label">مجاني للنساء المسجلات</span>
+<h3>طلبات الزواج العادية</h3><p>طلبات الرجال العادية المعتمدة، متاحة للنساء المسجلات.</p><span class="category-link">تصفح الطلبات ←</span><div class="gender-art">♂　♀</div>
+</article>
+<article class="category women-card" onclick="selectCategory('women')">
+<div class="category-icon">✿</div><span class="category-label vip-label">VIP · للرجال</span>
+<h3>عروض النساء المميزة</h3><p>عروض نسائية مميزة تتطلب اشتراكاً فعالاً.</p><span class="category-link">اكتشف العروض ←</span><div class="flower-art">✿</div>
+</article>
+<article class="category men-card" onclick="selectCategory('men')">
+<div class="category-icon">♛</div><span class="category-label vip-label">VIP · للنساء</span>
+<h3>عروض الرجال المميزة</h3><p>طلبات رجال مميزة للنساء المشتركات في VIP.</p><span class="category-link">اكتشف العروض ←</span><div class="crown-art">♛</div>
+</article>
+</section>
+
+<section class="section list-section" id="listSection">
+<div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
+
+<div class="cards" id="offerCards"></div>
+<p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
+</section>
+
+<section class="section how"><span class="eyebrow purple">كيف تبدأ؟</span><h2>خطوات واضحة</h2>
+<div class="steps"><article><b>01</b><h3>أنشئ حسابك</h3><p>رقم هاتف وكلمة مرور وتحديد الجنس.</p></article><article><b>02</b><h3>تأكيد الإدارة</h3><p>تفعيل الحساب يدوياً بعد مراجعة الإدارة.</p></article><article><b>03</b><h3>أرسل طلبك</h3><p>تعبئة البيانات وإرسالها للمراجعة.</p></article></div>
+</section>
+<section class="trust-strip"><div>🔒 <b>خصوصية البيانات</b><small>عرض المعلومات وفق الصلاحيات</small></div><div>✓ <b>مراجعة إدارية</b><small>لا ينشر أي طلب تلقائياً</small></div><div>♡ <b>تواصل منظم</b><small>وفق موافقة الطرفين</small></div></section>
+</main>
+<footer><b>خدمة 5EDMA</b> · زواج بالحلال<small>نسعى لتجربة جادة ومحترمة</small></footer>
+
+<div class="modal-backdrop" id="loginModal"><form class="modal">
+<button type="button" class="close" onclick="closeModal('loginModal')">×</button><div class="modal-symbol">💍</div><h2>إنشاء حساب / تسجيل الدخول</h2><p>حساب خاص بقسم الزواج فقط.</p>
+<label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="09[0-9]{8}" autocomplete="tel" required placeholder="09xxxxxxxx">
+<label>كلمة المرور</label><input id="password" type="password" minlength="6" required placeholder="كلمة المرور — 6 أحرف على الأقل">
+<label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ♂ ذكر</label><label><input type="radio" name="gender" value="female" required> ♀ أنثى</label></div>
+<label class="check-line"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
+<div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>
+<button class="primary-btn full" type="submit">متابعة</button></form></div>
+
+<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitDemo(event,'request')">
+<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<div class="form-grid">
+<label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
+<label>العمر<input name="age" type="number" min="18" max="90" required></label>
+<label>المهنة<input name="job" required placeholder="المهنة"></label>
+<label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
+<label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
+<label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
+<label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label>طريقة التواصل<select name="contact"><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+<div class="notice form-notice">بمجرد إرسال الطلب إلى الإدارة عبر واتساب، ستتواصل معك الإدارة لتدبير أمور دفع أجور نشر الطلب. يرجى إرسال الطلب وانتظار تواصل الإدارة معك.</div>
+</div>
+<label>نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label>
+<div class="notice">سيتم إرسال بياناتك إلى إدارة خدمة عبر واتساب. لا يُنشر طلبك إلا بعد مراجعته وموافقتك والتحقق من الدفع عند الحاجة.</div>
+<button class="primary-btn full" type="submit">إرسال الطلب عبر واتساب</button></form></div>
+
+<div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">الدفع عبر شام كاش وتفعيل الاشتراك بعد مراجعة الإدارة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+</body></html>
