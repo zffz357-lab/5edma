@@ -182,3 +182,29 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
 .teaser-button{width:100%;margin-top:11px;border:0;border-radius:11px;padding:10px;background:linear-gradient(100deg,#a95779,#814361);color:#fff;font-size:11px;font-weight:bold}
 .teaser-disclaimer{text-align:center;color:#8b7782;font-size:10px;margin:13px 0 0}
 @media(max-width:700px){.women-teaser-grid{grid-template-columns:1fr}.teaser-heading{align-items:start;flex-direction:column}.women-teaser-card{padding:16px}}
+
+
+/* Royal pink and gold VIP showcase */
+.women-teaser-section{max-width:1120px;margin:48px auto 30px;padding:0 12px}
+.royal-vip-heading{text-align:center;margin:0 auto 25px;padding:20px 12px 18px;position:relative;border-radius:22px;background:linear-gradient(120deg,#5b173d,#a53d70,#5b173d);color:#fff;box-shadow:0 8px 25px #7d315333;border:3px double #e7c477}
+.royal-crown{display:block;color:#f7d98b;font-size:42px;line-height:1.2;text-shadow:0 3px 7px #210c1c}
+.royal-kicker{color:#f6dca5;font-size:11px;font-weight:bold}
+.royal-vip-heading h2{color:#fff;font-size:25px;margin:5px 0}
+.royal-vip-heading p{color:#ffe7f1;font-size:12px;margin:0}
+.royal-vip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.royal-vip-card{position:relative;padding:5px;border-radius:24px;background:linear-gradient(135deg,#fff1c4,#bd8b39,#fff0bc,#a96c27);box-shadow:0 10px 26px #8e426522}
+.royal-vip-card:before{content:"✦　❀　♛　❀　✦";position:absolute;z-index:2;top:7px;left:0;right:0;text-align:center;color:#fff0bd;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #8a4c26}
+.royal-vip-inner{height:100%;position:relative;text-align:center;border:2px solid #f4d99c;border-radius:20px;padding:24px 13px 15px;background:radial-gradient(circle at 50% 5%,#fff 0,#fff7fb 52%,#f8dfeb 100%);overflow:hidden}
+.royal-vip-inner:after{content:"";position:absolute;inset:7px;border:1px solid #d9b36b;border-radius:14px;pointer-events:none}
+.royal-badge{display:inline-block;position:relative;z-index:3;background:linear-gradient(110deg,#741b4c,#b84479,#741b4c);color:#ffe9ad;border:1px solid #e8c77d;border-radius:20px;padding:5px 13px;font-size:11px;font-weight:bold}
+.royal-vip-inner img{display:block;position:relative;z-index:1;width:100%;height:205px;object-fit:cover;object-position:center 35%;margin:12px auto 8px;border:4px solid #d6ad60;border-radius:16px;box-shadow:0 5px 15px #8d4a642c}
+.royal-demo{display:inline-block;position:relative;z-index:2;background:#fff0f5;color:#9b456a;border:1px dashed #d69ab3;border-radius:15px;padding:3px 9px;font-size:9px}
+.royal-vip-inner h3{position:relative;z-index:2;color:#702747;font-size:19px;margin:8px 0 5px}
+.royal-meta{position:relative;z-index:2;display:grid;gap:4px;background:#fff;border:1px solid #efd6df;border-radius:12px;padding:8px;color:#74465a;font-size:12px;font-weight:bold}
+.royal-private{position:relative;z-index:2;display:grid;gap:3px;margin-top:10px;padding:12px 8px;border:1px solid #d9b36b;border-radius:12px;background:linear-gradient(120deg,#501733,#8b315d);color:#ffe6a8}
+.royal-private b{font-size:12px}
+.royal-private small{font-size:10px;color:#ffe8f0}
+.royal-vip-inner button{position:relative;z-index:3;width:100%;margin-top:11px;padding:12px 8px;border:1px solid #f5d98d;border-radius:12px;background:linear-gradient(110deg,#a52d68,#64163f);color:#fff2c6;font-weight:bold;font-size:12px;box-shadow:0 4px 12px #78294a35}
+.royal-vip-inner button:active{transform:scale(.98)}
+.royal-disclaimer{text-align:center;color:#8b6376;font-size:10px;margin:16px 0 0;padding:10px;border-radius:12px;background:#fff0f5;border:1px solid #efd0dd}
+@media(max-width:760px){.royal-vip-grid{grid-template-columns:1fr;max-width:420px;margin:auto}.royal-vip-inner img{height:245px}.royal-vip-heading h2{font-size:21px}}
