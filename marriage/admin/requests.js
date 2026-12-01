@@ -50,6 +50,22 @@
         <div class="stat"><b id="raLikes">0</b>إعجابات</div>
         <div class="stat"><b id="raViews">0</b>مشاهدات</div>
       </div>
+      <section style="margin:18px 0;padding:14px;background:#faf7fc;border-radius:12px">
+        <h3>إحصائيات الأعضاء والاشتراكات</h3>
+        <div class="stats">
+          <div class="stat"><b id="raMembersAll">—</b>كل الأعضاء</div>
+          <div class="stat"><b id="raMembersPending">—</b>بانتظار الموافقة</div>
+          <div class="stat"><b id="raMembersApproved">—</b>مقبولون</div>
+          <div class="stat"><b id="raMembersSuspended">—</b>موقوفون</div>
+          <div class="stat"><b id="raSubsActive">—</b>اشتراكات فعالة</div>
+          <div class="stat"><b id="raSubsPaid">—</b>اشتراكات مدفوعة</div>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div class="item"><b>الأكثر إعجاباً</b><div id="raTopLikes">جارٍ التحميل...</div></div>
+          <div class="item"><b>الأكثر مشاهدة</b><div id="raTopViews">جارٍ التحميل...</div></div>
+        </div>
+        <p class="muted">المشاهدات أرقام إجمالية خاصة بصاحب الطلب والمدير فقط، ولا تظهر هوية المشاهدين.</p>
+      </section>
       <hr>
       <h3 id="raFormTitle">إضافة طلب جديد</h3>
       <form id="raForm">
@@ -108,15 +124,19 @@
   }
 
   async function load() {
-    const [m,r] = await Promise.all([
+    const [m,r,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('*').order('created_at',{ascending:false})
+      db.from('marriage_requests').select('*').order('created_at',{ascending:false}),
+      db.from('marriage_members').select('status'),
+      db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
     ]);
     if(m.error) return el('raList').textContent = m.error.message;
     if(r.error) return el('raList').textContent = r.error.message;
     members = m.data || [];
     requests = r.data || [];
+    if(allMembers.error) console.warn('تعذر تحميل إحصائيات الأعضاء:',allMembers.error.message);
+    if(subscriptions.error) console.warn('تعذر تحميل إحصائيات الاشتراكات:',subscriptions.error.message);
     el('raOwner').innerHTML = '<option value="">اختر صاحب الطلب</option>' +
       members.map(x=>'<option value="'+x.user_id+'">'+esc(x.phone)+' — '+(x.gender==='male'?'رجل':'امرأة')+'</option>').join('');
     let likes=0,views=0;
@@ -129,7 +149,35 @@
     el('raAll').textContent=requests.length;
     el('raPublished').textContent=requests.filter(x=>x.is_published).length;
     el('raLikes').textContent=likes; el('raViews').textContent=views;
+    renderAnalytics(allMembers.data||[],subscriptions.data||[]);
     render();
+  }
+
+  function renderAnalytics(allMembers,subscriptions){
+    const count=status=>(allMembers||[]).filter(m=>m.status===status).length;
+    el('raMembersAll').textContent=(allMembers||[]).length;
+    el('raMembersPending').textContent=count('pending');
+    el('raMembersApproved').textContent=count('approved');
+    el('raMembersSuspended').textContent=count('suspended');
+
+    const now=Date.now();
+    const active=(subscriptions||[]).filter(x=>
+      x.active && (!x.ends_at || new Date(x.ends_at).getTime()>now)
+    );
+    el('raSubsActive').textContent=active.length;
+    el('raSubsPaid').textContent=active.filter(x=>x.payment_status==='paid').length;
+
+    const top=key=>requests.slice()
+      .sort((a,b)=>(b[key]||0)-(a[key]||0))
+      .filter(x=>(x[key]||0)>0).slice(0,5);
+
+    const line=x=>'<p style="margin:8px 0;border-bottom:1px solid #eee;padding-bottom:7px">'+
+      '<b>'+(x.gender==='male'?'رجل':'امرأة')+' · '+esc(x.age)+' سنة</b>'+
+      '<br><span class="muted">'+esc(x.city||'')+' · '+esc(x.job||'')+'</span>'+
+      '<br><span>♡ '+Number(x._likes||0)+' إعجاب · '+Number(x._views||0)+' مشاهدة</span></p>';
+
+    el('raTopLikes').innerHTML=top('_likes').map(line).join('')||'لا توجد إعجابات بعد.';
+    el('raTopViews').innerHTML=top('_views').map(line).join('')||'لا توجد مشاهدات بعد.';
   }
 
   function render() {
