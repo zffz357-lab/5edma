@@ -266,3 +266,414 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
   .simple-vip-grid { gap: 8px; }
   .simple-vip-card { padding: 13px 6px; }
 }
+
+
+/* Professional VIP showcase cards */
+.vip-showcase {
+  padding-top: 24px;
+  padding-bottom: 30px;
+}
+.vip-showcase-heading {
+  text-align: center;
+  margin: 0 auto 24px;
+}
+.vip-showcase-kicker {
+  display: inline-block;
+  color: #a34475;
+  background: #f9eaf1;
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.vip-showcase-heading h2 {
+  margin: 12px 0 7px;
+  font-size: clamp(22px, 5vw, 29px);
+  color: #71304f;
+}
+.vip-showcase-heading p {
+  margin: 0;
+  color: #806b77;
+  font-size: 14px;
+}
+.vip-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.vip-showcase-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #ead3df;
+  border-radius: 17px;
+  background: linear-gradient(160deg, #fff 0%, #fff9fc 100%);
+  box-shadow: 0 5px 18px rgba(111, 49, 79, .08);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.vip-showcase-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 23px rgba(111, 49, 79, .13);
+}
+.vip-showcase-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.vip-showcase-badge {
+  background: #f7e5ef;
+  color: #963c6c;
+  border: 1px solid #edc9dc;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.vip-showcase-sample {
+  color: #9a8791;
+  font-size: 10px;
+}
+.vip-showcase-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 17px;
+}
+.vip-showcase-avatar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #923d6b;
+  background: linear-gradient(145deg, #f8dce9, #f1c6dc);
+  border: 2px solid #fff;
+  outline: 1px solid #e8bfd2;
+  font-size: 22px;
+  font-weight: 800;
+}
+.vip-showcase-name h3 {
+  margin: 0 0 4px;
+  color: #482b3a;
+  font-size: 19px;
+}
+.vip-showcase-name span {
+  color: #927d89;
+  font-size: 11px;
+}
+.vip-showcase-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.vip-showcase-info div {
+  padding: 9px 10px;
+  background: #fbf2f6;
+  border-radius: 10px;
+}
+.vip-showcase-info span,
+.vip-showcase-info strong {
+  display: block;
+}
+.vip-showcase-info span {
+  color: #9a8490;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.vip-showcase-info strong {
+  color: #57364a;
+  font-size: 13px;
+}
+.vip-showcase-locked {
+  color: #8d657a;
+  background: #fff;
+  border: 1px dashed #e6c6d6;
+  border-radius: 9px;
+  padding: 9px 7px;
+  text-align: center;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.vip-showcase-card-button,
+.vip-showcase-subscribe {
+  display: block;
+  text-align: center;
+  text-decoration: none !important;
+  border-radius: 10px;
+  padding: 11px 9px;
+  font-weight: 700;
+  transition: opacity .2s ease;
+}
+.vip-showcase-card-button {
+  color: #913d69 !important;
+  background: #f8e8f0;
+  border: 1px solid #edcddd;
+  font-size: 13px;
+}
+.vip-showcase-subscribe {
+  color: #fff !important;
+  background: linear-gradient(100deg, #87365f, #b85b89);
+  padding: 13px 22px;
+  box-shadow: 0 4px 12px rgba(135, 54, 95, .2);
+}
+.vip-showcase-card-button:hover,
+.vip-showcase-subscribe:hover {
+  opacity: .88;
+}
+.vip-showcase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid #e9cedd;
+  border-radius: 15px;
+  background: #fff8fb;
+}
+.vip-showcase-footer strong {
+  color: #71304f;
+  font-size: 16px;
+}
+.vip-showcase-footer p {
+  margin: 5px 0 0;
+  color: #8d7783;
+  font-size: 12px;
+}
+.vip-showcase-disclaimer {
+  text-align: center;
+  color: #9b8992;
+  font-size: 11px;
+  margin: 15px 0 0;
+}
+@media (max-width: 520px) {
+  .vip-showcase-grid { gap: 10px; }
+  .vip-showcase-card { padding: 12px 10px; border-radius: 14px; }
+  .vip-showcase-card-top { margin-bottom: 13px; }
+  .vip-showcase-name h3 { font-size: 17px; }
+  .vip-showcase-info { gap: 6px; }
+  .vip-showcase-info div { padding: 8px 7px; }
+  .vip-showcase-footer { flex-direction: column; align-items: stretch; text-align: center; }
+}
+@media (max-width: 350px) {
+  .vip-showcase-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== PREMIUM MARRIAGE OFFER CARDS ===== */
+.cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.real-offer {
+  isolation: isolate;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 23px;
+  border: 1px solid #e8e2ed;
+  box-shadow: 0 9px 26px rgba(37, 28, 57, .09),
+              inset 0 1px 0 rgba(255,255,255,.9);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.real-offer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 150px;
+  height: 150px;
+  left: -65px;
+  top: -75px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.38);
+  pointer-events: none;
+}
+
+.real-offer:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 17px 36px rgba(37, 28, 57, .15);
+}
+
+.real-offer.free-offer {
+  background: linear-gradient(145deg, #fff 0%, #f5effb 65%, #e9def4 100%);
+  border: 1px solid #d8c6e9;
+  border-top: 4px solid #8664a8;
+}
+
+.real-offer.women-vip {
+  background: linear-gradient(145deg, #fffafd 0%, #fceaf2 58%, #f4d6e5 100%);
+  border: 1px solid #e9b9cf;
+  border-top: 4px solid #bd668d;
+  box-shadow: 0 10px 28px rgba(170, 75, 119, .12);
+}
+
+.real-offer.men-vip {
+  background: linear-gradient(145deg, #fff 0%, #edf4ff 58%, #d8e7fc 100%);
+  border: 1px solid #b9cfea;
+  border-top: 4px solid #3972b5;
+  box-shadow: 0 10px 28px rgba(49, 99, 164, .12);
+}
+
+.offer-top {
+  position: relative;
+  gap: 14px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(80, 65, 100, .10);
+}
+
+.offer-top .avatar {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  border: 2px solid rgba(255,255,255,.9);
+  box-shadow: 0 5px 13px rgba(40,30,60,.10);
+  font-size: 34px;
+}
+
+.offer-info h3 {
+  font-size: 17px;
+  font-weight: 900;
+  color: #30243f;
+  line-height: 1.5;
+}
+
+.offer-info p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.offer-kind {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.72);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.women-vip .offer-kind {
+  background: #f9dce9;
+  color: #984568;
+}
+
+.men-vip .offer-kind {
+  background: #dceaff;
+  color: #285d9d;
+}
+
+.free-offer .offer-kind {
+  background: #e9def4;
+  color: #70518f;
+}
+
+.admin-sticker {
+  border: 1px solid rgba(255,255,255,.45);
+  box-shadow: 0 3px 9px rgba(0,0,0,.10);
+  font-weight: 900;
+  letter-spacing: .1px;
+}
+
+.offer-details {
+  position: relative;
+  margin: 15px 0 13px;
+  padding: 13px 15px;
+  border: 1px solid rgba(100,80,120,.09);
+  border-radius: 15px;
+  background: rgba(255,255,255,.68);
+  box-shadow: inset 0 1px 4px rgba(50,30,70,.025);
+}
+
+.offer-details p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #51566a;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.offer-details p:last-child {
+  margin-bottom: 0;
+}
+
+.offer-footer {
+  padding-top: 13px;
+  border-top: 1px solid rgba(80,65,100,.12);
+}
+
+.like-button {
+  min-width: 105px;
+  padding: 9px 15px;
+  border: 1px solid #e4b7ca;
+  border-radius: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(120,50,80,.06);
+  transition: .2s ease;
+}
+
+.like-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 13px rgba(120,50,80,.13);
+}
+
+.women-vip .like-button {
+  border-color: #e5b3ca;
+  color: #a13e6a;
+}
+
+.men-vip .like-button {
+  border-color: #b6cce9;
+  color: #285d9d;
+}
+
+.owner-stats {
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.7);
+}
+
+.private-hint {
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .real-offer {
+    padding: 17px;
+    border-radius: 20px;
+  }
+
+  .offer-top .avatar {
+    width: 61px;
+    height: 61px;
+    flex-basis: 61px;
+  }
+
+  .offer-info h3 {
+    font-size: 16px;
+  }
+
+  .offer-details {
+    padding: 11px 12px;
+  }
+
+  .real-offer:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .real-offer,
+  .like-button {
+    transition: none;
+  }
+}
