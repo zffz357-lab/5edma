@@ -514,14 +514,11 @@ async function renderRequestCard(r) {
       </div>
       ${renderAdminBadges(r)}
     </div>
-    <div class="offer-details">
-      <p><b>نبذة:</b> ${escapeHTML(r.about||'')}</p>
-      <p><b>الشريك المطلوب:</b> ${escapeHTML(r.partner||'')}</p>
-      ${r.religion?`<p><b>الطائفة:</b> ${escapeHTML(r.religion)}</p>`:''}
-      ${r.preferred_religion?`<p><b>الطائفة المطلوبة:</b> ${escapeHTML(r.preferred_religion)}</p>`:''}
-      ${r.age_from||r.age_to?`<p><b>العمر المطلوب:</b> ${r.age_from||'؟'} - ${r.age_to||'؟'}</p>`:''}
+    <div class="offer-details offer-preview">
+      <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
+      <button class="details-button" onclick="openRequestDetails('${r.id}')">عرض التفاصيل كاملة ←</button>
       <button class="like-button ${liked?'liked':''}" onclick="toggleLike('${r.id}')">
         ${liked?'♥':'♡'} <span>${likes}</span> إعجاب
       </button>
@@ -529,6 +526,81 @@ async function renderRequestCard(r) {
       <span class="private-hint">♡ التفاعل بدون إظهار هويتك</span>
     </div>
   </article>`;
+}
+
+
+function openRequestDetails(id) {
+  const r = currentRequests.find(item => String(item.id) === String(id));
+  if (!r) return;
+
+  let modal = document.getElementById('requestDetailsModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'requestDetailsModal';
+    modal.className = 'modal-backdrop';
+    document.body.appendChild(modal);
+  }
+
+  const row = (label, value) => value
+    ? `<div class="detail-row"><b>${label}</b><span>${escapeHTML(String(value))}</span></div>`
+    : '';
+
+  const ageRange = r.age_from || r.age_to
+    ? `${r.age_from || 'غير محدد'} إلى ${r.age_to || 'غير محدد'}`
+    : '';
+
+  const genderLabel = r.gender === 'female' ? 'امرأة' : 'رجل';
+  const typeLabel = r.request_type === 'VIP' ? 'عرض VIP مميز' : 'طلب زواج عادي';
+
+  modal.innerHTML = `
+    <article class="modal request-details-modal">
+      <button type="button" class="close" onclick="closeModal('requestDetailsModal')">×</button>
+      <div class="modal-symbol">${r.gender === 'female' ? '♀' : '♂'}</div>
+      <span class="details-type">${escapeHTML(typeLabel)}</span>
+      <h2>${r.gender === 'female' ? 'طلب تعارف جاد' : 'طلب زواج جاد'}</h2>
+      <p class="details-subtitle">معلومات الطلب المنشور والمعتمد من إدارة خدمة</p>
+
+      <div class="details-profile-head">
+        <div class="details-avatar">${r.gender === 'female' ? '♀' : '♂'}</div>
+        <div>
+          <strong>${r.age} سنة</strong>
+          <small>${escapeHTML(r.city || '')} · ${escapeHTML(r.job || '')}</small>
+        </div>
+      </div>
+
+      <div class="details-group">
+        <h3>معلومات صاحب الطلب</h3>
+        ${row('الجنس', genderLabel)}
+        ${row('العمر', `${r.age} سنة`)}
+        ${row('المدينة', r.city)}
+        ${row('المهنة', r.job)}
+        ${row('الوضع المادي', r.financial_level)}
+        ${row('الطائفة', r.religion)}
+      </div>
+
+      <div class="details-group">
+        <h3>مواصفات الشريك المطلوب</h3>
+        ${row('الطائفة المطلوبة', r.preferred_religion)}
+        ${row('العمر المطلوب', ageRange)}
+        <div class="details-paragraph">
+          <b>نبذة عن صاحب الطلب</b>
+          <p>${escapeHTML(r.about || 'لم تتم إضافة نبذة.')}</p>
+        </div>
+        <div class="details-paragraph">
+          <b>مواصفات الشريك المطلوب</b>
+          <p>${escapeHTML(r.partner || 'لم تتم إضافة مواصفات.')}</p>
+        </div>
+      </div>
+
+      <div class="details-privacy">
+        🔒 الاسم الحقيقي ورقم الهاتف غير معروضين حفاظاً على الخصوصية.
+        ${r.contact_method ? `<p>طريقة التواصل المحددة: ${escapeHTML(r.contact_method)}</p>` : ''}
+      </div>
+      <button type="button" class="primary-btn full" onclick="closeModal('requestDetailsModal')">إغلاق التفاصيل</button>
+    </article>
+  `;
+
+  modal.classList.add('show');
 }
 
 async function toggleLike(id) {
