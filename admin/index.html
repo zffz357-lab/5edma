@@ -99,6 +99,13 @@ footer {
     font-size: 13px;
 }
 </style>
+
+<meta name="theme-color" content="#102b50">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة خدمة">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 </head>
 
 <body>
@@ -242,5 +249,13 @@ loginBtn.addEventListener("click", async function () {
 });
 </script>
 
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
+}
+</script>
 </body>
 </html>
