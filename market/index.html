@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>سوق المستعمل والجديد | 5EDMA</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+<a href="../" class="back">‹ الرئيسية</a>
+<div class="brand">5EDMA</div>
+<h1>سوق المستعمل والجديد</h1>
+<p>بيع واشتري بسهولة ضمن مجتمع خدمة</p>
+</header>
+<main>
+<div class="intro">
+<h2>اكتشف العروض القريبة منك</h2>
+<p>تصفح الإعلانات أو أضف منتجك مجاناً. كل إعلان يراجَع قبل نشره.</p>
+<div class="actions">
+<button id="showAdd">＋ أضف إعلانك</button>
+<button class="light" id="showMine">إعلاناتي ورسائلي</button>
+</div>
+</div>
+<section id="addPanel" class="panel hidden">
+<h2>إضافة إعلان جديد</h2>
+<p class="hint">سيظهر إعلانك بعد موافقة الإدارة. احتفظ برمز الاسترجاع الذي سيظهر لك بعد الإرسال.</p>
+<form id="adForm">
+<label>صور المنتج (حتى 8 صور، الأولى هي الغلاف)</label>
+<input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+<label>عنوان الإعلان</label><input id="title" required maxlength="90" placeholder="مثلاً: هاتف سامسونغ بحالة ممتازة">
+<label>وصف المنتج</label><textarea id="description" required maxlength="2000" placeholder="اكتب تفاصيل المنتج وحالته..."></textarea>
+<div class="two">
+<div><label>حالة المنتج</label><select id="condition"><option value="used">مستعمل</option><option value="new">جديد</option></select></div>
+<div><label>السعر</label><input id="price" type="number" min="0" step="any" required></div>
+</div>
+<label>العملة</label><select id="currency"><option>ل.س</option><option>دولار</option><option>يورو</option></select>
+<label>الموقع / المنطقة</label><input id="location" required placeholder="المدينة والمنطقة">
+<label>نوع المعلن</label><select id="type"><option value="personal">بيع شخصي</option><option value="shop">محل تجاري</option><option value="marketing">إعلان تسويق</option></select>
+<label>اسم المحل أو الجهة (اختياري)</label><input id="business" maxlength="80">
+<label>رقم التواصل (لن يظهر علناً)</label><input id="phone" required type="tel" placeholder="رقم الهاتف أو واتساب">
+<button type="submit" id="submitAd">إرسال الإعلان للمراجعة</button>
+<p id="formMessage" class="hint"></p>
+</form>
+</section>
+<section id="minePanel" class="panel hidden"><h2>إعلاناتي</h2><p class="hint">أدخل رمز الاسترجاع للوصول إلى إعلاناتك ورسائلك من هذا الجهاز أو جهاز آخر.</p>
+<input id="recoveryInput" placeholder="رمز الاسترجاع">
+<button id="loadMine">عرض إعلاناتي</button><div id="mineList"></div>
+</section>
+<div class="filters">
+<input id="search" placeholder="ابحث عن منتج...">
+<select id="filterCondition"><option value="">كل الحالات</option><option value="new">جديد</option><option value="used">مستعمل</option></select>
+</div>
+<div id="ads" class="ads"><p class="hint">جاري تحميل الإعلانات...</p></div>
+<p class="future">قريباً: حسابات موثّقة لأصحاب المحلات والمسوقين الدائمين لنشر وإدارة إعلاناتهم بسهولة.</p>
+</main>
+<footer>شركة خدمة | 5EDMA</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+</body></html>

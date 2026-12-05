@@ -186,6 +186,23 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
 
     </div>
 
+    <section id="marketAdminSection" class="section" style="margin-top:18px">
+      <div class="icon">🛍️</div>
+      <h3>إدارة سوق المستعمل والجديد</h3>
+      <p>مراجعة الإعلانات، الموافقة على النشر، طلب التعديل، والرسائل الخاصة.</p>
+      <button onclick="openMarketAdmin()">فتح إدارة السوق</button>
+      <div id="marketAdminArea" style="display:none;margin-top:18px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button onclick="loadMarketAdmin('pending')">بانتظار الموافقة</button>
+          <button onclick="loadMarketAdmin('approved')">المنشورة</button>
+          <button onclick="loadMarketAdmin('needs_edit')">تحتاج تعديلاً</button>
+          <button onclick="loadMarketAdmin('rejected')">المرفوضة</button>
+          <button onclick="loadMarketAdmin('sold')">تم البيع</button>
+        </div>
+        <div id="marketAdminList">اختر حالة لعرض الإعلانات.</div>
+      </div>
+    </section>
+
 </main>
 
 <footer>
@@ -257,5 +274,58 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<script>
+async function openMarketAdmin(){
+ document.getElementById('marketAdminArea').style.display='block';
+ await loadMarketAdmin('pending');
+}
+async function loadMarketAdmin(status){
+ const box=document.getElementById('marketAdminList');
+ box.textContent='جاري تحميل الإعلانات...';
+ const {data,error}=await supabaseClient.from('marketplace_ads')
+  .select('id,title,description,condition,price,currency,location,advertiser_type,business_name,images,status,admin_note,created_at')
+  .eq('status',status).order('created_at',{ascending:false});
+ if(error){box.textContent='تعذر التحميل: '+error.message;return;}
+ if(!data.length){box.textContent='لا توجد إعلانات في هذه الحالة.';return;}
+ box.innerHTML=data.map(a=>`
+ <article style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin:10px 0">
+ ${a.images?.[0]?`<img src="${a.images[0]}" style="width:100%;max-height:180px;object-fit:cover;border-radius:9px">`:''}
+ <h3>${marketEsc(a.title)}</h3><p>${marketEsc(a.description)}</p>
+ <p>السعر: ${Number(a.price).toLocaleString()} ${marketEsc(a.currency)} · ${marketEsc(a.condition==='new'?'جديد':'مستعمل')}</p>
+ <p>الموقع: ${marketEsc(a.location)} · نوع المعلن: ${marketEsc(a.advertiser_type)}</p>
+ <textarea id="note_${a.id}" placeholder="رسالة خاصة لصاحب الإعلان أو سبب القرار" style="width:100%;min-height:65px;padding:9px">${marketEsc(a.admin_note||'')}</textarea>
+ <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px">
+ <button onclick="marketSetStatus('${a.id}','approved')">موافقة ونشر</button>
+ <button style="background:#b7791f" onclick="marketSetStatus('${a.id}','needs_edit')">يحتاج تعديلاً</button>
+ <button style="background:#b42318" onclick="marketSetStatus('${a.id}','rejected')">رفض الإعلان</button>
+ <button style="background:#334155" onclick="marketSetStatus('${a.id}','sold')">تم البيع</button>
+ <button style="background:#475569" onclick="marketMessages('${a.id}')">الرسائل الخاصة</button>
+ </div></article>`).join('');
+}
+function marketEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function marketSetStatus(id,status){
+ const note=document.getElementById('note_'+id).value;
+ const {error}=await supabaseClient.rpc('market_admin_update',{p_id:id,p_status:status,p_note:note});
+ if(error){alert(error.message);return;}
+ alert('تم تحديث حالة الإعلان.');
+ await loadMarketAdmin(status);
+}
+async function marketMessages(id){
+ const {data:ad,error}=await supabaseClient.from('marketplace_ads').select('owner_key_hash').eq('id',id).single();
+ if(error){alert(error.message);return;}
+ const {data,error:e}=await supabaseClient.from('marketplace_messages').select('id,sender,body,created_at').eq('ad_id',id).order('created_at');
+ if(e){alert(e.message);return;}
+ const conversation=(data||[]).map(m=>(m.sender==='admin'?'الإدارة: ':'صاحب الإعلان: ')+m.body).join('\n\n');
+ const body=prompt('المحادثة الخاصة:\n\n'+(conversation||'لا توجد رسائل')+'\n\nاكتب رسالة جديدة لصاحب الإعلان:');
+ if(body?.trim()){
+  const {error:sendError}=await supabaseClient.from('marketplace_messages').insert({
+   ad_id:id,owner_key_hash:ad.owner_key_hash,sender:'admin',body:body.trim()
+  });
+  if(sendError)alert(sendError.message);else alert('تم إرسال الرسالة الخاصة.');
+ }
+}
+</script>
+
 </body>
 </html>
