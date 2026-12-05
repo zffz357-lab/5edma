@@ -441,7 +441,7 @@ async function loadFeed(category) {
     document.getElementById('emptyMessage').hidden = true;
     document.getElementById('resultCount').textContent =
       currentRequests.length + ' بطاقات تجريبية';
-    renderBanners([]);
+    await renderBanners([],marriageMember.gender);
     applyFilters();
     return;
   }
@@ -452,7 +452,7 @@ async function loadFeed(category) {
 
   const cards = await Promise.all(currentRequests.map(renderRequestCard));
   box.innerHTML = cards.join('');
-  renderBanners(currentRequests);
+  await renderBanners(currentRequests,marriageMember.gender);
   applyFilters();
 }
 
@@ -697,29 +697,64 @@ async function toggleLike(id) {
   await loadFeed(currentCategory);
 }
 
-function renderBanners(requests) {
-  let wrap = document.getElementById('featuredBanners');
-  if (!wrap) {
-    wrap = document.createElement('div');
-    wrap.id = 'featuredBanners';
-    wrap.className = 'featured-banners';
-    const section = document.getElementById('listSection');
+async function renderBanners(requests,viewerGender) {
+  let wrap=document.getElementById('featuredBanners');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='featuredBanners';
+    wrap.className='featured-banners';
+    const section=document.getElementById('listSection');
     section.insertBefore(wrap,section.querySelector('.filters'));
   }
-  const now = Date.now();
-  const banners = requests.filter(r =>
-    r.banner_enabled === true &&
-    r.banner_mode && r.banner_mode !== 'none' &&
-    (!r.banner_until || new Date(r.banner_until).getTime() > now)
+
+  const now=Date.now();
+  const requestBanners=requests.filter(r=>
+    r.banner_enabled===true &&
+    r.banner_mode && r.banner_mode!=='none' &&
+    (!r.banner_until || new Date(r.banner_until).getTime()>now)
   ).sort((a,b)=>(Number(b.banner_priority)||0)-(Number(a.banner_priority)||0));
-  if (!banners.length) {wrap.innerHTML='';return;}
-  wrap.innerHTML = banners.map((r,i)=>`
+
+  let packageBanners=[];
+  const {data,error}=await marriageDB.from('marriage_admin_settings')
+    .select('setting_value')
+    .eq('setting_key','package_banners')
+    .maybeSingle();
+
+  if(!error && data?.setting_value){
+    try { packageBanners=JSON.parse(data.setting_value); }
+    catch(_) { packageBanners=[]; }
+  }
+
+  if(!Array.isArray(packageBanners)) packageBanners=[];
+
+  packageBanners=packageBanners.filter(b=>
+    (b.audience==='all' || b.audience===viewerGender) &&
+    b.active===true &&
+    (!b.starts_at || new Date(b.starts_at).getTime()<=now) &&
+    (!b.ends_at || new Date(b.ends_at).getTime()>now)
+  );
+
+  const packageHtml=packageBanners.map(b=>`
+    <div class="featured-banner package-featured-banner ${b.mode==='carousel'?'banner-moving':''}"
+      style="--banner-color:${safeColor(b.color)};background:linear-gradient(115deg,${safeColor(b.color)},#171421);color:#fff">
+      <span>💎 عرض باقة</span>
+      <b>${escapeHTML(b.title||'عرض خاص')}</b>
+      ${b.description?'<small>'+escapeHTML(b.description)+'</small>':''}
+      <button type="button" style="margin-top:10px;padding:9px 15px;border:0;border-radius:10px;background:#fff;color:#302044;font-weight:bold"
+        onclick="openModal('vipModal')">اكتشف باقات VIP ←</button>
+    </div>
+  `).join('');
+
+  const requestHtml=requestBanners.map(r=>`
     <div class="featured-banner ${r.banner_mode==='carousel'?'banner-moving':''}"
       style="--banner-color:${safeColor(r.badge_color)}">
-      ${renderAdminBadges(r) || '<span>✦ عرض مميز</span>'}
+      ${renderAdminBadges(r)||'<span>✦ عرض مميز</span>'}
       <b>${r.gender==='female'?'عرض نسائي مميز':'عرض رجالي مميز'} · ${r.age} سنة</b>
       <small>${escapeHTML(r.city||'')} · ${escapeHTML(r.job||'')}</small>
-    </div>`).join('');
+    </div>
+  `).join('');
+
+  wrap.innerHTML=packageHtml+requestHtml;
 }
 
 

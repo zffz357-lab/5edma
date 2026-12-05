@@ -131,6 +131,24 @@
         <div id="msPackages"></div>
       </div>
       <div class="ms-card">
+        <h3>📢 بنرات عروض الباقات</h3>
+        <p class="ms-muted">إعلانات مستقلة للباقات، مع تحديد الجمهور واللون والحركة ومدة الظهور.</p>
+        <input id="msBannerId" type="hidden">
+        <div class="ms-grid">
+          <div><label>عنوان البنر</label><input id="msBannerTitle" maxlength="90" placeholder="عرض خاص لفترة محدودة"></div>
+          <div><label>الجمهور</label><select id="msBannerAudience"><option value="all">الجميع</option><option value="male">الرجال</option><option value="female">النساء</option></select></div>
+          <div><label>اللون</label><input id="msBannerColor" type="color" value="#302044"></div>
+          <div><label>طريقة العرض</label><select id="msBannerMode"><option value="static">ثابت</option><option value="carousel">متحرك</option></select></div>
+          <div><label>بداية الظهور</label><input id="msBannerStart" type="datetime-local"></div>
+          <div><label>نهاية الظهور</label><input id="msBannerEnd" type="datetime-local"></div>
+        </div>
+        <label><input id="msBannerActive" type="checkbox" checked style="width:auto"> تفعيل البنر</label>
+        <label>نص الإعلان</label><textarea id="msBannerText" rows="3" placeholder="اكتب تفاصيل العرض ومزايا الباقة"></textarea>
+        <button class="ms-save" id="msSaveBanner">حفظ البنر</button>
+        <button class="ms-red" id="msClearBanner" type="button">تفريغ الحقول</button>
+        <div id="msBanners"></div>
+      </div>
+      <div class="ms-card">
         <h3>📅 مواعيد الطلبات</h3>
         <p class="ms-muted">أداة لتحديد موعد نشر أو انتهاء أو أرشفة طلب. اختر الطلب ثم احفظ المواعيد.</p>
         <label>الطلب</label><select id="msRequest"></select>
@@ -261,6 +279,127 @@
       }
     };
     await loadPackages();
+
+    let packageBanners = [];
+    const bannerLocal = value => {
+      if (!value) return '';
+      const d = new Date(value);
+      return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    };
+    const bannerIso = id => root.querySelector('#'+id).value
+      ? new Date(root.querySelector('#'+id).value).toISOString() : null;
+
+    async function loadPackageBanners() {
+      const {data,error} = await db.from('marriage_admin_settings')
+        .select('setting_value').eq('setting_key','package_banners').maybeSingle();
+      if (error) throw error;
+      try {
+        packageBanners = data?.setting_value ? JSON.parse(data.setting_value) : [];
+      } catch (_) { packageBanners = []; }
+      if (!Array.isArray(packageBanners)) packageBanners = [];
+
+      const box = root.querySelector('#msBanners');
+      box.replaceChildren();
+
+      packageBanners.forEach((b,i) => {
+        const card = el('div',{class:'ms-card'});
+        card.appendChild(el('strong',{text:b.title || 'بنر بدون عنوان'}));
+        card.appendChild(el('p',{class:'ms-muted',text:
+          (b.audience==='male'?'للرجال':b.audience==='female'?'للنساء':'للجميع')+
+          ' • '+(b.mode==='carousel'?'متحرك':'ثابت')+
+          ' • '+(b.active?'مفعّل':'متوقف')+
+          ' • '+(b.ends_at?'ينتهي '+new Date(b.ends_at).toLocaleString('ar'):'دون نهاية محددة')
+        }));
+
+        const edit = el('button',{class:'ms-blue',text:'تعديل'});
+        edit.onclick = () => {
+          root.querySelector('#msBannerId').value=b.id || '';
+          root.querySelector('#msBannerTitle').value=b.title || '';
+          root.querySelector('#msBannerText').value=b.description || '';
+          root.querySelector('#msBannerAudience').value=b.audience || 'all';
+          root.querySelector('#msBannerColor').value=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#302044';
+          root.querySelector('#msBannerMode').value=b.mode || 'static';
+          root.querySelector('#msBannerStart').value=bannerLocal(b.starts_at);
+          root.querySelector('#msBannerEnd').value=bannerLocal(b.ends_at);
+          root.querySelector('#msBannerActive').checked=!!b.active;
+          root.querySelector('#msBannerTitle').scrollIntoView({behavior:'smooth',block:'center'});
+        };
+
+        const toggle = el('button',{class:'ms-red',text:b.active?'إيقاف':'تفعيل'});
+        toggle.onclick = async () => {
+          packageBanners[i].active = !packageBanners[i].active;
+          try {
+            await saveSetting('package_banners',JSON.stringify(packageBanners));
+            await loadPackageBanners();
+            status('تم تحديث حالة البنر');
+          } catch(e) { status(e.message,true); }
+        };
+
+        const del = el('button',{class:'ms-red',text:'حذف'});
+        del.onclick = async () => {
+          if (!confirm('حذف هذا البنر؟')) return;
+          packageBanners.splice(i,1);
+          try {
+            await saveSetting('package_banners',JSON.stringify(packageBanners));
+            await loadPackageBanners();
+            status('تم حذف البنر');
+          } catch(e) { status(e.message,true); }
+        };
+
+        card.append(edit,toggle,del);
+        box.appendChild(card);
+      });
+
+      if (!packageBanners.length)
+        box.appendChild(el('p',{class:'ms-muted',text:'لا توجد بنرات باقات حالياً.'}));
+    }
+
+    function clearBannerForm() {
+      ['msBannerId','msBannerTitle','msBannerText','msBannerStart','msBannerEnd']
+        .forEach(id=>root.querySelector('#'+id).value='');
+      root.querySelector('#msBannerAudience').value='all';
+      root.querySelector('#msBannerColor').value='#302044';
+      root.querySelector('#msBannerMode').value='static';
+      root.querySelector('#msBannerActive').checked=true;
+    }
+
+    root.querySelector('#msClearBanner').onclick=clearBannerForm;
+
+    root.querySelector('#msSaveBanner').onclick=async () => {
+      const id=root.querySelector('#msBannerId').value ||
+        (crypto.randomUUID ? crypto.randomUUID() : 'banner-'+Date.now());
+      const title=root.querySelector('#msBannerTitle').value.trim();
+      const description=root.querySelector('#msBannerText').value.trim();
+      const starts_at=bannerIso('msBannerStart');
+      const ends_at=bannerIso('msBannerEnd');
+
+      if (!title) return status('اكتب عنوان البنر أولاً',true);
+      if (starts_at && ends_at && new Date(ends_at)<=new Date(starts_at))
+        return status('تاريخ النهاية يجب أن يكون بعد البداية',true);
+
+      const item={
+        id,title,description,
+        audience:root.querySelector('#msBannerAudience').value,
+        color:root.querySelector('#msBannerColor').value,
+        mode:root.querySelector('#msBannerMode').value,
+        starts_at,ends_at,
+        active:root.querySelector('#msBannerActive').checked,
+        updated_at:new Date().toISOString()
+      };
+
+      const at=packageBanners.findIndex(x=>x.id===id);
+      if (at>=0) packageBanners[at]=item;
+      else packageBanners.unshift(item);
+
+      try {
+        await saveSetting('package_banners',JSON.stringify(packageBanners));
+        await loadPackageBanners();
+        clearBannerForm();
+        status('تم حفظ بنر الباقة');
+      } catch(e) { status('تعذر حفظ البنر: '+e.message,true); }
+    };
+
+    await loadPackageBanners();
 
     async function loadRequests() {
       const select = root.querySelector('#msRequest');
