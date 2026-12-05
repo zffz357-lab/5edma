@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16483f">
+<title>فاعلين الخير | خدمة</title>
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="gd-header">
+  <a class="gd-back" href="../">‹ العودة إلى خدمة</a>
+  <div class="gd-brand">🤍 فاعلين الخير</div>
+  <h1>الخير بيجمعنا… وإيد بإيد منقدر نساعد</h1>
+  <p>مساحة آمنة لعرض الحالات الإنسانية ومساندة أهل الخير لبعضهم</p>
+</header>
+
+<main class="gd-wrap">
+  <section class="gd-intro">
+    <div><span class="gd-kicker">من مجتمعنا… ولأجل مجتمعنا</span>
+      <h2>كل مساعدة بتفرق</h2>
+      <p>تصفّح الحالات المنشورة، أو قدّم حالة تحتاج للمساعدة. جميع الطلبات تخضع لمراجعة إدارة خدمة قبل ظهورها.</p>
+    </div>
+    <a class="gd-primary" href="#submitCase">قدّم حالة للمساعدة</a>
+  </section>
+
+  <section class="gd-funds">
+    <article class="gd-fund gd-fund-help">
+      <div class="gd-fund-icon">🫶</div>
+      <h2>صندوق مساعدة المحتاجين</h2>
+      <p>مخصص لدعم الحالات الإنسانية التي تراجعها إدارة خدمة، مثل الأسر المتعففة والأيتام والأرامل وذوي الإعاقة والحالات الطارئة.</p>
+      <div id="helpFundDetails" class="gd-fund-details">سيتم عرض تفاصيل المساهمة عند تفعيل الصندوق من الإدارة.</div>
+      <span id="helpFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
+    </article>
+    <article class="gd-fund gd-fund-app">
+      <div class="gd-fund-icon">🌱</div>
+      <h2>صندوق دعم وتطوير تطبيق خدمة</h2>
+      <p>هذا الصندوق مخصص بشكل مستقل لدعم تكاليف تطوير واستمرار تطبيق خدمة، وليس تبرعاً للحالات الإنسانية.</p>
+      <div id="appFundDetails" class="gd-fund-details">سيتم عرض تفاصيل الدعم عند تفعيل الصندوق من الإدارة.</div>
+      <span id="appFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
+    </article>
+  </section>
+
+  <section class="gd-section">
+    <div class="gd-section-head">
+      <div><span class="gd-kicker">ساهم بالوصول للمحتاج</span><h2>الحالات الإنسانية</h2></div>
+      <span class="gd-note">الحالات المنشورة فقط تظهر هنا</span>
+    </div>
+    <div class="gd-filters">
+      <button class="active" data-filter="all">الكل</button>
+      <button data-filter="عام">حالات إنسانية</button>
+      <button data-filter="إعاقة">ذوو الإعاقة</button>
+      <button data-filter="أيتام">الأيتام</button>
+      <button data-filter="أرامل">الأرامل</button>
+      <button data-filter="ديون وطوارئ">ديون وطوارئ</button>
+    </div>
+    <div id="casesList" class="gd-cases"><div class="gd-empty">جاري تحميل الحالات…</div></div>
+  </section>
+
+  <section class="gd-section gd-submit" id="submitCase">
+    <span class="gd-kicker">طلب مساعدة بسرية واحترام</span>
+    <h2>تقديم حالة إنسانية</h2>
+    <p>أرسل المعلومات الضرورية فقط. لن تظهر الحالة للعامة إلا بعد مراجعة الإدارة وموافقتها. لا تكتب أرقام هويات أو معلومات طبية حساسة في الوصف العام.</p>
+    <form id="caseForm">
+      <div class="gd-form-grid">
+        <label>اسم صاحب الحالة أو اسم مستعار<input name="display_name" required maxlength="80" placeholder="مثلاً: أم محمد"></label>
+        <label>العمر التقريبي<input name="age" type="number" min="0" max="120" placeholder="اختياري"></label>
+        <label>المنطقة العامة<input name="area" required maxlength="100" placeholder="المدينة أو المنطقة فقط"></label>
+        <label>نوع الحالة<select name="category" required>
+          <option value="عام">حالة إنسانية عامة</option><option value="إعاقة">دعم ذوي الإعاقة</option>
+          <option value="أيتام">مساعدة أيتام</option><option value="أرامل">مساعدة أرامل</option>
+          <option value="ديون وطوارئ">ديون أو حالة طارئة</option>
+        </select></label>
+        <label class="gd-wide">نوع المساعدة المطلوبة<input name="need" required maxlength="180" placeholder="مثلاً: مساعدة غذائية أو دواء أو ترميم"></label>
+        <label class="gd-wide">شرح مختصر للحالة<textarea name="summary" required maxlength="1200" rows="5" placeholder="اشرح الحالة دون ذكر معلومات شخصية حساسة"></textarea></label>
+        <label>اسم للتواصل مع الإدارة<input name="contact_name" required maxlength="80"></label>
+        <label>رقم هاتف للتواصل الخاص<input name="contact_phone" required maxlength="30" inputmode="tel"></label>
+        <label class="gd-wide">رابط صورة عامة للحالة (اختياري)<input name="image_url" type="url" placeholder="رابط صورة غير حساسة"></label>
+      </div>
+      <label class="gd-consent"><input type="checkbox" required> أوافق على مراجعة المعلومات، وأفهم أن نشر الحالة يحتاج موافقة الإدارة.</label>
+      <button class="gd-primary" type="submit">إرسال الحالة للمراجعة</button>
+      <p id="caseMessage" class="gd-message" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="gd-section gd-submit" id="volunteerVisit">
+    <span class="gd-kicker">كن عين الخير على الأرض</span>
+    <h2>تطوّع لزيارة حالة إنسانية</h2>
+    <p>إذا كنت قادراً على زيارة إحدى الحالات المنشورة ومساعدتنا في التحقق من وضعها، أرسل طلبك. ستراجع الإدارة طلبك وتتواصل معك. إرسال الطلب لا يعني اعتماد التوثيق تلقائياً.</p>
+    <form id="visitForm">
+      <div class="gd-form-grid">
+        <label class="gd-wide">الحالة التي ترغب بزيارتها
+          <select name="case_id" id="visitCaseSelect" required>
+            <option value="">جاري تحميل الحالات…</option>
+          </select>
+        </label>
+        <label>اسم المتطوع<input name="visitor_name" required maxlength="80"></label>
+        <label>رقم الهاتف للتواصل الخاص<input name="visitor_phone" required maxlength="30" inputmode="tel"></label>
+        <label class="gd-wide">رسالة أو تفاصيل إضافية<textarea name="message" maxlength="700" rows="3" placeholder="اكتب الوقت المناسب أو أي تفاصيل تساعد الإدارة"></textarea></label>
+      </div>
+      <label class="gd-consent"><input type="checkbox" required> أوافق على أن تتواصل معي إدارة خدمة بخصوص طلب الزيارة.</label>
+      <button class="gd-primary" type="submit">إرسال طلب التطوع</button>
+      <p id="visitMessage" class="gd-message" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="gd-campaigns">
+    <span class="gd-kicker">مبادرات قادمة</span><h2>حملات الخير الموسمية</h2>
+    <div class="gd-campaign-grid">
+      <article><b>🐑 أضاحي عيد الأضحى</b><span>قريباً</span><p>مبادرة لتسهيل إيصال الأضاحي إلى الأسر المحتاجة.</p></article>
+      <article><b>🌙 حملة رمضان</b><span>قريباً</span><p>سلال غذائية ومبادرات دعم خلال شهر رمضان.</p></article>
+      <article><b>🎁 فرحة العيد</b><span>قريباً</span><p>مشاركة فرحة العيد مع الأطفال والأسر.</p></article>
+      <article><b>🎒 العودة إلى المدارس</b><span>قريباً</span><p>مساندة الطلاب بالمستلزمات المدرسية.</p></article>
+    </div>
+  </section>
+
+  <footer class="gd-footer">فاعلين الخير – إحدى مبادرات شركة خدمة 5EDMA<br>نراجع الطلبات والمساهمات قبل اعتمادها، ونسعى لحماية خصوصية أصحاب الحالات.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const gdSupabase = window.supabase.createClient(
+  "https://mankbdsgolwabyjlhgbq.supabase.co",
+  "sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q"
+);
+</script>
+<script src="app.js"></script>
+<script src="../brand-update.js" defer></script>
+</body>
+</html>

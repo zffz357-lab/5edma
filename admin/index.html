@@ -165,6 +165,12 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
         </div>
 
         <div class="section">
+ <div class="icon">🤍</div>
+ <h3>فاعلين الخير</h3>
+ <p>مراجعة الحالات الإنسانية، اعتماد المساهمات، والتحكم بصناديق الدعم.</p>
+ <button onclick="goodDeedsAdminToggle()">إدارة فاعلين الخير</button>
+</div>
+<div class="section">
  <div class="icon">🚚</div><h3>خدمات التوصيل</h3>
  <p>إضافة وتعديل بطاقات سائقي التوصيل والتاكسي والسوزوكي.</p>
  <button onclick="deliveryAdminToggle()">إدارة خدمات التوصيل</button>
@@ -216,6 +222,37 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
       </div>
     </section>
 
+
+
+<section id="goodDeedsAdminSection" class="section" style="display:none;margin:18px 0">
+<h2>🤍 إدارة فاعلين الخير</h2>
+<p>الحالات لا تظهر للزوار إلا بعد اعتمادها. التوثيق الميداني مسؤولية الإدارة وحدها.</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+ <div style="background:#f7faf7;padding:14px;border-radius:12px">
+  <h3>صندوق مساعدة المحتاجين</h3>
+  <label>وصف الصندوق<textarea id="gd_help_desc" style="width:100%;min-height:65px"></textarea></label>
+  <label>اسم الحساب<input id="gd_help_name" style="width:100%;padding:9px"></label>
+  <label>بيانات الدفع<input id="gd_help_pay" style="width:100%;padding:9px"></label>
+  <label>رابط QR<input id="gd_help_qr" style="width:100%;padding:9px"></label>
+  <label><input type="checkbox" id="gd_help_active"> تفعيل الصندوق</label>
+  <button onclick="gdSaveFund('help')">حفظ الصندوق</button>
+ </div>
+ <div style="background:#fff9ed;padding:14px;border-radius:12px">
+  <h3>صندوق دعم تطبيق خدمة</h3>
+  <label>وصف الصندوق<textarea id="gd_app_desc" style="width:100%;min-height:65px"></textarea></label>
+  <label>اسم الحساب<input id="gd_app_name" style="width:100%;padding:9px"></label>
+  <label>بيانات الدفع<input id="gd_app_pay" style="width:100%;padding:9px"></label>
+  <label>رابط QR<input id="gd_app_qr" style="width:100%;padding:9px"></label>
+  <label><input type="checkbox" id="gd_app_active"> تفعيل الصندوق</label>
+  <button onclick="gdSaveFund('app')">حفظ الصندوق</button>
+ </div>
+</div>
+
+<h3>طلبات الحالات</h3><div id="gdAdminCases">جاري التحميل…</div>
+<h3>تأكيدات المساعدة</h3><div id="gdAdminContributions">جاري التحميل…</div>
+<h3>طلبات الزيارة والتحقق</h3><div id="gdAdminVisits">جاري التحميل…</div>
+</section>
 
 <section id="deliveryAdminSection" class="section" style="display:none;margin-top:18px">
  <h2>إدارة بطاقات خدمات التوصيل</h2>
@@ -571,5 +608,157 @@ async function deliveryDelete(id){
 </script>
 
 <script src="../brand-update.js" defer></script>
+
+<script>
+function gdAdminEsc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function goodDeedsAdminToggle(){
+ const el=document.getElementById('goodDeedsAdminSection');
+ el.style.display=el.style.display==='block'?'none':'block';
+ if(el.style.display==='block'){
+  await gdAdminLoadFunds();
+  await gdAdminLoadCases();
+  await gdAdminLoadContributions();
+  await gdAdminLoadVisits();
+  el.scrollIntoView({behavior:'smooth'});
+ }
+}
+
+async function gdAdminLoadFunds(){
+ const {data,error}=await supabaseClient.from('gd_funds').select('*');
+ if(error){alert('تعذر تحميل الصناديق: '+error.message);return;}
+ for(const f of data||[]){
+  const p=f.fund_key==='help'?'gd_help_':'gd_app_';
+  document.getElementById(p+'desc').value=f.description||'';
+  document.getElementById(p+'name').value=f.payment_name||'';
+  document.getElementById(p+'pay').value=f.payment_details||'';
+  document.getElementById(p+'qr').value=f.qr_url||'';
+  document.getElementById(p+'active').checked=!!f.active;
+ }
+}
+
+async function gdSaveFund(key){
+ const p=key==='help'?'gd_help_':'gd_app_';
+ const row={
+  description:document.getElementById(p+'desc').value.trim(),
+  payment_name:document.getElementById(p+'name').value.trim(),
+  payment_details:document.getElementById(p+'pay').value.trim(),
+  qr_url:document.getElementById(p+'qr').value.trim()||null,
+  active:document.getElementById(p+'active').checked,
+  updated_at:new Date().toISOString()
+ };
+ const {error}=await supabaseClient.from('gd_funds').update(row).eq('fund_key',key);
+ if(error){alert('تعذر حفظ الصندوق: '+error.message);return;}
+ alert('تم حفظ إعدادات الصندوق.');
+}
+
+async function gdAdminLoadCases(){
+ const box=document.getElementById('gdAdminCases');
+ box.textContent='جاري التحميل…';
+ const {data,error}=await supabaseClient.from('gd_cases').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data.length){box.textContent='لا توجد طلبات.';return;}
+ const ids=data.map(c=>c.id);
+ const {data:privateRows,error:privateError}=await supabaseClient.from('gd_case_private').select('case_id,contact_name,contact_phone,admin_note').in('case_id',ids);
+ if(privateError){box.textContent='تعذر تحميل بيانات التواصل الخاصة: '+privateError.message;return;}
+ const privateMap=Object.fromEntries((privateRows||[]).map(x=>[x.case_id,x]));
+ box.innerHTML=data.map(c=>{
+ const priv=privateMap[c.id]||{};
+ return `
+ <article style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0">
+ <b>${gdAdminEsc(c.display_name)}</b> · ${gdAdminEsc(c.category)} · ${gdAdminEsc(c.area)}
+ <p>${gdAdminEsc(c.need)}</p><p>${gdAdminEsc(c.summary)}</p>
+ <p>التواصل الخاص: ${gdAdminEsc(priv.contact_name||'غير متوفر')} – ${gdAdminEsc(priv.contact_phone||'غير متوفر')}</p>
+ ${c.image_url?`<a href="${gdAdminEsc(c.image_url)}" target="_blank" rel="noopener">فتح صورة الحالة</a>`:''}
+ <p>النشر: ${gdAdminEsc(c.status)} · التوثيق الميداني: ${c.field_verified?'موثّقة':'غير موثّقة'}</p>
+ <button onclick="gdAdminCase('${c.id}','approved')">موافقة ونشر</button>
+ <button style="background:#a52a2a" onclick="gdAdminCase('${c.id}','rejected')">رفض</button>
+ <button onclick="gdAdminVerify('${c.id}',${!c.field_verified})">${c.field_verified?'إلغاء التوثيق':'تأكيد التحقق الميداني'}</button>
+ <select id="gd_state_${c.id}" style="width:100%;padding:9px;margin:8px 0">
+  <option value="open">مفتوحة</option>
+  <option value="in_progress">المساعدة قيد المتابعة</option>
+  <option value="completed">اكتملت المساعدة</option>
+ </select>
+ <button onclick="gdAdminCaseState('${c.id}')">حفظ حالة المساعدة</button>
+ </article>`;
+ }).join('');
+ for(const c of data){
+  const x=document.getElementById('gd_state_'+c.id);
+  if(x)x.value=c.case_status;
+ }
+}
+
+async function gdAdminCase(id,status){
+ const {error}=await supabaseClient.from('gd_cases').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(error.message);return;}
+ gdAdminLoadCases();
+}
+
+async function gdAdminVerify(id,value){
+ if(value&&!confirm('هل تحققت الإدارة بنفسها من الحالة ميدانياً؟'))return;
+ const {error}=await supabaseClient.from('gd_cases').update({field_verified:value,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(error.message);return;}
+ gdAdminLoadCases();
+}
+
+async function gdAdminCaseState(id){
+ const value=document.getElementById('gd_state_'+id).value;
+ const {error}=await supabaseClient.from('gd_cases').update({case_status:value,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(error.message);return;}
+ alert('تم تحديث حالة المساعدة.');
+ gdAdminLoadCases();
+}
+
+async function gdAdminLoadContributions(){
+ const box=document.getElementById('gdAdminContributions');
+ box.textContent='جاري التحميل…';
+ const {data,error}=await supabaseClient.from('gd_contributions').select('id,case_id,status,created_at').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data.length){box.textContent='لا توجد تأكيدات.';return;}
+ box.innerHTML=data.map(x=>`
+ <div style="border-bottom:1px solid #ddd;padding:10px">
+ الحالة: ${x.case_id} · ${x.status}
+ <button onclick="gdAdminContribution('${x.id}','approved')">اعتماد</button>
+ <button style="background:#a52a2a" onclick="gdAdminContribution('${x.id}','rejected')">رفض</button>
+ </div>`).join('');
+}
+
+async function gdAdminContribution(id,status){
+ const {error}=await supabaseClient.from('gd_contributions').update({status,reviewed_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(error.message);return;}
+ gdAdminLoadContributions();
+}
+
+async function gdAdminLoadVisits(){
+ const box=document.getElementById('gdAdminVisits');
+ box.textContent='جاري التحميل…';
+ const {data,error}=await supabaseClient.from('gd_visit_requests').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data.length){box.textContent='لا توجد طلبات زيارة حالياً.';return;}
+ const labels={pending:'بانتظار المراجعة',approved:'تمت الموافقة على طلب الزيارة',rejected:'مرفوض'};
+ box.innerHTML=data.map(x=>`
+ <div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0">
+ <b>${gdAdminEsc(x.visitor_name)}</b> – ${gdAdminEsc(x.visitor_phone)}
+ <p>رقم الحالة: ${gdAdminEsc(x.case_id)}</p>
+ <p>${gdAdminEsc(x.message||'لا توجد رسالة إضافية')}</p>
+ <p>حالة الطلب: <b>${labels[x.status]||gdAdminEsc(x.status)}</b></p>
+ ${x.status==='pending'?`
+ <button onclick="gdAdminVisit('${x.id}','approved')">قبول طلب الزيارة</button>
+ <button style="background:#a52a2a" onclick="gdAdminVisit('${x.id}','rejected')">رفض الطلب</button>
+ `:''}
+ </div>`).join('');
+}
+
+async function gdAdminVisit(id,status){
+ if(!['approved','rejected'].includes(status))return;
+ const question=status==='approved'?'الموافقة على طلب الزيارة؟':'رفض طلب الزيارة؟';
+ if(!confirm(question))return;
+ const {error}=await supabaseClient.from('gd_visit_requests').update({status}).eq('id',id);
+ if(error){alert('تعذر تحديث الطلب: '+error.message);return;}
+ await gdAdminLoadVisits();
+}
+
+</script>
+
 </body>
 </html>

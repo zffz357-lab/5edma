@@ -1,0 +1,56 @@
+:root{--gd-green:#16483f;--gd-dark:#153b35;--gd-gold:#d5a84d;--gd-bg:#f3f5f1;--gd-text:#20332f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gd-bg);color:var(--gd-text);font-family:Arial,sans-serif;line-height:1.75}
+.gd-header{padding:30px 18px 48px;text-align:center;color:#fff;background:linear-gradient(135deg,#123b35,#287564 65%,#c39b4d)}
+.gd-back{display:inline-block;color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:30px;padding:6px 15px;font-size:13px}
+.gd-brand{font-size:22px;font-weight:800;margin-top:22px}
+.gd-header h1{font-size:clamp(24px,5vw,38px);margin:10px auto;max-width:760px}
+.gd-header p{color:#e4eee9;margin:0}
+.gd-wrap{max-width:1080px;margin:-22px auto 0;padding:0 15px 30px}
+.gd-intro,.gd-fund,.gd-section,.gd-campaigns{background:#fff;border:1px solid #e5e9e4;border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 8px 25px #1a38200a}
+.gd-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.gd-intro h2,.gd-section h2,.gd-campaigns h2{margin:4px 0;font-size:24px}
+.gd-intro p,.gd-fund p,.gd-section>p{color:#63736c;margin:5px 0}
+.gd-kicker{font-size:12px;color:#a27a2e;font-weight:800}
+.gd-primary{display:inline-block;border:0;border-radius:12px;background:var(--gd-green);color:#fff;text-decoration:none;padding:12px 20px;font-size:15px;font-weight:bold;cursor:pointer}
+.gd-funds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.gd-fund{margin:0;min-height:250px}
+.gd-fund-help{border-top:5px solid #3b9a78}
+.gd-fund-app{border-top:5px solid #c49b45}
+.gd-fund-icon{font-size:34px}
+.gd-fund h2{font-size:21px;margin:5px 0}
+.gd-fund-details{background:#f5f7f4;padding:12px;border-radius:12px;margin:13px 0;white-space:pre-wrap;font-size:14px}
+.gd-status{font-size:12px;color:#8a6b2e}
+.gd-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.gd-note{font-size:12px;color:#77847e}
+.gd-filters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.gd-filters button{border:1px solid #dce5df;background:#f5f8f5;color:#36544a;border-radius:30px;padding:8px 13px;cursor:pointer}
+.gd-filters button.active{background:var(--gd-green);color:white}
+.gd-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.gd-case{border:1px solid #e6ebe6;border-radius:16px;overflow:hidden;background:#fff}
+.gd-case img{width:100%;height:190px;object-fit:cover;background:#edf1ed}
+.gd-case-body{padding:15px}
+.gd-case h3{margin:5px 0;font-size:19px}
+.gd-case p{color:#65736d;font-size:14px;margin:7px 0}
+.gd-tags{display:flex;gap:6px;flex-wrap:wrap}
+.gd-tag{font-size:11px;border-radius:20px;background:#edf5f0;color:#28634e;padding:4px 9px}
+.gd-verified{background:#e7f5ed;color:#187345}
+.gd-case-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gd-case-actions button,.gd-case-actions a{border:0;border-radius:9px;padding:9px 12px;text-decoration:none;font-size:13px;cursor:pointer}
+.gd-contribute{background:#eaf3ed;color:#205b40}
+.gd-contact{background:#16483f;color:#fff}
+.gd-empty{grid-column:1/-1;text-align:center;color:#738078;padding:28px;background:#f7f9f7;border-radius:14px}
+.gd-submit{border-top:5px solid #c49b45}
+.gd-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.gd-form-grid label{font-weight:bold;font-size:13px}
+.gd-form-grid input,.gd-form-grid select,.gd-form-grid textarea{display:block;width:100%;margin-top:6px;border:1px solid #d9e1dc;border-radius:10px;padding:12px;background:#fbfcfb;font:inherit;font-size:14px}
+.gd-wide{grid-column:1/-1}
+.gd-consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0 17px}
+.gd-message{font-size:14px;color:#28634e}
+.gd-campaign-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
+.gd-campaign-grid article{background:#f6f7f2;border-radius:13px;padding:13px}
+.gd-campaign-grid b{display:block}
+.gd-campaign-grid span{display:inline-block;color:#9a752e;font-size:12px;font-weight:bold;margin:5px 0}
+.gd-campaign-grid p{font-size:12px;color:#6c7771;margin:0}
+.gd-footer{text-align:center;color:#7c8881;font-size:12px;padding:22px}
+@media(max-width:700px){.gd-funds,.gd-cases{grid-template-columns:1fr}.gd-campaign-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gd-intro{align-items:flex-start}.gd-form-grid{grid-template-columns:1fr}.gd-wide{grid-column:auto}}
