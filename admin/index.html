@@ -192,6 +192,18 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
       <p>مراجعة الإعلانات، الموافقة على النشر، طلب التعديل، والرسائل الخاصة.</p>
       <button onclick="openMarketAdmin()">فتح إدارة السوق</button>
       <div id="marketAdminArea" style="display:none;margin-top:18px">
+        <div style="background:#eef6f5;padding:13px;border-radius:12px;margin:12px 0">
+          <h3 style="margin-top:0">مساحة صور السوق</h3>
+          <p id="marketStorageUsage">اضغط تحديث لقراءة استهلاك الصور.</p>
+          <label style="display:block;margin:8px 0">السعة المتاحة في باقة التخزين (GB)</label>
+          <input id="marketCapacityGB" type="number" min="0.1" step="0.1"
+            placeholder="أدخل السعة المتاحة حسب باقتك"
+            style="width:100%;padding:10px;border:1px solid #ccd8df;border-radius:8px">
+          <button onclick="marketSaveCapacity()" style="margin-top:8px">حفظ السعة</button>
+          <button onclick="marketLoadStorage()" style="margin-top:8px;background:#334155">تحديث الاستهلاك</button>
+          <button onclick="marketCleanupExpired()" style="margin-top:8px;background:#9a3412">تنظيف الإعلانات المنتهية وحذف صورها</button>
+          <p style="font-size:12px;color:#64748b">التنبيه يظهر عند استهلاك 80% من السعة التي تدخلها. السعة هنا حسب باقتك الفعلية وليست رقماً مفترضاً.</p>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <button onclick="loadMarketAdmin('pending')">بانتظار الموافقة</button>
           <button onclick="loadMarketAdmin('approved')">المنشورة</button>
@@ -293,7 +305,7 @@ async function loadMarketAdmin(status){
  ${a.images?.[0]?`<img src="${a.images[0]}" style="width:100%;max-height:180px;object-fit:cover;border-radius:9px">`:''}
  <h3>${marketEsc(a.title)}</h3><p>${marketEsc(a.description)}</p>
  <p>السعر: ${Number(a.price).toLocaleString()} ${marketEsc(a.currency)} · ${marketEsc(a.condition==='new'?'جديد':'مستعمل')}</p>
- <p>الموقع: ${marketEsc(a.location)} · نوع المعلن: ${marketEsc(a.advertiser_type)}</p>
+ <p>الموقع: ${marketEsc(a.location)} · ينتهي: ${a.expires_at?new Date(a.expires_at).toLocaleDateString('ar'): 'غير محدد'} · نوع المعلن: ${marketEsc(a.advertiser_type)}</p>
  <textarea id="note_${a.id}" placeholder="رسالة خاصة لصاحب الإعلان أو سبب القرار" style="width:100%;min-height:65px;padding:9px">${marketEsc(a.admin_note||'')}</textarea>
  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px">
  <button onclick="marketSetStatus('${a.id}','approved')">موافقة ونشر</button>
@@ -324,6 +336,73 @@ async function marketMessages(id){
   });
   if(sendError)alert(sendError.message);else alert('تم إرسال الرسالة الخاصة.');
  }
+}
+</script>
+
+
+<script>
+function marketFormatBytes(n){
+ if(!n)return '0 MB';
+ const units=['B','KB','MB','GB','TB'];let i=0;
+ while(n>=1024&&i<4){n/=1024;i++;}
+ return n.toFixed(2)+' '+units[i];
+}
+function marketSaveCapacity(){
+ const v=Number(document.getElementById('marketCapacityGB').value);
+ if(!v||v<=0){alert('أدخل سعة صحيحة بالغيغابايت.');return;}
+ localStorage.setItem('market_capacity_gb',String(v));
+ marketLoadStorage();
+}
+async function marketLoadStorage(){
+ const box=document.getElementById('marketStorageUsage');
+ box.textContent='جاري حساب مساحة صور السوق...';
+ const {data,error}=await supabaseClient.from('objects')
+  .select('metadata')
+  .eq('bucket_id','marketplace-images');
+ if(error){box.textContent='تعذر قراءة مساحة التخزين: '+error.message;return;}
+ const bytes=(data||[]).reduce((sum,row)=>{
+  const m=row.metadata||{};
+  return sum+(Number(m.size)||Number(m.contentLength)||0);
+ },0);
+ const gb=Number(localStorage.getItem('market_capacity_gb')||0);
+ let html='عدد ملفات الصور: '+(data||[]).length+'<br>المساحة المستخدمة: '+marketFormatBytes(bytes);
+ if(gb){
+  const percent=bytes/(gb*1024*1024*1024)*100;
+  html+='<br>السعة التي حددتها: '+gb+' GB<br>نسبة الاستهلاك: '+percent.toFixed(1)+'%';
+  if(percent>=80)html+='<p style="color:#b42318;font-weight:bold">تنبيه: وصل الاستهلاك إلى 80% أو أكثر من السعة المحددة.</p>';
+ }else{
+  html+='<br><span style="color:#9a5b12">أدخل السعة المتاحة في باقتك لتفعيل تنبيه 80%.</span>';
+ }
+ box.innerHTML=html;
+}
+async function marketCleanupExpired(){
+ if(!confirm('سيتم حذف الإعلانات التي انتهت مدتها وصورها نهائياً. هل تريد المتابعة؟'))return;
+ const box=document.getElementById('marketStorageUsage');
+ box.textContent='جاري تنظيف الإعلانات المنتهية...';
+ const {data,error}=await supabaseClient.from('marketplace_ads')
+  .select('id,images').lt('expires_at',new Date().toISOString());
+ if(error){box.textContent='تعذر جلب الإعلانات المنتهية: '+error.message;return;}
+ let removedAds=0,removedImages=0,problems=[];
+ for(const ad of (data||[])){
+  const paths=(ad.images||[]).map(url=>{
+   try{
+    const marker='/storage/v1/object/public/marketplace-images/';
+    const i=url.indexOf(marker);
+    return i>=0?decodeURIComponent(url.slice(i+marker.length)):null;
+   }catch(e){return null;}
+  }).filter(Boolean);
+  if(paths.length){
+   const {error:removeError}=await supabaseClient.storage.from('marketplace-images').remove(paths);
+   if(removeError){problems.push(removeError.message);continue;}
+   removedImages+=paths.length;
+  }
+  const {error:deleteError}=await supabaseClient.from('marketplace_ads').delete().eq('id',ad.id);
+  if(deleteError){problems.push(deleteError.message);continue;}
+  removedAds++;
+ }
+ await marketLoadStorage();
+ alert('تم حذف '+removedAds+' إعلان منتهٍ و'+removedImages+' صورة.'+
+  (problems.length?'\nبعض الملفات تعذر حذفها: '+problems.join(' | '):''));
 }
 </script>
 

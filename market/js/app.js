@@ -13,18 +13,35 @@ $("loadMine").onclick=()=>loadMine($("recoveryInput").value.trim());
 async function compress(file){
  return new Promise((resolve,reject)=>{
   const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const scale=Math.min(1,1500/Math.max(img.width,img.height));
-   const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-   c.toBlob(b=>{URL.revokeObjectURL(url);if(b)resolve(b);else reject(Error("تعذر تجهيز الصورة"));},"image/jpeg",.78);
-  };img.onerror=()=>reject(Error("تعذر قراءة الصورة"));img.src=url;
+  img.onload=async()=>{
+   try{
+    let scale=Math.min(1,1400/Math.max(img.width,img.height));
+    let blob=null;
+    for(let attempt=0;attempt<9;attempt++){
+     const c=document.createElement("canvas");
+     c.width=Math.max(1,Math.round(img.width*scale));
+     c.height=Math.max(1,Math.round(img.height*scale));
+     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+     const quality=[.78,.68,.58,.48,.38,.32,.28,.24,.20][attempt];
+     blob=await new Promise(r=>c.toBlob(r,"image/jpeg",quality));
+     if(blob && blob.size<=1024*1024)break;
+     scale*=.82;
+    }
+    URL.revokeObjectURL(url);
+    if(!blob || blob.size>1024*1024)throw Error("تعذر ضغط الصورة إلى أقل من 1MB");
+    resolve(blob);
+   }catch(e){URL.revokeObjectURL(url);reject(e);}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("تعذر قراءة الصورة"));};
+  img.src=url;
  });
 }
 async function uploadImages(){
- const files=[...$("images").files].slice(0,8),urls=[];
+ const selected=[...$("images").files];
+ if(selected.length>5)throw Error("الحد الأقصى خمس صور للإعلان الواحد");
+ const files=selected,urls=[];
  for(const f of files){
-  if(f.size>12*1024*1024)throw Error("حجم الصورة كبير: "+f.name);
+  if(!/^image\/(jpeg|png|webp)$/i.test(f.type))throw Error("صيغة الصورة غير مدعومة: "+f.name);
   const blob=await compress(f),path=crypto.randomUUID()+".jpg";
   const {error}=await db.storage.from("marketplace-images").upload(path,blob,{contentType:"image/jpeg"});
   if(error)throw error;
@@ -48,7 +65,7 @@ $("adForm").onsubmit=async e=>{
  finally{btn.disabled=false;}
 };
 async function loadAds(){
- const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status").in("status",["approved","sold"]).order("created_at",{ascending:false});
+ const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status").in("status",["approved","sold"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
  if(error){$("ads").innerHTML='<p class="empty">تعذر تحميل الإعلانات حالياً.</p>';return;}
  renderAds(data||[]);
 }
