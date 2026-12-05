@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&display=swap');
+:root{--brand-ink:#172541;--brand-teal:#16a69a;--brand-coral:#ff896f;--brand-gold:#efbd68;--brand-violet:#8069d7;--brand-bg:#f4f7fb;--brand-line:#e5ebf3;--brand-muted:#718096}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;color:var(--brand-ink)}
+button,input,select,textarea{font-family:inherit!important}
+header,.top,.topbar{box-shadow:0 14px 35px #15284716}
+header:not(.topbar),.top{background:linear-gradient(125deg,#152541 0%,#204d68 58%,#168e87 100%)!important;color:#fff}
+header h1,.top h1{font-family:'Cairo','Tajawal',sans-serif;font-weight:900;letter-spacing:-.5px}
+header p,.top p{color:#e2edf4!important}
+.logo,.brand-word,.brand{font-family:'Cairo','Tajawal',sans-serif!important;font-weight:900!important;letter-spacing:0!important}
+.logo,.brand-word{color:#fff!important;text-shadow:0 5px 18px #07182b55}
+.brand-word{display:inline-flex;align-items:center;gap:9px;justify-content:center;font-size:clamp(34px,7vw,49px)!important;line-height:1.25}
+.brand-word:before{content:'✦';font-size:.48em;color:var(--brand-gold);text-shadow:0 0 15px #efbd6880}
+.brand-word span{display:block;font-family:Arial,sans-serif;font-size:10px;letter-spacing:4px;color:#c9dbe8;font-weight:700;text-shadow:none}
+.card,.game-card,.person,.ad,.section,.intro,.panel,.welcome,.category,.member-card,.package{border-radius:22px!important;box-shadow:0 12px 30px #18325212!important}
+.card,.game-card,.person,.ad,.section,.intro,.panel,.welcome{border:1px solid #e7edf4!important;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover,.game-card:hover,.person:hover,.ad:hover{transform:translateY(-4px);box-shadow:0 18px 36px #1832521c!important;border-color:#c9d9e8!important}
+.card:active,.game-card:active{transform:scale(.985)}
+.icon,.game-icon{border-radius:20px!important;box-shadow:inset 0 1px 0 #ffffffa8}
+button:not(.cell):not(.mode-btn),.call,.actions a,.actions button,.primary-btn,.login-btn,.back-button{border-radius:14px!important;font-weight:800!important;transition:transform .18s,filter .18s,box-shadow .18s}
+button:not(.cell):not(.mode-btn):hover,.call:hover,.actions a:hover,.actions button:hover{filter:brightness(1.05);box-shadow:0 8px 18px #17254120}
+input,select,textarea{border:1px solid #dce5ef!important;border-radius:13px!important;background:#fff!important;min-height:46px;outline:none;box-shadow:0 2px 7px #1b355008}
+input:focus,select:focus,textarea:focus{border-color:#18a69a!important;box-shadow:0 0 0 4px #16a69a20!important}
+footer{color:#7c8ba0!important}
+.tag,.badge{border-radius:999px!important;font-weight:800}
+.person h3,.ad h3,.game-info h3,.details h3{font-weight:900!important}
+.topbar{background:#fff!important}
+.hero{box-shadow:0 22px 55px #142c4d26;border:1px solid #ffffff18}
+.category{box-shadow:0 12px 30px #17254118!important}
+.notice,.preview-note{border-radius:15px!important}
+@media(max-width:600px){header:not(.topbar),.top{padding:28px 16px 30px!important;border-radius:0 0 30px 30px!important}.container,.wrap,main{padding-left:15px!important;padding-right:15px!important}.card,.person,.ad,.game-card{border-radius:19px!important}.brand-word{font-size:38px!important}}
