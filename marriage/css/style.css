@@ -774,3 +774,37 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
     box-sizing: border-box;
   }
 }
+
+
+/* MARRIAGE MEMBER PROFILE SETTINGS */
+.marriage-profile-modal { max-width: 470px; }
+.profile-field { display:block; text-align:right; margin:18px 0; font-weight:800; }
+.profile-field input {
+  display:block; width:100%; box-sizing:border-box; margin-top:8px;
+  padding:13px 14px; border:1px solid #ded8e8; border-radius:12px;
+  background:#fff; font:inherit; outline-color:#9673b5;
+}
+.profile-avatar-title { text-align:right; font-weight:900; margin:18px 0 10px; }
+.marriage-avatar-grid {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px;
+  margin-bottom:16px;
+}
+.marriage-avatar-choice { position:relative; cursor:pointer; }
+.marriage-avatar-choice input {
+  position:absolute; opacity:0; width:1px; height:1px;
+}
+.marriage-avatar-choice span {
+  display:grid; place-items:center; min-height:58px; border:2px solid #eee8f3;
+  border-radius:14px; background:#faf7fc; font-size:29px; transition:.18s;
+}
+.marriage-avatar-choice input:checked + span {
+  border-color:#8964ad; background:#eee4f7;
+  box-shadow:0 0 0 3px rgba(137,100,173,.12);
+}
+.marriage-avatar-choice input:focus-visible + span { outline:2px solid #69448e; }
+.profile-success { border:1px solid #2c9b70 !important; color:#18784f; }
+.profile-error { border:1px solid #d9534f !important; color:#b52f2a; }
+@media(max-width:480px) {
+  .marriage-avatar-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+  .marriage-avatar-choice span { min-height:51px; font-size:25px; }
+}

@@ -214,6 +214,112 @@ function updateLoginButton() {
     btn.after(logout);
   }
   if (logout) logout.hidden = !marriageUser;
+
+  let profileBtn = document.getElementById('marriageProfileBtn');
+  if (!profileBtn && btn) {
+    profileBtn = document.createElement('button');
+    profileBtn.type = 'button';
+    profileBtn.id = 'marriageProfileBtn';
+    profileBtn.className = 'ghost-btn';
+    profileBtn.textContent = 'إعدادات حسابي';
+    profileBtn.addEventListener('click', openMarriageProfile);
+    btn.after(profileBtn);
+  }
+  if (profileBtn) profileBtn.hidden =
+    !marriageUser || !marriageMember || marriageMember.status !== 'approved';
+}
+
+
+const marriageAvatars = {
+  female: ['👩🏻','👩🏼','👩🏽‍🦱','🧕🏻','🧕🏽'],
+  male: ['👨🏻','👨🏽‍🦱','🧑🏻','🧔🏻','👨🏼']
+};
+let marriageProfile = null;
+
+async function loadMarriageProfile() {
+  if (!marriageDB || !marriageUser) return;
+  const {data,error} = await marriageDB.from('marriage_member_profiles')
+    .select('nickname,avatar')
+    .eq('user_id',marriageUser.id)
+    .maybeSingle();
+  if (error) {
+    console.warn('تعذر تحميل الاسم المستعار',error.message);
+    return;
+  }
+  marriageProfile = data || null;
+}
+
+async function openMarriageProfile() {
+  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
+    openModal('loginModal');
+    return;
+  }
+  await loadMarriageProfile();
+
+  const form = document.getElementById('marriageProfileForm');
+  if (!form) return;
+  form.elements.nickname.value = marriageProfile?.nickname || '';
+
+  const choices = marriageAvatars[marriageMember.gender] || [];
+  const selected = marriageProfile?.avatar || choices[0];
+  document.getElementById('marriageAvatarChoices').innerHTML = choices.map((avatar,index) => `
+    <label class="marriage-avatar-choice">
+      <input type="radio" name="avatar" value="${avatar}" ${avatar===selected?'checked':''} required>
+      <span>${avatar}</span>
+    </label>
+  `).join('');
+
+  const message = document.getElementById('marriageProfileMessage');
+  message.textContent = 'هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.';
+  message.className = 'notice';
+  document.getElementById('marriageProfileModal').classList.add('show');
+}
+
+async function saveMarriageProfile(event) {
+  event.preventDefault();
+  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') return;
+
+  const form = event.target;
+  const nickname = form.elements.nickname.value.trim();
+  const avatar = form.elements.avatar.value;
+  const allowed = marriageAvatars[marriageMember.gender] || [];
+
+  if (nickname.length < 2 || nickname.length > 24) {
+    document.getElementById('marriageProfileMessage').textContent =
+      'الاسم المستعار يجب أن يكون بين حرفين و24 حرفاً.';
+    return;
+  }
+  if (!allowed.includes(avatar)) {
+    document.getElementById('marriageProfileMessage').textContent =
+      'اختر رمزاً مناسباً لنوع حسابك.';
+    return;
+  }
+
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'جارٍ الحفظ...';
+
+  const {error} = await marriageDB.from('marriage_member_profiles').upsert({
+    user_id: marriageUser.id,
+    nickname,
+    avatar,
+    updated_at: new Date().toISOString()
+  }, {onConflict:'user_id'});
+
+  button.disabled = false;
+  button.textContent = 'حفظ التعديلات';
+
+  const message = document.getElementById('marriageProfileMessage');
+  if (error) {
+    message.textContent = 'تعذر الحفظ: ' + error.message;
+    message.className = 'notice profile-error';
+    return;
+  }
+
+  marriageProfile = {nickname,avatar};
+  message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
+  message.className = 'notice profile-success';
+  setTimeout(() => closeModal('marriageProfileModal'), 900);
 }
 
 async function logoutMarriageAccount() {
@@ -383,13 +489,27 @@ async function renderRequestCard(r) {
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
     : 'free-offer';
 
+  let publicProfile = null;
+  if (r.member_id) {
+    const {data} = await marriageDB.from('marriage_member_profiles')
+      .select('nickname,avatar')
+      .eq('user_id',r.member_id)
+      .maybeSingle();
+    publicProfile = data || null;
+  }
+  const displayName = publicProfile?.nickname
+    ? escapeHTML(publicProfile.nickname)
+    : (r.gender === 'female' ? 'عضوة' : 'عضو');
+  const displayAvatar = publicProfile?.avatar ||
+    (r.gender === 'female' ? '♀' : '♂');
+
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
     <div class="offer-top">
-      <div class="avatar">${r.gender==='female'?'♀':'♂'}</div>
+      <div class="avatar">${displayAvatar}</div>
       <div class="offer-info">
         <span class="offer-kind">${vip?'✦ عرض VIP':'طلب زواج عادي'}</span>
-        <h3>${r.gender==='female'?'آنسة':'شاب'} · ${r.age} سنة</h3>
+        <h3>${displayName} · ${r.age} سنة</h3>
         <p>${escapeHTML(r.city||'')} · ${escapeHTML(r.job||'')}</p>
       </div>
       ${renderAdminBadges(r)}
@@ -540,6 +660,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   marriageDB = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const form = document.querySelector('#loginModal > form');
   form.addEventListener('submit',submitAuth);
+  document.getElementById('marriageProfileForm')
+    ?.addEventListener('submit',saveMarriageProfile);
   setAuthMode('login');
 
   const {data} = await marriageDB.auth.getSession();
@@ -551,6 +673,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     marriageMember = member;
     updateLoginButton();
     if (member?.status === 'approved') {
+      await loadMarriageProfile();
       await loadFeed('free');
     } else if (member) {
       const messages = {
