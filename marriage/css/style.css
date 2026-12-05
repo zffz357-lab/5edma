@@ -929,3 +929,18 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
   .offer-footer { align-items:center; }
   .details-button { padding:8px 10px; }
 }
+
+
+/* TEMPORARY MARRIAGE DEMO CARDS */
+.demo-offer { display:block; }
+.demo-ribbon {
+  display:inline-block;
+  margin-bottom:12px;
+  padding:5px 10px;
+  border:1px dashed #c49a58;
+  border-radius:20px;
+  background:#fff8e9;
+  color:#8b672e;
+  font-size:10px;
+  font-weight:900;
+}
