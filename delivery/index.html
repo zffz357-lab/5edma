@@ -37,7 +37,46 @@ header p{margin:8px 0;color:#dce8ef}
 @media(max-width:430px){.tabs button{font-size:12px;padding:11px 3px}}
 </style>
 <link rel="stylesheet" href="../brand.css">
-</head>
+/* join aside styles */\n
+<style>
+.join-aside {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:28px 0 12px;
+  padding:14px;
+  border:1px solid #cde5e1;
+  border-radius:18px;
+  background:linear-gradient(110deg,#e5f5f1,#f4faf9);
+  color:#315d5b;
+}
+.join-aside-icon {
+  width:42px;height:42px;min-width:42px;
+  display:grid;place-items:center;
+  border-radius:14px;background:#ccebe4;font-size:22px;
+}
+.join-aside-text {flex:1;display:flex;flex-direction:column;gap:4px}
+.join-aside-text b {font-size:13px;color:#245b57}
+.join-aside-text span {font-size:11px;color:#66817e;line-height:1.6}
+.join-aside a {
+  flex-shrink:0;
+  text-decoration:none;
+  color:#087b73;
+  background:#fff;
+  border:1px solid #b9ded6;
+  border-radius:11px;
+  padding:9px 12px;
+  font-size:12px;
+  font-weight:900;
+}
+@media(max-width:420px) {
+  .join-aside {gap:8px;padding:11px}
+  .join-aside-text b {font-size:12px}
+  .join-aside-text span {font-size:10px}
+  .join-aside a {padding:8px;font-size:11px}
+}
+</style>
+\n</head>
 <body>
 <header>
 <div class="brand-word">خدمة<span>5EDMA</span></div><div style="font-size:34px;margin-top:10px">🚚 🚕 🛵</div>
@@ -52,11 +91,19 @@ header p{margin:8px 0;color:#dce8ef}
 <button data-cat="suzuki" onclick="chooseCategory('suzuki',this)">🛵 سوزوكي</button>
 </div>
 <div class="actions">
-<a id="joinLink" href="#">تقديم طلب انضمام</a>
-<a href="../">العودة للرئيسية</a>
+<a href="../">‹ العودة للرئيسية</a>
 </div>
 <input class="search" id="search" placeholder="ابحث بالاسم أو المنطقة..." oninput="render()">
 <div id="cards" class="cards">جاري تحميل البطاقات...</div>
+
+<aside class="join-aside">
+  <div class="join-aside-icon">🤝</div>
+  <div class="join-aside-text">
+    <b>هل تعمل في مجال التوصيل أو النقل؟</b>
+    <span>يسعدنا انضمام السائقين ومقدمي الخدمات إلى دليل خدمة.</span>
+  </div>
+  <a id="joinLink" href="#">انضم إلينا</a>
+</aside>
 <a class="back" href="../">← العودة إلى تطبيق شركة خدمة</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -93,7 +140,7 @@ async function summary(id){
 async function render(){
  const box=document.getElementById("cards"),q=document.getElementById("search").value.trim().toLowerCase();
  const list=people.filter(p=>p.category===category&&(!q||(p.name+" "+(p.area||"")+" "+(p.job||"")).toLowerCase().includes(q)));
- if(!list.length){box.innerHTML='<div class="empty">لا توجد بطاقات منشورة في هذا القسم حالياً.<br><br>يمكنك تقديم طلب انضمام من الزر أعلاه.</div>';return}
+ if(!list.length){box.innerHTML='<div class="empty">لا توجد بطاقات منشورة في هذا القسم حالياً.<br><br>يمكن لمقدمي الخدمة الانضمام عبر رابط الانضمام الجانبي أسفل الصفحة.</div>';return}
  box.innerHTML="";
  for(const p of list){
   const s=await summary(p.id);

@@ -29,3 +29,183 @@ footer{color:#7c8ba0!important}
 .category{box-shadow:0 12px 30px #17254118!important}
 .notice,.preview-note{border-radius:15px!important}
 @media(max-width:600px){header:not(.topbar),.top{padding:28px 16px 30px!important;border-radius:0 0 30px 30px!important}.container,.wrap,main{padding-left:15px!important;padding-right:15px!important}.card,.person,.ad,.game-card{border-radius:19px!important}.brand-word{font-size:38px!important}}
+
+
+/* 5EDMA PREMIUM REDESIGN V2 */
+:root {
+  --brand-ink:#17243d;
+  --brand-bg:#f2f4fa;
+  --brand-line:#e2e6f0;
+  --brand-muted:#6d7890;
+  --brand-teal:#087f83;
+  --brand-gold:#c58b35;
+  --brand-violet:#7354b6;
+  --brand-pink:#bd638c;
+  --brand-orange:#c87936;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;
+  color:var(--brand-ink)!important;
+  background:
+    radial-gradient(ellipse at 8% 8%, #dcefeb 0, transparent 34%),
+    radial-gradient(ellipse at 95% 30%, #e8e2f6 0, transparent 35%),
+    linear-gradient(145deg,#f4f6fb,#edf1f8)!important;
+  background-attachment:fixed!important;
+}
+
+/* لون مستقل لكل قسم */
+body:has(.tabs) {
+  background:
+    radial-gradient(ellipse at 10% 5%,#c9eee9 0,transparent 38%),
+    linear-gradient(145deg,#edf9f7,#e6f0f5)!important;
+}
+body:has(#ads) {
+  background:
+    radial-gradient(ellipse at 90% 5%,#f8e8c9 0,transparent 38%),
+    linear-gradient(145deg,#fff9ed,#f5f0e5)!important;
+}
+body:has(#list) {
+  background:
+    radial-gradient(ellipse at 10% 5%,#f6dfc9 0,transparent 38%),
+    linear-gradient(145deg,#fff7ef,#f5eee8)!important;
+}
+body:has(.game-card) {
+  background:
+    radial-gradient(ellipse at 90% 5%,#e1d8fa 0,transparent 40%),
+    linear-gradient(145deg,#f6f2ff,#eeeafa)!important;
+}
+body:has(.category-grid) {
+  background:
+    radial-gradient(ellipse at 90% 5%,#f5dce9 0,transparent 40%),
+    linear-gradient(145deg,#fff4f8,#f4edf8)!important;
+}
+body:has(.container > .title) {
+  background:
+    radial-gradient(ellipse at 10% 0%,#c9eee7 0,transparent 35%),
+    radial-gradient(ellipse at 95% 55%,#e9def7 0,transparent 38%),
+    linear-gradient(145deg,#f3f8fb,#e9eff7)!important;
+}
+
+/* رؤوس الصفحات */
+header:not(.topbar), .top {
+  background:linear-gradient(125deg,#14223e 0%,#214c65 52%,#087f83 100%)!important;
+  color:#fff!important;
+  box-shadow:0 18px 45px #14284428!important;
+  border-radius:0 0 32px 32px!important;
+}
+header h1,.top h1 {
+  font-weight:900!important;
+  letter-spacing:-.4px;
+}
+header p,.top p {
+  color:#e1edf2!important;
+}
+
+/* شعار خدمة */
+.brand-word,.logo.brand-word,.brand.brand-word {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:8px 11px!important;
+  color:#fff!important;
+  font-family:'Cairo','Tajawal',sans-serif!important;
+  font-size:clamp(38px,8vw,55px)!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+  line-height:1.25!important;
+  text-shadow:0 5px 18px #06182c66!important;
+}
+.brand-word:before {
+  content:'✦'!important;
+  color:#f4c879!important;
+  font-size:.48em!important;
+  text-shadow:0 0 18px #f4c87988!important;
+}
+.brand-word span {
+  display:block!important;
+  flex-basis:100%!important;
+  font:800 10px Arial,sans-serif!important;
+  letter-spacing:5px!important;
+  color:#d5e8ed!important;
+  text-shadow:none!important;
+}
+
+/* بطاقات أنيقة */
+.card,.game-card,.person,.ad,.section,.intro,.panel,.welcome,
+.category,.member-card,.package {
+  border-radius:23px!important;
+  border:1px solid #ffffffd9!important;
+  box-shadow:0 12px 32px #1a315015!important;
+  transition:transform .22s ease,box-shadow .22s ease!important;
+}
+.card:hover,.game-card:hover,.person:hover,.ad:hover {
+  transform:translateY(-4px);
+  box-shadow:0 20px 38px #1a315022!important;
+}
+.card,.game-card,.person,.ad,.intro,.panel,.welcome {
+  background:#ffffffdf!important;
+  backdrop-filter:blur(10px);
+}
+.icon,.game-icon {
+  border-radius:21px!important;
+  box-shadow:inset 0 1px 0 #ffffffaa,0 7px 16px #1b355012!important;
+}
+.details h3,.person h3,.ad h3,.game-info h3 {
+  font-weight:900!important;
+}
+input,select,textarea {
+  border-radius:14px!important;
+  border:1px solid #d8dfeb!important;
+  background:#ffffffed!important;
+  min-height:47px;
+}
+input:focus,select:focus,textarea:focus {
+  outline:none!important;
+  border-color:#168d91!important;
+  box-shadow:0 0 0 4px #168d911c!important;
+}
+button,.call,.actions a,.actions button,.primary-btn,.login-btn {
+  border-radius:14px!important;
+  font-family:inherit!important;
+  font-weight:800!important;
+}
+footer {
+  color:#758198!important;
+  padding-bottom:30px!important;
+}
+
+/* ألوان بطاقات الصفحة الرئيسية */
+body:has(.container > .title) .card:nth-of-type(1) .icon {background:#d5f0e9!important}
+body:has(.container > .title) .card:nth-of-type(2) .icon {background:#f8e8c8!important}
+body:has(.container > .title) .card:nth-of-type(3) .icon {background:#f6dce9!important}
+body:has(.container > .title) .card:nth-of-type(4) .icon {background:#f7e2d1!important}
+body:has(.container > .title) .card:nth-of-type(5) .icon {background:#e6ddfa!important}
+
+/* ألوان قسم التوصيل */
+body:has(.tabs) .tabs button.active,
+body:has(.tabs) .call {background:linear-gradient(120deg,#087f83,#13a49a)!important}
+body:has(.tabs) .tag {background:#d9f2ed!important;color:#08736e!important}
+body:has(.tabs) .person {border-top:4px solid #20a69a!important}
+
+/* ألوان الأقسام الأخرى */
+body:has(#ads) .top {background:linear-gradient(120deg,#49351f,#a87835)!important}
+body:has(#list) header {background:linear-gradient(120deg,#60391f,#c87936)!important}
+body:has(.game-card) header {background:linear-gradient(120deg,#302451,#7555b8)!important}
+body:has(.category-grid) .topbar {
+  background:#fffafc!important;
+  box-shadow:0 8px 28px #70435c12!important;
+}
+body:has(.category-grid) .hero {
+  border-radius:0 0 30px 30px!important;
+  box-shadow:0 20px 48px #633b6520!important;
+}
+
+@media(max-width:600px) {
+  header:not(.topbar),.top {border-radius:0 0 27px 27px!important}
+  .brand-word {font-size:41px!important}
+  .card,.person,.ad,.game-card {border-radius:20px!important}
+}
