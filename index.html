@@ -158,7 +158,16 @@ footer {
 
 </div>  
 
-<div id="services"></div>
+<a href="./delivery/" style="text-decoration:none;color:inherit;">
+    <div class="card">
+        <div class="icon" style="background:#dff5ee;">🚚</div>
+        <div class="details">
+            <h3>خدمات التوصيل</h3>
+            <p>توصيل طلبات وتاكسي وسوزوكي مع التواصل المباشر</p>
+        </div>
+        <div class="arrow">‹</div>
+    </div>
+</a>
 <a href="./market/" style="text-decoration:none;color:inherit;">
     <div class="card">
         <div class="icon" style="background:#e0f2fe;">🛍️</div>
@@ -263,86 +272,5 @@ footer {
 
 راحتك وخدمتك أولويتنا ❤️
 
-</footer>  <script>  
-  
-// إعدادات الشركة  
-  
-const settings = {  
-  
-    phone: "963932054064",  
-  
-    services: [  
-  
-        {  
-            name: "طلب توصيل",  
-            description: "توصيل طلبات وأغراض",  
-            icon: "📦",  
-            message: "أرغب بطلب خدمة توصيل طلبات وأغراض"  
-        },  
-  
-        {  
-            name: "طلب تكسي",  
-            description: "اطلب سيارة لتوصيلك",  
-            icon: "🚕",  
-            message: "أرغب بطلب تكسي"  
-        },  
-  
-        {  
-            name: "طلب سوزوكي",  
-            description: "خدمة نقل وتوصيل",  
-            icon: "🛵",  
-            message: "أرغب بطلب سوزوكي"  
-        }  
-  
-    ]  
-  
-};  
-  
-// عرض الخدمات  
-  
-const container = document.getElementById("services");  
-  
-settings.services.forEach(service => {  
-  
-    const card = document.createElement("div");  
-  
-    card.className = "card";  
-  
-    card.innerHTML = `  
-  
-        <div class="icon">${service.icon}</div>  
-  
-        <div class="details">  
-  
-            <h3>${service.name}</h3>  
-  
-            <p>${service.description}</p>  
-  
-        </div>  
-  
-        <div class="arrow">‹</div>  
-  
-    `;  
-  
-    card.onclick = function() {  
-  
-        const message =  
-        "مرحباً، أنا زبون من تطبيق شركة خدمة 5EDMA.\n" +  
-        service.message;  
-  
-        const url =  
-        "https://wa.me/" +  
-        settings.phone +  
-        "?text=" +  
-        encodeURIComponent(message);  
-  
-        window.location.href = url;  
-  
-    };  
-  
-    container.appendChild(card);  
-  
-});  
-  
-</script>  </body>  
+</footer>    </body>  
 </html>

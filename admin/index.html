@@ -164,11 +164,10 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
         </div>
 
         <div class="section">
-            <div class="icon">🚚</div>
-            <h3>التوصيل</h3>
-            <p>إدارة أنواع التوصيل والخدمات المتاحة.</p>
-            <button>إدارة التوصيل</button>
-        </div>
+ <div class="icon">🚚</div><h3>خدمات التوصيل</h3>
+ <p>إضافة وتعديل بطاقات سائقي التوصيل والتاكسي والسوزوكي.</p>
+ <button onclick="deliveryAdminToggle()">إدارة خدمات التوصيل</button>
+</div>
 
 
 
@@ -215,6 +214,31 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
         <div id="marketAdminList">اختر حالة لعرض الإعلانات.</div>
       </div>
     </section>
+
+
+<section id="deliveryAdminSection" class="section" style="display:none;margin-top:18px">
+ <h2>إدارة بطاقات خدمات التوصيل</h2>
+ <p>أضف مقدم الخدمة بعد التواصل معه والموافقة على بياناته.</p>
+ <div style="display:grid;gap:9px">
+  <input id="d_id" type="hidden">
+  <label>القسم</label>
+  <select id="d_category" onchange="deliveryFields()">
+   <option value="delivery">توصيل الطلبات</option><option value="taxi">تاكسي</option><option value="suzuki">سوزوكي</option>
+  </select>
+  <input id="d_name" placeholder="اسم مقدم الخدمة">
+  <input id="d_job" placeholder="المهنة (اختياري)">
+  <input id="d_area" placeholder="المنطقة التي يعمل بها">
+  <input id="d_age" type="number" min="18" placeholder="العمر">
+  <input id="d_phone" placeholder="رقم الاتصال">
+  <input id="d_description" placeholder="معلومات إضافية (اختياري)">
+  <div id="d_extra"></div>
+  <label><input id="d_active" type="checkbox" checked> نشر البطاقة للزوار</label>
+  <button onclick="deliverySave()">حفظ البطاقة</button>
+  <button onclick="deliveryClear()" style="background:#64748b">تفريغ النموذج</button>
+ </div>
+ <h3 style="margin-top:22px">البطاقات الحالية</h3>
+ <div id="deliveryAdminList">جاري التحميل...</div>
+</section>
 
 </main>
 
@@ -469,6 +493,79 @@ async function marketCleanupExpired(){
  await marketLoadStorage();
  alert('تم حذف '+removedAds+' إعلان منتهٍ و'+removedImages+' صورة.'+
   (problems.length?'\nبعض الملفات تعذر حذفها: '+problems.join(' | '):''));
+}
+</script>
+
+
+<script>
+function deliveryAdminToggle(){
+ const s=document.getElementById('deliveryAdminSection');
+ s.style.display=s.style.display==='none'?'block':'none';
+ if(s.style.display==='block'){deliveryFields();deliveryLoad();}
+}
+function deliveryFields(){
+ const c=document.getElementById('d_category').value,x=document.getElementById('d_extra');
+ if(c==='delivery')x.innerHTML='<label>نوع الآلية</label><select id="d_vehicle"><option>دراجة نارية</option><option>دراجة كهربائية</option><option>سيارة</option></select>';
+ else if(c==='taxi')x.innerHTML='<label>نوع السيارة</label><input id="d_car" placeholder="مثال: كيا ريو"><label>التكييف</label><select id="d_ac"><option>مكيف</option><option>غير مكيف</option></select><label>نوع التاكسي</label><select id="d_taxi_type"><option>عمومي</option><option>خصوصي</option></select>';
+ else x.innerHTML='<label>حجم السوزوكي</label><select id="d_size"><option>صغيرة</option><option>كبيرة</option><option>ضخمة</option></select><label>الحمولة التي تتحملها</label><input id="d_load" placeholder="مثال: حتى 1 طن">';
+}
+function deliveryClear(){
+ ['d_id','d_name','d_job','d_area','d_age','d_phone','d_description'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('d_active').checked=true;
+ deliveryFields();
+}
+async function deliveryLoad(){
+ const box=document.getElementById('deliveryAdminList');box.textContent='جاري التحميل...';
+ const {data,error}=await supabaseClient.from('delivery_people').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent='خطأ: '+error.message;return}
+ if(!data.length){box.textContent='لا توجد بطاقات بعد.';return}
+ box.innerHTML=data.map(p=>`<article style="background:#f8fafc;border:1px solid #ddd;padding:12px;border-radius:10px;margin:9px 0">
+ <b>${marketEsc(p.name)}</b> · ${p.category==='delivery'?'توصيل':p.category==='taxi'?'تاكسي':'سوزوكي'}
+ <p>${marketEsc(p.area||'')} · ${marketEsc(p.phone)} · ${p.active?'منشور':'مخفي'}</p>
+ <button onclick="deliveryEdit('${p.id}')">تعديل</button>
+ <button style="background:#475569" onclick="deliveryToggle('${p.id}',${!p.active})">${p.active?'إخفاء':'نشر'}</button>
+ <button style="background:#b42318" onclick="deliveryDelete('${p.id}')">حذف</button>
+ </article>`).join('');
+}
+async function deliveryEdit(id){
+ const {data,error}=await supabaseClient.from('delivery_people').select('*').eq('id',id).single();
+ if(error){alert(error.message);return}
+ document.getElementById('d_id').value=data.id;
+ document.getElementById('d_category').value=data.category;deliveryFields();
+ document.getElementById('d_name').value=data.name||'';
+ document.getElementById('d_job').value=data.job||'';
+ document.getElementById('d_area').value=data.area||'';
+ document.getElementById('d_age').value=data.age||'';
+ document.getElementById('d_phone').value=data.phone||'';
+ document.getElementById('d_description').value=data.description||'';
+ document.getElementById('d_active').checked=!!data.active;
+ const d=data.details||{};
+ if(data.category==='delivery')document.getElementById('d_vehicle').value=d.vehicle||'دراجة نارية';
+ if(data.category==='taxi'){document.getElementById('d_car').value=d.car||'';document.getElementById('d_ac').value=d.ac||'مكيف';document.getElementById('d_taxi_type').value=d.taxi_type||'عمومي'}
+ if(data.category==='suzuki'){document.getElementById('d_size').value=d.size||'صغيرة';document.getElementById('d_load').value=d.load||''}
+ document.getElementById('deliveryAdminSection').scrollIntoView({behavior:'smooth'});
+}
+async function deliverySave(){
+ const c=document.getElementById('d_category').value;
+ let details={};
+ if(c==='delivery')details={vehicle:document.getElementById('d_vehicle').value};
+ if(c==='taxi')details={car:document.getElementById('d_car').value,ac:document.getElementById('d_ac').value,taxi_type:document.getElementById('d_taxi_type').value};
+ if(c==='suzuki')details={size:document.getElementById('d_size').value,load:document.getElementById('d_load').value};
+ const row={category:c,name:document.getElementById('d_name').value.trim(),job:document.getElementById('d_job').value.trim(),area:document.getElementById('d_area').value.trim(),age:Number(document.getElementById('d_age').value)||null,phone:document.getElementById('d_phone').value.trim(),description:document.getElementById('d_description').value.trim(),details,active:document.getElementById('d_active').checked,updated_at:new Date().toISOString()};
+ if(!row.name||!row.phone||!row.area){alert('يرجى إدخال الاسم ورقم الهاتف والمنطقة.');return}
+ const id=document.getElementById('d_id').value;
+ const result=id?await supabaseClient.from('delivery_people').update(row).eq('id',id):await supabaseClient.from('delivery_people').insert(row);
+ if(result.error){alert('تعذر الحفظ: '+result.error.message);return}
+ alert('تم حفظ البطاقة.');deliveryClear();deliveryLoad();
+}
+async function deliveryToggle(id,active){
+ const {error}=await supabaseClient.from('delivery_people').update({active,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error)alert(error.message);else deliveryLoad();
+}
+async function deliveryDelete(id){
+ if(!confirm('هل تريد حذف هذه البطاقة نهائياً؟'))return;
+ const {error}=await supabaseClient.from('delivery_people').delete().eq('id',id);
+ if(error)alert(error.message);else deliveryLoad();
 }
 </script>
 
