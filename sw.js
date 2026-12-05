@@ -1,0 +1,43 @@
+const CACHE_NAME = "5edma-app-cache-v1";
+
+self.addEventListener("install", event => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith("5edma-app-cache-") && k !== CACHE_NAME).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(req, { cache: "no-store" });
+      if (response && response.ok && response.type === "basic") {
+        await cache.put(req, response.clone());
+      }
+      return response;
+    } catch (error) {
+      const saved = await cache.match(req);
+      if (saved) return saved;
+      if (req.mode === "navigate") {
+        return (await cache.match(new URL("./index.html", self.registration.scope).href))
+          || (await cache.match(self.registration.scope))
+          || Response.error();
+      }
+      return Response.error();
+    }
+  })());
+});

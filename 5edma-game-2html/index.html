@@ -1,0 +1,1083 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10152c">
+
+<title>برا السالفة | 5EDMA</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #10152c;
+  color: #ffffff;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+.app {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: 18px;
+}
+
+.header {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.logo {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #f8c94b;
+}
+
+.header p {
+  color: #aeb7d4;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.card {
+  background: #1b2342;
+  border: 1px solid #303b63;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 20px;
+  color: #f8c94b;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #dce3ff;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #46527c;
+  background: #111831;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #f8c94b;
+}
+
+button {
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.main-btn {
+  width: 100%;
+  background: #f8c94b;
+  color: #171b31;
+  margin-top: 12px;
+}
+
+.secondary-btn {
+  background: #303b63;
+  color: white;
+}
+
+.danger-btn {
+  background: #7d2d47;
+  color: white;
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111831;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.player-name {
+  font-size: 15px;
+}
+
+.remove-player {
+  background: #7d2d47;
+  color: white;
+  padding: 8px 12px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.category-btn {
+  background: #111831;
+  color: white;
+  border: 2px solid #303b63;
+  padding: 18px 8px;
+  border-radius: 15px;
+}
+
+.category-btn.active {
+  border-color: #f8c94b;
+  background: #34314b;
+}
+
+.category-icon {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.small-note {
+  color: #aeb7d4;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer {
+  text-align: center;
+  color: #7884aa;
+  font-size: 12px;
+  padding: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header class="header">
+    <div class="logo">🕵️</div>
+    <h1>برا السالفة</h1>
+    <p>مين الجاسوس؟ اكتشف الكلمة السرية!</p>
+  </header>
+
+  <section class="card" id="setupScreen">
+
+    <h2>👥 أسماء اللاعبين</h2>
+
+    <label for="playerInput">
+      أضف أسماء اللاعبين
+    </label>
+
+    <input
+      id="playerInput"
+      type="text"
+      placeholder="اكتب اسم اللاعب..."
+      autocomplete="off"
+    >
+
+    <button
+      class="main-btn"
+      onclick="addPlayer()"
+    >
+      ＋ إضافة لاعب
+    </button>
+
+    <div class="players-list" id="playersList">
+    </div>
+
+    <p class="small-note">
+      تحتاج اللعبة إلى 3 لاعبين على الأقل.
+      كل اللاعبين يستخدمون نفس الجوال.
+    </p>
+
+  </section>
+
+  <section class="card" id="categoryScreen">
+
+    <h2>🎯 اختر قسم الكلمات</h2>
+
+    <div class="category-grid">
+
+      <button
+        class="category-btn active"
+        onclick="selectCategory('singers', this)"
+      >
+        <span class="category-icon">🎤</span>
+        مطربين عرب
+      </button>
+
+      <button
+        class="category-btn"
+        onclick="selectCategory('series', this)"
+      >
+        <span class="category-icon">📺</span>
+        مسلسلات عربية
+      </button>
+
+      <button
+        class="category-btn"
+        onclick="selectCategory('animals', this)"
+      >
+        <span class="category-icon">🦁</span>
+        حيوانات
+      </button>
+
+      <button
+        class="category-btn"
+        onclick="selectCategory('history', this)"
+      >
+        <span class="category-icon">👑</span>
+        شخصيات تاريخية
+      </button>
+
+    </div>
+
+  </section>
+</div>
+  
+<script>
+
+let players = [];
+let selectedCategory = "singers";
+let secretWord = "";
+let spyIndex = -1;
+let currentPlayer = 0;
+
+// إضافة لاعب
+function addPlayer() {
+
+  const input = document.getElementById("playerInput");
+  const name = input.value.trim();
+
+  if (name === "") {
+    alert("اكتب اسم اللاعب أولاً");
+    return;
+  }
+
+  if (players.includes(name)) {
+    alert("هذا الاسم موجود بالفعل");
+    return;
+  }
+
+  players.push(name);
+  input.value = "";
+
+  renderPlayers();
+}
+
+// عرض أسماء اللاعبين
+function renderPlayers() {
+
+  const list = document.getElementById("playersList");
+
+  list.innerHTML = "";
+
+  players.forEach((name, index) => {
+
+    const item = document.createElement("div");
+    item.className = "player-item";
+
+    const playerName = document.createElement("span");
+    playerName.className = "player-name";
+    playerName.textContent = (index + 1) + " - " + name;
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove-player";
+    removeButton.textContent = "حذف";
+
+    removeButton.onclick = function() {
+      players.splice(index, 1);
+      renderPlayers();
+    };
+
+    item.appendChild(playerName);
+    item.appendChild(removeButton);
+
+    list.appendChild(item);
+
+  });
+
+}
+
+// اختيار القسم
+function selectCategory(category, button) {
+
+  selectedCategory = category;
+
+  document.querySelectorAll(".category-btn")
+    .forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+  button.classList.add("active");
+
+}
+
+</script>
+
+<script>
+
+const wordBank = {
+
+  singers: [
+
+    "أم كلثوم",
+    "فيروز",
+    "عبد الحليم حافظ",
+    "محمد عبد الوهاب",
+    "صباح",
+    "وديع الصافي",
+    "فريد الأطرش",
+    "أسمهان",
+    "نجاة الصغيرة",
+    "شادية",
+    "وردة الجزائرية",
+    "ميادة الحناوي",
+    "جورج وسوف",
+    "كاظم الساهر",
+    "عمرو دياب",
+    "محمد عبده",
+    "راغب علامة",
+    "ماجدة الرومي",
+    "أصالة نصري",
+    "إليسا",
+    "نانسي عجرم",
+    "شيرين عبد الوهاب",
+    "تامر حسني",
+    "حسين الجسمي",
+    "ملحم زين",
+    "وائل كفوري",
+    "عاصي الحلاني",
+    "فضل شاكر",
+    "هيفاء وهبي",
+    "سميرة سعيد",
+    "لطيفة",
+    "أنغام",
+    "محمد منير",
+    "حمزة نمرة",
+    "أحمد سعد",
+    "بهاء سلطان",
+    "مصطفى قمر",
+    "سعد لمجرد",
+    "بلقيس",
+    "أحلام",
+    "أبو",
+    "ويجز",
+    "مروان موسى",
+    "أمير عيد"
+
+  
+  ],
+
+  series: [
+
+    "باب الحارة",
+    "ضيعة ضايعة",
+    "مرايا",
+    "جميل وهناء",
+    "الفصول الأربعة",
+    "يوميات مدير عام",
+    "بقعة ضوء",
+    "الخوالي",
+    "ليالي الصالحية",
+    "الزير سالم",
+    "التغريبة الفلسطينية",
+    "نهاية رجل شجاع",
+    "عيلة خمس نجوم",
+    "عيلة ست نجوم",
+    "أحلام كبيرة",
+    "الندم",
+    "الهيبة",
+    "خمسة ونص",
+    "للموت",
+    "عروس بيروت",
+    "رأفت الهجان",
+    "ليالي الحلمية",
+    "لن أعيش في جلباب أبي",
+    "المال والبنون",
+    "حديث الصباح والمساء",
+    "ذئاب الجبل",
+    "يوميات ونيس",
+    "الراية البيضاء",
+    "الكبير أوي",
+    "الاختيار",
+    "جعفر العمدة",
+    "الأسطورة",
+    "البرنس",
+    "الحشاشين",
+    "تحت الوصاية",
+    "الطوفان",
+    "الصفارة",
+    "موضوع عائلي",
+    "بالطو",
+    "سابع جار",
+    "البيت بيتي",
+    "المداح",
+    "كامل العدد",
+    "إمبراطورية ميم",
+    "تحت السيطرة",
+    "جراند أوتيل",
+    "سجن النسا",
+    "ذات",
+    "أفراح القبة"
+
+  
+  ],
+
+  animals: [
+
+    "أسد",
+    "نمر",
+    "فهد",
+    "فيل",
+    "زرافة",
+    "وحيد القرن",
+    "فرس النهر",
+    "دب قطبي",
+    "دب بني",
+    "باندا",
+    "ثعلب",
+    "ذئب",
+    "ضبع",
+    "غزال",
+    "كنغر",
+    "كوالا",
+    "قرد",
+    "غوريلا",
+    "شمبانزي",
+    "ليمور",
+    "كسلان",
+    "قنفذ",
+    "سنجاب",
+    "قندس",
+    "راكون",
+    "خفاش",
+    "حمار وحشي",
+    "جمل",
+    "لاما",
+    "ألبكة",
+    "حصان",
+    "حمار",
+    "بقرة",
+    "جاموس",
+    "ماعز",
+    "خروف",
+    "خنزير",
+    "كلب",
+    "قط",
+    "أرنب",
+    "فأر",
+    "هامستر",
+    "دجاجة",
+    "ديك",
+    "بط",
+    "إوز",
+    "طاووس",
+    "نعامة",
+    "بطريق",
+    "نسر",
+    "صقر",
+    "بومة",
+    "غراب",
+    "ببغاء",
+    "كناري",
+    "حمامة",
+    "لقلق",
+    "فلامنغو",
+    "طائر الطنان",
+    "تمساح",
+    "سلحفاة",
+    "أفعى",
+    "كوبرا",
+    "حرباء",
+    "إغوانا",
+    "ضفدع",
+    "سمندر",
+    "قرش",
+    "حوت",
+    "دلفين",
+    "أخطبوط",
+    "حبار",
+    "قنديل البحر",
+    "نجم البحر",
+    "فرس البحر",
+    "سلطعون",
+    "كركند",
+    "روبيان",
+    "محار",
+    "سردين",
+    "سلمون",
+    "تونة",
+    "سمكة المهرج",
+    "سمكة أبو سيف",
+    "سمكة الحجر",
+    "نملة",
+    "نحلة",
+    "دبور",
+    "فراشة",
+    "عنكبوت",
+    "عقرب",
+    "صرصور",
+    "جرادة",
+    "يعسوب",
+    "ذبابة",
+    "بعوضة",
+    "خنفساء",
+    "دودة الأرض",
+    "حلزون",
+    "أم أربعة وأربعين",
+    "تنين كومودو",
+    "ماموث",
+    "ديناصور تي ريكس",
+    "ترايسيراتوبس",
+    "ميغالودون"
+
+  
+  ],
+
+  history: [
+
+    "صلاح الدين الأيوبي",
+    "كليوباترا",
+    "نابليون بونابرت",
+    "الإسكندر الأكبر",
+    "يوليوس قيصر",
+    "غاندي",
+    "ألبرت أينشتاين",
+    "إسحاق نيوتن",
+    "ليوناردو دافنشي",
+    "شكسبير",
+    "ابن سينا",
+    "ابن خلدون",
+    "الخوارزمي",
+    "جابر بن حيان",
+    "ابن بطوطة",
+    "الرازي",
+    "الفارابي",
+    "المتنبي",
+    "عنترة بن شداد",
+    "هارون الرشيد",
+    "عمر بن الخطاب",
+    "خالد بن الوليد",
+    "طارق بن زياد",
+    "محمد الفاتح",
+    "جنكيز خان",
+    "زنوبيا",
+    "حتشبسوت",
+    "رمسيس الثاني",
+    "توت عنخ آمون",
+    "أرسطو",
+    "أفلاطون",
+    "سقراط",
+    "فيثاغورس",
+    "أرخميدس",
+    "ماري كوري",
+    "نيكولا تسلا",
+    "توماس إديسون",
+    "جاليليو جاليلي",
+    "كريستوفر كولومبوس",
+    "ماركو بولو",
+    "مارتن لوثر كينغ",
+    "ونستون تشرشل",
+    "أبراهام لينكولن",
+    "جورج واشنطن",
+    "فنسنت فان غوخ",
+    "بابلو بيكاسو",
+    "بيتهوفن",
+    "موزارت",
+    "جان دارك",
+    "أميليا إيرهارت",
+    "أحمد بن حنبل",
+    "الإمام الشافعي",
+    "جمال الدين الأفغاني",
+    "طه حسين",
+    "نجيب محفوظ",
+    "أحمد شوقي",
+    "مي زيادة",
+    "جبران خليل جبران"
+
+  ]
+
+};
+
+
+
+</script>
+
+  <section class="card">
+
+    <h2>🕵️ إعدادات الجولة</h2>
+
+    <label>عدد الجواسيس</label>
+
+    <select id="spyCount">
+      <option value="1">جاسوس واحد</option>
+      <option value="2">جاسوسان</option>
+      <option value="3">ثلاثة جواسيس</option>
+    </select>
+
+    <p class="small-note">
+      سيتم اختيار الجواسيس والكلمة السرية بشكل عشوائي.
+    </p>
+
+    <button class="main-btn" onclick="startGame()">
+      🚀 ابدأ الجولة
+    </button>
+
+  </section>
+
+  <section class="card hidden" id="gameScreen">
+
+    <h2 id="turnTitle">توزيع البطاقات</h2>
+
+    <p id="turnDescription">
+      مرر الهاتف للاعب التالي.
+    </p>
+
+    <button class="main-btn" id="revealButton"
+      onclick="revealCard()">
+      👁️ اكشف بطاقتي
+    </button>
+
+    <div id="privateCard" class="hidden">
+    </div>
+
+    <button class="main-btn hidden" id="nextButton"
+      onclick="nextPlayer()">
+      إخفاء البطاقة وتمرير الهاتف
+    </button>
+
+  </section>
+
+<script>
+
+// أسماء الأقسام
+const categoryNames = {
+  singers: "مطربين عرب",
+  series: "مسلسلات عربية",
+  animals: "حيوانات",
+  history: "شخصيات تاريخية"
+};
+
+// قائمة الجواسيس
+let spyIndexes = [];
+
+// بدء الجولة
+function startGame() {
+
+  if (players.length < 3) {
+    alert("لازم يكون في 3 لاعبين على الأقل!");
+    return;
+  }
+
+  const spyCount = Number(
+    document.getElementById("spyCount").value
+  );
+
+  if (spyCount >= players.length) {
+    alert("عدد الجواسيس لازم يكون أقل من عدد اللاعبين");
+    return;
+  }
+
+  const words = wordBank[selectedCategory];
+if (scores.length !== players.length) prepareScores();
+  secretWord = getRandomWord();
+
+  const shuffledPlayers = shuffleArray(
+    players.map((name, index) => index)
+  );
+
+  spyIndexes = shuffledPlayers.slice(0, spyCount);
+
+  currentPlayer = 0;
+
+  document.getElementById("setupScreen")
+    .classList.add("hidden");
+
+  document.getElementById("categoryScreen")
+    .classList.add("hidden");
+
+  document.getElementById("gameScreen")
+    .classList.remove("hidden");
+
+  document.getElementById("privateCard")
+    .classList.add("hidden");
+
+  document.getElementById("nextButton")
+    .classList.add("hidden");
+
+  document.getElementById("revealButton")
+    .classList.remove("hidden");
+
+  showCurrentPlayer();
+
+}
+
+// خلط الأسماء والكلمات
+function shuffleArray(array) {
+
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [result[i], result[j]] =
+      [result[j], result[i]];
+
+  }
+
+  return result;
+}
+
+// اختيار كلمة سرية
+function getRandomWord() {
+
+  const words = wordBank[selectedCategory];
+
+  return words[
+    Math.floor(Math.random() * words.length)
+  ];
+
+}
+
+// عرض اسم اللاعب الحالي
+function showCurrentPlayer() {
+
+  document.getElementById("turnTitle").textContent =
+    "دور اللاعب: " + players[currentPlayer];
+
+  document.getElementById("turnDescription").textContent =
+    "سلّم الهاتف لهذا اللاعب واضغط كشف بطاقتي";
+
+  document.getElementById("privateCard")
+    .classList.add("hidden");
+
+  document.getElementById("nextButton")
+    .classList.add("hidden");
+
+  document.getElementById("revealButton")
+    .classList.remove("hidden");
+
+}
+
+</script>
+
+<script>
+
+// كشف البطاقة السرية
+function revealCard() {
+
+  const card = document.getElementById("privateCard");
+
+  card.innerHTML = "";
+
+  card.style.padding = "25px";
+  card.style.marginTop = "20px";
+  card.style.borderRadius = "18px";
+  card.style.textAlign = "center";
+  card.style.background = "#111831";
+  card.style.border = "2px solid #f8c94b";
+
+  const title = document.createElement("h2");
+
+  if (spyIndexes.includes(currentPlayer)) {
+
+    title.textContent = "🕵️ أنت الجاسوس!";
+
+    const info = document.createElement("p");
+
+    info.textContent =
+      "القسم هو: " + categoryNames[selectedCategory];
+
+    info.style.color = "#f8c94b";
+    info.style.fontSize = "20px";
+
+    card.appendChild(title);
+    card.appendChild(info);
+
+  } else {
+
+    title.textContent = "🤫 كلمتك السرية";
+
+    const word = document.createElement("div");
+
+    word.textContent = secretWord;
+
+    word.style.fontSize = "28px";
+    word.style.fontWeight = "bold";
+    word.style.color = "#f8c94b";
+    word.style.marginTop = "20px";
+
+    card.appendChild(title);
+    card.appendChild(word);
+
+  }
+
+  card.classList.remove("hidden");
+
+  document.getElementById("revealButton")
+    .classList.add("hidden");
+
+  document.getElementById("nextButton")
+    .classList.remove("hidden");
+
+}
+
+// الانتقال للاعب التالي
+function nextPlayer() {
+
+  currentPlayer++;
+
+  if (currentPlayer >= players.length) {
+
+    document.getElementById("turnTitle").textContent =
+      "🎉 انتهى توزيع البطاقات";
+
+    document.getElementById("turnDescription").textContent =
+      "الآن ابدأوا النقاش وحاولوا اكتشاف الجاسوس!";
+
+    document.getElementById("privateCard")
+      .classList.add("hidden");
+
+    document.getElementById("nextButton")
+      .classList.add("hidden");
+
+        beginVoting();
+    return;
+
+  }
+
+  showCurrentPlayer();
+
+}
+
+</script>
+<script>
+function showVotingResults() {
+
+  const counts = {};
+
+  votes.forEach(vote => {
+    counts[vote] = (counts[vote] || 0) + 1;
+  });
+
+  const maxVotes = Math.max(...Object.values(counts));
+
+  const suspects = Object.keys(counts)
+    .filter(player => counts[player] === maxVotes)
+    .map(Number);
+
+  const card = document.getElementById("privateCard");
+  card.innerHTML = "";
+  card.classList.remove("hidden");
+
+  document.getElementById("turnTitle").textContent =
+    "🗳️ نتيجة التصويت";
+
+  document.getElementById("turnDescription").textContent = "";
+
+  document.getElementById("nextButton").classList.add("hidden");
+  document.getElementById("revealButton").classList.add("hidden");
+
+  const heading = document.createElement("h2");
+  heading.textContent = "نتائج التصويت";
+  card.appendChild(heading);
+
+  players.forEach((player, index) => {
+    const line = document.createElement("p");
+    line.textContent =
+      player.name + " : " + (counts[index] || 0) + " صوت";
+    card.appendChild(line);
+  });
+
+  const result = document.createElement("h2");
+
+  if (
+    suspects.length === 1 &&
+    spyIndexes.includes(suspects[0])
+  ) {
+    result.textContent =
+      result.textContent =
+      "🎯 تم كشف الجاسوس: " + players[suspects[0]];
+
+  card.appendChild(result);
+
+  setTimeout(() => {
+    showSpyGuess(suspects[0]);
+  }, 2000);
+
+  return;
+  } else if (suspects.length === 1) {
+    result.textContent =
+      "❌ تم اتهام لاعب بريء! الجاسوس نجا.";
+
+  } else {
+    result.textContent =
+      "🤝 تعادل بالتصويت! الجاسوس نجا.";
+  }
+
+  result.style.color = "#f8c94b";
+  card.appendChild(result);
+}
+  </script>
+  <script>
+function showSpyGuess(spyPlayerIndex) {
+
+  const card = document.getElementById("privateCard");
+  card.innerHTML = "";
+  card.classList.remove("hidden");
+
+  document.getElementById("turnTitle").textContent =
+    "🕵️ فرصة أخيرة للجاسوس";
+
+  document.getElementById("turnDescription").textContent =
+    "الجاسوس: " + players[spyPlayerIndex].name +
+    "، حاول تخمين الكلمة السرية!";
+
+  const title = document.createElement("h2");
+  title.textContent = "اختر الكلمة الصحيحة";
+  card.appendChild(title);
+
+  let options = [secretWord];
+
+  while (options.length < 10) {
+    const word = getRandomWord();
+
+    if (!options.includes(word)) {
+      options.push(word);
+    }
+  }
+
+  options = shuffleArray(options);
+
+  options.forEach(word => {
+    const button = document.createElement("button");
+
+    button.textContent = word;
+    button.style.display = "block";
+    button.style.width = "100%";
+    button.style.margin = "8px 0";
+    button.style.padding = "12px";
+    button.style.borderRadius = "10px";
+
+    button.onclick = () => {
+      finishSpyGuess(word === secretWord);
+    };
+
+    card.appendChild(button);
+  });
+}
+  </script>
+  <script>
+function finishSpyGuess(correct) {
+
+  const card = document.getElementById("privateCard");
+  card.innerHTML = "";
+
+  const result = document.createElement("h2");
+
+  if (correct) {
+    scores[spyIndexes[0]] += correct ? 3 : 0;
+    result.textContent = "🎉 الجاسوس خمّن الكلمة صح!";
+  } else {
+    result.textContent = "❌ الجاسوس خمّن غلط!";
+  }
+// إظهار لوحة النقاط بعد انتهاء التخمين
+setTimeout(() => {
+  showScoreboard();
+}, 2000);
+  card.appendChild(result);
+
+  const answer = document.createElement("p");
+  answer.textContent = "الكلمة السرية كانت: " + secretWord;
+  card.appendChild(answer);
+
+  document.getElementById("turnTitle").textContent =
+    "🏁 نهاية الجولة";
+
+  document.getElementById("turnDescription").textContent =
+    "انتهت الجولة، وهذه نتيجتها.";
+
+}
+  </script>
+  <script>
+let scores = [];
+
+function prepareScores() {
+  scores = players.map(() => 0);
+}
+
+function showScoreboard() {
+
+  const card = document.getElementById("privateCard");
+  card.innerHTML = "";
+  card.classList.remove("hidden");
+
+  document.getElementById("turnTitle").textContent =
+    "🏆 لوحة النقاط";
+
+  document.getElementById("turnDescription").textContent =
+    "ترتيب اللاعبين حتى الآن";
+
+  players.forEach((player, index) => {
+
+    const line = document.createElement("p");
+
+    line.textContent =
+      player + " : " + (scores[index] || 0) + " نقطة";
+
+    line.style.fontSize = "20px";
+    line.style.margin = "12px";
+
+    card.appendChild(line);
+
+  });
+
+}
+  </script>
+  
+<script src="../brand-update.js" defer></script>
+</body>
+</html>
