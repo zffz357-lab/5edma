@@ -246,6 +246,27 @@
 <div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>
 <button class="primary-btn full" type="submit">متابعة</button></form></div>
 
+
+<div class="modal-backdrop" id="marriageProfileModal">
+  <form class="modal marriage-profile-modal" id="marriageProfileForm">
+    <button type="button" class="close" onclick="closeModal('marriageProfileModal')">×</button>
+    <div class="modal-symbol">✨</div>
+    <h2>إعدادات حسابي</h2>
+    <p>اختَر اسماً مستعاراً ورمزاً شخصياً يظهران على بطاقة طلبك.</p>
+    <label class="profile-field">
+      الاسم المستعار
+      <input name="nickname" type="text" minlength="2" maxlength="24"
+        required placeholder="اكتب الاسم الذي تحب أن يظهر">
+    </label>
+    <div class="profile-avatar-title">اختر الرمز الشخصي</div>
+    <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
+    <div id="marriageProfileMessage" class="notice">
+      هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.
+    </div>
+    <button class="primary-btn full" type="submit">حفظ التعديلات</button>
+  </form>
+</div>
+
 <div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitDemo(event,'request')">
 <button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
 <div class="form-grid">
