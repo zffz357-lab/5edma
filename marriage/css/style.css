@@ -677,3 +677,100 @@ footer small{display:block;color:#9aa2b1;font-size:10px}
     transition: none;
   }
 }
+
+
+/* DIRECT MARRIAGE CONTACT NOTICE */
+.direct-marriage-contact {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 30px auto;
+  padding: 27px;
+  max-width: 1050px;
+  border: 2px solid #e8b66c;
+  border-right: 7px solid #d58a32;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #fff8e9, #fff0d9 55%, #fce2c5);
+  box-shadow: 0 10px 28px rgba(151, 94, 29, .13);
+}
+.direct-contact-icon {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: #ffe2b7;
+  font-size: 39px;
+}
+.direct-contact-content {
+  flex: 1;
+  min-width: 0;
+}
+.direct-contact-label {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #f8dfb8;
+  color: #88501c;
+  font-size: 12px;
+  font-weight: 900;
+}
+.direct-contact-content h2 {
+  margin: 10px 0 8px;
+  color: #704019;
+  font-size: clamp(20px, 4vw, 27px);
+}
+.direct-contact-content p {
+  margin: 0 0 17px;
+  color: #755c43;
+  font-size: 14px;
+  line-height: 2;
+}
+.direct-contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 23px;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #168b52, #20ad68);
+  color: #fff !important;
+  text-decoration: none !important;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 6px 15px rgba(22, 139, 82, .22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.direct-contact-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(22, 139, 82, .28);
+}
+.direct-contact-whatsapp {
+  font-size: 23px;
+}
+.direct-contact-content small {
+  display: block;
+  margin-top: 12px;
+  color: #8b735a;
+  font-size: 11px;
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .direct-marriage-contact {
+    flex-direction: column;
+    text-align: center;
+    gap: 13px;
+    padding: 22px 16px;
+    margin: 22px 0;
+  }
+  .direct-contact-icon {
+    width: 65px;
+    height: 65px;
+    flex-basis: 65px;
+  }
+  .direct-contact-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
