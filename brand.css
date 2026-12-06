@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800;900&family=Cinzel+Decorative:wght@700;900&display=swap');
 :root{--brand-ink:#172541;--brand-teal:#16a69a;--brand-coral:#ff896f;--brand-gold:#efbd68;--brand-violet:#8069d7;--brand-bg:#f4f7fb;--brand-line:#e5ebf3;--brand-muted:#718096}
 html{scroll-behavior:smooth}
 body{font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;color:var(--brand-ink)}
@@ -291,3 +291,23 @@ body { font-size:15px; }
 }
 .brand-word:before { display:none!important; content:none!important; }
 .brand-word span { display:none!important; }
+
+
+/* هوية خدمة الثنائية: عربي واضح وإنكليزي زخرفي */
+.brand-word.edma-text-brand{
+  display:inline-flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  color:#f4d18c!important;
+}
+.brand-word.edma-text-brand span{
+  display:block!important;
+  margin-top:3px!important;
+  color:#9fe1d9!important;
+  font-family:'Cinzel Decorative','Georgia',serif!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+}

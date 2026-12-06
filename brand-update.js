@@ -6,77 +6,71 @@
 
   const swURL = new URL("sw.js", scriptURL);
   const scopeURL = new URL("./", scriptURL);
-  const isMarriage = /\/marriage(?:\/|$)/i.test(window.location.pathname);
+  const path = window.location.pathname;
+  const isMarriage = /\/marriage(?:\/|$)/i.test(path);
+  const isHome = path === scopeURL.pathname || path === scopeURL.pathname + "index.html";
 
   const style = document.createElement("style");
   style.textContent = `
     #edma-controls {
-      position:fixed!important;
-      z-index:100000!important;
-      left:max(7px,env(safe-area-inset-left))!important;
-      right:auto!important;
-      top:auto!important;
-      bottom:max(7px,env(safe-area-inset-bottom))!important;
+      position:relative!important;
+      inset:auto!important;
+      z-index:20!important;
       display:flex!important;
+      flex-wrap:wrap!important;
+      justify-content:center!important;
       align-items:center!important;
-      gap:5px!important;
-      direction:ltr!important;
-      opacity:.78;
-      pointer-events:none!important;
+      gap:8px!important;
+      width:calc(100% - 28px)!important;
+      max-width:560px!important;
+      margin:22px auto 14px!important;
+      padding:12px!important;
+      direction:rtl!important;
+      background:linear-gradient(135deg,#ffffffed,#edf5f5ed)!important;
+      border:1px solid #d8e4e8!important;
+      border-radius:17px!important;
+      box-shadow:0 7px 22px #17254116!important;
+      opacity:1!important;
     }
     #edma-controls button {
-      pointer-events:auto!important;
+      position:static!important;
+      inset:auto!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
-      width:27px!important;
-      min-width:27px!important;
-      max-width:27px!important;
-      height:27px!important;
-      min-height:27px!important;
+      gap:6px!important;
+      width:auto!important;
+      min-width:0!important;
+      max-width:100%!important;
+      min-height:34px!important;
+      height:34px!important;
       margin:0!important;
-      padding:0!important;
-      border-radius:50%!important;
-      font:700 15px Arial,sans-serif!important;
-      line-height:1!important;
-      box-shadow:0 2px 7px #0003!important;
+      padding:7px 12px!important;
+      border-radius:11px!important;
+      font:800 11px/1.3 'Cairo','Tajawal',Tahoma,sans-serif!important;
+      white-space:nowrap!important;
+      box-shadow:0 2px 7px #00000012!important;
       cursor:pointer!important;
     }
     #edma-manual-update {
       background:#173c50!important;
       color:#fff!important;
-      border:1px solid #ffffff80!important;
+      border:1px solid #ffffff70!important;
     }
     #edma-theme-button {
-      background:#e8c47e!important;
+      background:#f0d69b!important;
       color:#26364a!important;
-      border:1px solid #ffffff90!important;
+      border:1px solid #d8b86e!important;
     }
     #edma-back-button {
-      position:fixed!important;
-      z-index:99998!important;
-      right:max(7px,env(safe-area-inset-right))!important;
-      left:auto!important;
-      top:auto!important;
-      bottom:max(7px,env(safe-area-inset-bottom))!important;
-      width:27px!important;
-      min-width:27px!important;
-      max-width:27px!important;
-      height:27px!important;
-      min-height:27px!important;
-      margin:0!important;
-      padding:0!important;
-      border-radius:50%!important;
       background:#a87931!important;
       color:#fff!important;
-      border:1px solid #ffffff80!important;
-      font:700 15px Arial,sans-serif!important;
-      box-shadow:0 2px 7px #0003!important;
+      border:1px solid #8e6429!important;
     }
     #edma-update-box {
       position:fixed;
       z-index:99999;
-      bottom:48px;
+      bottom:16px;
       right:10px;
       width:min(320px,calc(100vw - 20px));
       display:none;
@@ -97,42 +91,54 @@
     #edma-update-box button {
       width:auto!important;
       min-height:32px!important;
-      border:0;
-      border-radius:9px;
-      padding:7px 9px;
-      background:#f4c879;
-      color:#25334a;
-      font-weight:800;
-      font-family:inherit;
-      font-size:11px;
-      white-space:nowrap;
+      border:0!important;
+      border-radius:9px!important;
+      padding:7px 9px!important;
+      background:#f4c879!important;
+      color:#25334a!important;
+      font-weight:800!important;
+      font-family:inherit!important;
+      font-size:11px!important;
+      white-space:nowrap!important;
     }
     .brand-word.edma-text-brand {
       display:inline-flex!important;
+      flex-direction:column!important;
       align-items:center!important;
       justify-content:center!important;
-      flex-wrap:nowrap!important;
-      color:#fff!important;
+      gap:0!important;
+      color:#f4d18c!important;
       font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;
-      font-size:clamp(31px,6vw,40px)!important;
-      font-weight:800!important;
+      font-size:clamp(34px,7vw,45px)!important;
+      font-weight:900!important;
       letter-spacing:0!important;
-      line-height:1.35!important;
-      text-shadow:none!important;
+      line-height:1.15!important;
+      text-shadow:0 4px 15px #06182c55!important;
     }
     .brand-word.edma-text-brand:before {display:none!important;content:none!important}
-    .brand-word.edma-text-brand span {display:none!important}
+    .brand-word.edma-text-brand span {
+      display:block!important;
+      flex-basis:auto!important;
+      margin-top:3px!important;
+      color:#9fe1d9!important;
+      font-family:'Cinzel Decorative','Georgia',serif!important;
+      font-size:13px!important;
+      font-weight:900!important;
+      letter-spacing:4px!important;
+      line-height:1.4!important;
+      text-shadow:0 2px 8px #06182c55!important;
+    }
     html {font-size:15px}
     body {font-size:15px}
+    body.edma-dark-mode #edma-controls {
+      background:linear-gradient(135deg,#1d2a3d,#26374b)!important;
+      border-color:#40536a!important;
+    }
     @media(max-width:380px) {
-      #edma-controls button,#edma-back-button {
-        width:25px!important;
-        min-width:25px!important;
-        max-width:25px!important;
-        height:25px!important;
-        min-height:25px!important;
-        font-size:14px!important;
-      }
+      #edma-controls {gap:6px!important;padding:10px!important}
+      #edma-controls button {font-size:10px!important;padding:7px 9px!important}
+      .brand-word.edma-text-brand {font-size:34px!important}
+      .brand-word.edma-text-brand span {font-size:12px!important}
     }
   `;
   document.head.appendChild(style);
@@ -145,7 +151,7 @@
   const manualUpdate = document.createElement("button");
   manualUpdate.id = "edma-manual-update";
   manualUpdate.type = "button";
-  manualUpdate.textContent = "↻";
+  manualUpdate.textContent = "⟳ تحديث التطبيق";
   manualUpdate.title = "تحديث التطبيق";
   manualUpdate.setAttribute("aria-label","تحديث التطبيق");
 
@@ -160,7 +166,7 @@
 
   async function updateNow() {
     manualUpdate.disabled = true;
-    manualUpdate.textContent = "…";
+    manualUpdate.textContent = "… جارٍ التحديث";
     try {
       if (registration) {
         await registration.update();
@@ -187,7 +193,6 @@
 
   if (isMarriage) {
     box.remove();
-    manualUpdate.remove();
   } else {
     const themeButton = document.createElement("button");
     themeButton.id = "edma-theme-button";
@@ -195,13 +200,10 @@
 
     const controls = document.createElement("div");
     controls.id = "edma-controls";
-    controls.appendChild(manualUpdate);
-    controls.appendChild(themeButton);
-    document.body.appendChild(controls);
 
     function applyTheme(dark) {
       document.body.classList.toggle("edma-dark-mode", dark);
-      themeButton.textContent = dark ? "☀" : "☾";
+      themeButton.textContent = dark ? "☀ الوضع النهاري" : "☾ الوضع الليلي";
       themeButton.title = dark ? "الوضع النهاري" : "الوضع الليلي";
       themeButton.setAttribute("aria-label",themeButton.title);
       themeButton.setAttribute("aria-pressed",dark ? "true" : "false");
@@ -211,40 +213,17 @@
     let dark = false;
     try { dark = localStorage.getItem("5edma_theme") === "dark"; } catch (_) {}
     applyTheme(dark);
-
     themeButton.addEventListener("click", () =>
       applyTheme(!document.body.classList.contains("edma-dark-mode"))
     );
-
-    const path = window.location.pathname;
-    const homePath = scopeURL.pathname;
-    const isHome = path === homePath || path === homePath + "index.html";
-    if (isHome) document.body.classList.add("edma-home-page");
-
-    const sectionRoutes = [
-      ["/craftsmen/", "edma-section-craftsmen"],
-      ["/delivery/", "edma-section-delivery"],
-      ["/games/", "edma-section-games"],
-      ["/market/", "edma-section-market"],
-      ["/good-deeds/", "edma-section-good-deeds"]
-    ];
-    const currentPath = path.toLowerCase();
-    sectionRoutes.forEach(([route, className]) => {
-      if (currentPath.includes(route)) document.body.classList.add(className);
-    });
-
-    document.querySelectorAll(".brand-word").forEach(node => {
-      node.replaceChildren(document.createTextNode("خدمة"));
-      node.classList.add("edma-text-brand");
-    });
 
     if (!isHome) {
       const backButton = document.createElement("button");
       backButton.id = "edma-back-button";
       backButton.type = "button";
-      backButton.textContent = "‹";
-      backButton.title = "رجوع";
-      backButton.setAttribute("aria-label","رجوع");
+      backButton.textContent = "‹ العودة إلى القائمة السابقة";
+      backButton.title = "العودة إلى القائمة السابقة";
+      backButton.setAttribute("aria-label","العودة إلى القائمة السابقة");
       backButton.addEventListener("click", () => {
         const isAdminMain = /\/admin\/(?:index\.html)?$/i.test(path);
         const isAdminSubpage = /\/admin\//i.test(path) && !isAdminMain;
@@ -264,8 +243,31 @@
           window.location.href = fallback;
         }
       });
-      document.body.appendChild(backButton);
+      controls.appendChild(backButton);
     }
+
+    controls.appendChild(themeButton);
+    controls.appendChild(manualUpdate);
+    document.body.appendChild(controls);
+
+    const sectionRoutes = [
+      ["/craftsmen/", "edma-section-craftsmen"],
+      ["/delivery/", "edma-section-delivery"],
+      ["/games/", "edma-section-games"],
+      ["/market/", "edma-section-market"],
+      ["/good-deeds/", "edma-section-good-deeds"]
+    ];
+    const currentPath = path.toLowerCase();
+    sectionRoutes.forEach(([route, className]) => {
+      if (currentPath.includes(route)) document.body.classList.add(className);
+    });
+
+    document.querySelectorAll(".brand-word").forEach(node => {
+      node.classList.add("edma-text-brand");
+      const english = document.createElement("span");
+      english.textContent = "5EDMA";
+      node.replaceChildren(document.createTextNode("خدمة"), english);
+    });
   }
 
   function watch(reg) {
