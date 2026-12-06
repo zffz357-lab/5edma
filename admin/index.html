@@ -681,11 +681,11 @@ async function jobsSettingsToggle(){
 async function jobsSettingsLoad(){
  const msg=document.getElementById('jobsSettingsMessage');
  msg.textContent='جاري تحميل الرابط...';
- const {data,error}=await supabaseClient.from('app_settings').select('value')
-  .eq('key','jobs_facebook_url').maybeSingle();
+ const {data,error}=await supabaseClient.from('app_public_settings').select('setting_value')
+  .eq('setting_key','jobs_facebook_url').maybeSingle();
  if(error){msg.textContent='تعذر تحميل الرابط: '+error.message;return;}
- document.getElementById('jobsFacebookUrl').value=data?.value||'';
- msg.textContent=data?.value?'تم تحميل الرابط الحالي.':'لم يتم حفظ رابط بعد.';
+ document.getElementById('jobsFacebookUrl').value=data?.setting_value||'';
+ msg.textContent=data?.setting_value?'تم تحميل الرابط الحالي.':'لم يتم حفظ رابط بعد.';
 }
 async function jobsSettingsSave(){
  const input=document.getElementById('jobsFacebookUrl');
@@ -695,9 +695,9 @@ async function jobsSettingsSave(){
   msg.textContent='يرجى إدخال رابط فيسبوك صحيح يبدأ بـ https://';return;
  }
  msg.textContent='جاري حفظ الرابط...';
- const {error}=await supabaseClient.from('app_settings').upsert({
-  key:'jobs_facebook_url',value,updated_at:new Date().toISOString()
- },{onConflict:'key'});
+ const {error}=await supabaseClient.from('app_public_settings').upsert({
+  setting_key:'jobs_facebook_url',setting_value:value,updated_at:new Date().toISOString()
+ },{onConflict:'setting_key'});
  if(error){msg.textContent='تعذر حفظ الرابط: '+error.message;return;}
  msg.textContent='تم حفظ رابط فرص العمل بنجاح.';
 }
