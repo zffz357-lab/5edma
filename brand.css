@@ -278,3 +278,16 @@ body.edma-section-good-deeds:not(.edma-dark-mode) .gd-header,
 body.edma-section-good-deeds:not(.edma-dark-mode) header {
  background:linear-gradient(120deg,#244b36,#4e855d,#82aa78)!important;
 }
+
+
+/* تحسين وضوح اسم خدمة وتصغير خفيف للخط */
+html { font-size:15px; }
+body { font-size:15px; }
+.brand-word, .logo.brand-word {
+  font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:0!important;
+  text-shadow:none!important;
+}
+.brand-word:before { display:none!important; content:none!important; }
+.brand-word span { display:none!important; }
