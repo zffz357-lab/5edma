@@ -1,4 +1,4 @@
-const CACHE_NAME = "5edma-app-cache-v8";
+const CACHE_NAME = "5edma-app-cache-v9";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
