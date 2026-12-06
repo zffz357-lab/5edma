@@ -22,7 +22,21 @@ h1 { text-align: center; color: #fff;
 .container { display:none; }
 #loginBox input { width:100%;padding:13px;margin-top:8px;background:#0b172a;color:white;border:1px solid #38516e;border-radius:8px;font-size:16px; }
 #loginBox label { display:block;margin-top:15px; }
-</style> <link rel="stylesheet" href="../brand.css">
+</style>
+<style>
+body{background:#0b172a!important;color:#f8fafc!important}
+h1,h2,h3,strong,p,label,.subtitle{color:#f8fafc!important}
+.form-box,#managementBox,#loginBox{background:#172a43!important;color:#f8fafc!important}
+input,select,textarea{background:#fff!important;color:#142033!important;border:1px solid #94a3b8!important}
+input::placeholder,textarea::placeholder{color:#64748b!important;opacity:1}
+button{color:#fff!important;font-weight:700;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+#craftsmenList>div{background:#203752!important;color:#fff!important;border:1px solid #52708e}
+#craftsmenList h3,#craftsmenList p{color:#fff!important}
+#professionsManagement>div{background:#203752!important;color:#fff!important}
+hr{border-color:#52708e!important}
+</style>
+<link rel="stylesheet" href="../brand.css">
 </head> <body> 
 <div id="loginBox" style="max-width:450px;margin:35px auto;background:#172a43;padding:22px;border-radius:14px">
 <h2 style="text-align:center">🔐 دخول الإدارة</h2>
@@ -156,6 +170,7 @@ function getProfession(person) {
 
 
 let editingId = null;
+let editingActive = true;
 
 async function loadManagement() {
     const list = document.getElementById("craftsmenList");
@@ -262,8 +277,19 @@ async function loadManagement() {
                 document.getElementById("description").value =
                     (person.description || "").split(" - ").slice(1).join(" - ");
                 editingId = person.id;
+                editingActive = !!person.is_active;
                 document.getElementById("saveBtn").textContent = "حفظ التعديلات";
                 document.getElementById("name").scrollIntoView({ behavior: "smooth" });
+            });
+
+            const activeButton = document.createElement("button");
+            activeButton.textContent = person.is_active ? "إخفاء المعلم" : "إظهار المعلم";
+            activeButton.style.background = person.is_active ? "#b45309" : "#16834a";
+            activeButton.addEventListener("click", async () => {
+                const { error } = await supabaseClient.from("section_items")
+                    .update({ is_active: !person.is_active }).eq("id", person.id);
+                if (error) return alert("تعذر تغيير حالة المعلم: " + error.message);
+                await loadManagement();
             });
 
             const deleteButton = document.createElement("button");
@@ -280,7 +306,7 @@ async function loadManagement() {
                 await loadManagement();
             });
 
-            actions.append(editButton, deleteButton);
+            actions.append(editButton, activeButton, deleteButton);
             card.append(title, details, status, actions);
             list.appendChild(card);
         });
@@ -364,7 +390,7 @@ alert("يرجى إدخال اسم المعلم والمهنة ورقم الها�
         phone: phone,
         whatsapp: whatsapp,
         area: area,
-        is_active: true
+        is_active: editingId ? editingActive : true
     };
 
     let result;
@@ -388,6 +414,7 @@ alert("يرجى إدخال اسم المعلم والمهنة ورقم الها�
     if (error) { alert("تعذر حفظ المعلم: " + error.message); return; }
 
     editingId = null;
+    editingActive = true;
     document.getElementById("saveBtn").textContent = "حفظ المعلم";
     alert("تم حفظ بيانات المعلم بنجاح");
     document.getElementById("name").value = "";

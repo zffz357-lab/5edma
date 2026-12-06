@@ -9,6 +9,28 @@
 
   const style = document.createElement("style");
   style.textContent = `
+    #edma-manual-update {
+      position:fixed; z-index:100000;
+      bottom:calc(16px + env(safe-area-inset-bottom));
+      left:14px; border:0; border-radius:30px;
+      padding:12px 17px; background:#142b46; color:#fff;
+      box-shadow:0 6px 22px #0004;
+      font:bold 13px Arial,sans-serif; cursor:pointer;
+      direction:rtl;
+    }
+    #edma-manual-update:disabled {opacity:.7}
+    
+    #edma-manual-update {
+      position:fixed; z-index:100000;
+      bottom:calc(16px + env(safe-area-inset-bottom));
+      left:14px; border:0; border-radius:30px;
+      padding:12px 17px; background:#142b46; color:white;
+      box-shadow:0 6px 22px #0004;
+      font: bold 13px Arial,sans-serif; cursor:pointer;
+      direction:rtl;
+    }
+    #edma-manual-update:disabled {opacity:.7}
+    
     #edma-update-box {
       position:fixed; z-index:99999; bottom:18px; right:16px;
       width:min(340px,calc(100vw - 32px));
@@ -52,6 +74,88 @@
     <button id="edma-update-close" aria-label="إغلاق">×</button>
   `;
   document.body.appendChild(box);
+
+  const manualUpdate = document.createElement("button");
+  manualUpdate.id = "edma-manual-update";
+  manualUpdate.type = "button";
+  manualUpdate.textContent = "↻ تحديث التطبيق";
+  Object.assign(manualUpdate.style, {
+    position: "fixed",
+    zIndex: "100000",
+    bottom: "calc(16px + env(safe-area-inset-bottom))",
+    left: "14px",
+    border: "0",
+    borderRadius: "30px",
+    padding: "13px 18px",
+    background: "#142b46",
+    color: "#fff",
+    font: "bold 14px Arial",
+    boxShadow: "0 6px 22px #0004",
+    cursor: "pointer",
+    direction: "rtl"
+  });
+  document.body.appendChild(manualUpdate);
+
+  manualUpdate.addEventListener("click", async () => {
+    manualUpdate.disabled = true;
+    manualUpdate.textContent = "جارٍ التحديث...";
+    try {
+      if (window.edmaRegistration) {
+        await window.edmaRegistration.update();
+      }
+    } catch (e) {}
+    const freshURL = new URL(window.location.href);
+    freshURL.searchParams.set("_5edma_refresh", Date.now());
+    window.location.replace(freshURL.href);
+  });
+
+
+  const manualUpdate = document.createElement("button");
+  manualUpdate.id = "edma-manual-update";
+  manualUpdate.type = "button";
+  manualUpdate.textContent = "↻ تحديث التطبيق";
+  document.body.appendChild(manualUpdate);
+
+  manualUpdate.addEventListener("click", async () => {
+    manualUpdate.disabled = true;
+    manualUpdate.textContent = "جارٍ التحديث...";
+    try {
+      const registration = window.edmaRegistration ||
+        await navigator.serviceWorker.getRegistration(scopeURL.pathname);
+      if (registration) {
+        await registration.update();
+        if (registration.waiting) {
+          registration.waiting.postMessage({type:"SKIP_WAITING"});
+          return;
+        }
+      }
+    } catch (error) {}
+    window.location.reload();
+  });
+
+
+  const manualUpdate = document.createElement("button");
+  manualUpdate.id = "edma-manual-update";
+  manualUpdate.type = "button";
+  manualUpdate.textContent = "↻ تحديث التطبيق";
+  document.body.appendChild(manualUpdate);
+
+  manualUpdate.addEventListener("click", async () => {
+    manualUpdate.disabled = true;
+    manualUpdate.textContent = "جارٍ التحديث...";
+    try {
+      const registration = await navigator.serviceWorker.getRegistration(scopeURL.pathname);
+      if (registration) {
+        await registration.update();
+        if (registration.waiting) {
+          registration.waiting.postMessage({type:"SKIP_WAITING"});
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.reload();
+  });
+
 
   let waitingWorker = null;
   let refreshing = false;

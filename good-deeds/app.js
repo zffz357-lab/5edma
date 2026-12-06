@@ -32,7 +32,7 @@ function gdRenderCases(){
   gdList.innerHTML=items.map(c=>{
     const img=c.image_url&&/^https?:\/\//i.test(c.image_url)?`<img loading="lazy" src="${gdEscape(c.image_url)}" alt="صورة الحالة">`:'';
     return `<article class="gd-case">${img}<div class="gd-case-body">
-      <div class="gd-tags"><span class="gd-tag">${gdEscape(c.category)}</span>${c.field_verified?'<span class="gd-tag gd-verified">✓ موثّقة ميدانياً من إدارة خدمة</span>':'<span class="gd-tag">لم يتم التحقق الميداني</span>'}</div>
+      <div class="gd-tags"><span class="gd-tag">${gdEscape(c.category)}</span>${c.field_verified?'<span class="gd-tag gd-verified">✓ موثّقة ميدانياً من إدارة خدمة</span>':''}</div>
       <h3>${gdEscape(c.display_name)}</h3><p>📍 ${gdEscape(c.area)} ${c.age?` · العمر: ${Number(c.age)}`:''}</p>
       <p><b>المساعدة المطلوبة:</b> ${gdEscape(c.need)}</p><p>${gdEscape(c.summary)}</p>
       <p>حالة الطلب: ${c.case_status==='in_progress'?'المساعدة قيد المتابعة':c.case_status==='completed'?'اكتملت المساعدة':'مفتوحة'}</p>
@@ -40,20 +40,12 @@ function gdRenderCases(){
     </div></article>`;
   }).join('');
 }
-function gdPopulateVisitCases(){
-  const select=document.getElementById('visitCaseSelect');
-  if(!select)return;
-  const current=select.value;
-  select.innerHTML='<option value="">اختر الحالة التي تريد زيارتها</option>'+
-    gdCases.map(c=>`<option value="${gdEscape(c.id)}">${gdEscape(c.display_name)} – ${gdEscape(c.area)} (${gdEscape(c.category)})</option>`).join('');
-  if(current && gdCases.some(c=>c.id===current))select.value=current;
-}
 
 async function gdLoadCases(){
   gdList.innerHTML='<div class="gd-empty">جاري تحميل الحالات…</div>';
   const {data,error}=await gdSupabase.from('gd_cases').select('id,display_name,age,area,category,need,summary,image_url,field_verified,case_status,created_at').eq('status','approved').order('created_at',{ascending:false});
   if(error){gdList.innerHTML='<div class="gd-empty">تعذر تحميل الحالات حالياً. يرجى المحاولة لاحقاً.</div>';console.error(error);return;}
-  gdCases=data||[];gdRenderCases();gdPopulateVisitCases();
+  gdCases=data||[];gdRenderCases();
 }
 async function gdContribute(id){
   if(!confirm('هل ساهمت فعلاً في مساعدة هذه الحالة؟ سيتم إرسال التأكيد للمراجعة، ولن يُحتسب قبل موافقة الإدارة.'))return;
@@ -93,37 +85,5 @@ document.getElementById('caseForm').addEventListener('submit',async e=>{
   form.reset();msg.textContent='تم استلام طلبك بنجاح. سيبقى قيد المراجعة ولن يظهر قبل موافقة الإدارة.';
 });
 
-const gdVisitForm=document.getElementById('visitForm');
-if(gdVisitForm)gdVisitForm.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const form=e.currentTarget,fd=new FormData(form);
-  const msg=document.getElementById('visitMessage');
-  const submit=form.querySelector('button[type="submit"]');
-  const row={
-    case_id:String(fd.get('case_id')||''),
-    visitor_name:String(fd.get('visitor_name')||'').trim(),
-    visitor_phone:String(fd.get('visitor_phone')||'').trim(),
-    message:String(fd.get('message')||'').trim(),
-    status:'pending'
-  };
-  if(!gdCases.some(c=>c.id===row.case_id)){
-    msg.textContent='يرجى اختيار حالة منشورة من القائمة.';
-    return;
-  }
-  if(row.visitor_name.length<2||row.visitor_phone.length<5){
-    msg.textContent='يرجى إدخال الاسم ورقم هاتف صحيح.';
-    return;
-  }
-  submit.disabled=true;
-  msg.textContent='جاري إرسال طلبك للمراجعة…';
-  const {error}=await gdSupabase.from('gd_visit_requests').insert(row);
-  submit.disabled=false;
-  if(error){
-    msg.textContent='تعذر إرسال الطلب: '+error.message;
-    return;
-  }
-  form.reset();
-  msg.textContent='وصل طلبك بنجاح، وستراجعه إدارة خدمة وتتواصل معك. شكراً لتطوعك.';
-});
 
 gdLoadFunds();gdLoadCases();

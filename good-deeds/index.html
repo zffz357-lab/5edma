@@ -25,22 +25,6 @@
     <a class="gd-primary" href="#submitCase">قدّم حالة للمساعدة</a>
   </section>
 
-  <section class="gd-funds">
-    <article class="gd-fund gd-fund-help">
-      <div class="gd-fund-icon">🫶</div>
-      <h2>صندوق مساعدة المحتاجين</h2>
-      <p>مخصص لدعم الحالات الإنسانية التي تراجعها إدارة خدمة، مثل الأسر المتعففة والأيتام والأرامل وذوي الإعاقة والحالات الطارئة.</p>
-      <div id="helpFundDetails" class="gd-fund-details">سيتم عرض تفاصيل المساهمة عند تفعيل الصندوق من الإدارة.</div>
-      <span id="helpFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
-    </article>
-    <article class="gd-fund gd-fund-app">
-      <div class="gd-fund-icon">🌱</div>
-      <h2>صندوق دعم وتطوير تطبيق خدمة</h2>
-      <p>هذا الصندوق مخصص بشكل مستقل لدعم تكاليف تطوير واستمرار تطبيق خدمة، وليس تبرعاً للحالات الإنسانية.</p>
-      <div id="appFundDetails" class="gd-fund-details">سيتم عرض تفاصيل الدعم عند تفعيل الصندوق من الإدارة.</div>
-      <span id="appFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
-    </article>
-  </section>
 
   <section class="gd-section">
     <div class="gd-section-head">
@@ -83,29 +67,7 @@
       <p id="caseMessage" class="gd-message" aria-live="polite"></p>
     </form>
   </section>
-
-  <section class="gd-section gd-submit" id="volunteerVisit">
-    <span class="gd-kicker">كن عين الخير على الأرض</span>
-    <h2>تطوّع لزيارة حالة إنسانية</h2>
-    <p>إذا كنت قادراً على زيارة إحدى الحالات المنشورة ومساعدتنا في التحقق من وضعها، أرسل طلبك. ستراجع الإدارة طلبك وتتواصل معك. إرسال الطلب لا يعني اعتماد التوثيق تلقائياً.</p>
-    <form id="visitForm">
-      <div class="gd-form-grid">
-        <label class="gd-wide">الحالة التي ترغب بزيارتها
-          <select name="case_id" id="visitCaseSelect" required>
-            <option value="">جاري تحميل الحالات…</option>
-          </select>
-        </label>
-        <label>اسم المتطوع<input name="visitor_name" required maxlength="80"></label>
-        <label>رقم الهاتف للتواصل الخاص<input name="visitor_phone" required maxlength="30" inputmode="tel"></label>
-        <label class="gd-wide">رسالة أو تفاصيل إضافية<textarea name="message" maxlength="700" rows="3" placeholder="اكتب الوقت المناسب أو أي تفاصيل تساعد الإدارة"></textarea></label>
-      </div>
-      <label class="gd-consent"><input type="checkbox" required> أوافق على أن تتواصل معي إدارة خدمة بخصوص طلب الزيارة.</label>
-      <button class="gd-primary" type="submit">إرسال طلب التطوع</button>
-      <p id="visitMessage" class="gd-message" aria-live="polite"></p>
-    </form>
-  </section>
-
-  <section class="gd-campaigns">
+<section class="gd-campaigns">
     <span class="gd-kicker">مبادرات قادمة</span><h2>حملات الخير الموسمية</h2>
     <div class="gd-campaign-grid">
       <article><b>🐑 أضاحي عيد الأضحى</b><span>قريباً</span><p>مبادرة لتسهيل إيصال الأضاحي إلى الأسر المحتاجة.</p></article>
@@ -114,6 +76,24 @@
       <article><b>🎒 العودة إلى المدارس</b><span>قريباً</span><p>مساندة الطلاب بالمستلزمات المدرسية.</p></article>
     </div>
   </section>
+
+
+  <section class="gd-funds">
+    <article class="gd-fund gd-fund-app">
+      <div class="gd-fund-icon">🌱</div>
+      <h2>صندوق تبرّع لصفحة خدمة</h2>
+      <p>هذا الصندوق مخصص لدعم صفحة خدمة واستمرار تطوير المنصة وتحسين خدماتها.</p>
+      <div id="appFundDetails" class="gd-fund-details">سيتم عرض تفاصيل الدعم عند تفعيل الصندوق من الإدارة.</div>
+      <span id="appFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
+    </article>
+      <article class="gd-fund gd-fund-help">
+      <div class="gd-fund-icon">🫶</div>
+      <h2>صندوق تبرّع للحالات الإنسانية</h2>
+      <p>مخصص لدعم الحالات الإنسانية التي تراجعها إدارة خدمة، مثل الأسر المتعففة والأيتام والأرامل وذوي الإعاقة والحالات الطارئة.</p>
+      <div id="helpFundDetails" class="gd-fund-details">سيتم عرض تفاصيل المساهمة عند تفعيل الصندوق من الإدارة.</div>
+      <span id="helpFundStatus" class="gd-status">الصندوق غير مفعّل حالياً</span>
+    </article>
+    </section>
 
   <footer class="gd-footer">فاعلين الخير – إحدى مبادرات شركة خدمة 5EDMA<br>نراجع الطلبات والمساهمات قبل اعتمادها، ونسعى لحماية خصوصية أصحاب الحالات.</footer>
 </main>

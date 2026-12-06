@@ -132,6 +132,7 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
 <header>
     <h1><span class="brand-word">خدمة<span>5EDMA</span></span><br>لوحة الإدارة</h1>
     <p>كل ما تحتاجه لإدارة خدمات المنصة من مكان واحد</p>
+    <button onclick="adminLogout()" style="max-width:180px;margin-top:12px;background:#8b1e1e">تسجيل الخروج</button>
 </header>
 
 <main>
@@ -161,7 +162,7 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
             <div class="icon">🎮</div>
             <h3>الألعاب</h3>
             <p>إدارة الألعاب والأقسام الفرعية وترتيبها.</p>
-            <button>إدارة الألعاب</button>
+            <button type="button" disabled style="opacity:.55;cursor:not-allowed">إدارة الألعاب – غير متاحة حالياً</button>
         </div>
 
         <div class="section">
@@ -179,12 +180,10 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
 
 
 
-<div class="section"> <div 
-    class="icon">💼</div> <h3>فرص 
-    العمل</h3> <p>إضافة فرص العمل 
-    وتعديلها وإيقاف الإعلانات 
-    المنتهية.</p> <button>إدارة فرص 
-    العمل</button>
+<div class="section">
+ <div class="icon">💼</div><h3>فرص العمل</h3>
+ <p>تعديل رابط صفحة فيسبوك الخاصة بفرص العمل.</p>
+ <button onclick="jobsSettingsToggle()">إعداد رابط فرص العمل</button>
 </div>
 
 
@@ -192,7 +191,18 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
 
     </div>
 
-    <section id="marketAdminSection" class="section" style="margin-top:18px">
+    
+<section id="jobsSettingsSection" class="section" style="display:none;margin-top:18px">
+ <h2>إعداد رابط فرص العمل</h2>
+ <p>ضع رابط صفحة فيسبوك التي تريد فتحها للزوار.</p>
+ <input id="jobsFacebookUrl" type="url" placeholder="https://www.facebook.com/..."
+  style="width:100%;padding:12px;margin:8px 0">
+ <button onclick="jobsSettingsSave()">حفظ الرابط</button>
+ <button onclick="jobsSettingsLoad()" style="background:#475569">إعادة تحميل الرابط</button>
+ <p id="jobsSettingsMessage" aria-live="polite"></p>
+</section>
+
+<section id="marketAdminSection" class="section" style="margin-top:18px">
       <div class="icon">🛍️</div>
       <h3>إدارة سوق المستعمل والجديد</h3>
       <p>مراجعة الإعلانات، الموافقة على النشر، طلب التعديل، والرسائل الخاصة.</p>
@@ -207,7 +217,8 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
             style="width:100%;padding:10px;border:1px solid #ccd8df;border-radius:8px">
           <button onclick="marketSaveCapacity()" style="margin-top:8px">حفظ السعة</button>
           <button onclick="marketLoadStorage()" style="margin-top:8px;background:#334155">تحديث الاستهلاك</button>
-          <button id="marketCleanupOldestBtn" onclick="marketCleanupOldest()" disabled style="margin-top:8px;background:#b42318;opacity:.55">تنظيف أقدم 50% من المنشورات (يتفعّل عند 80%)</button>
+          <button id="marketCleanup25Btn" onclick="marketCleanupOldest(25)" disabled style="margin-top:8px;background:#b45309;opacity:.55">حذف أقدم 25% من المنشورات</button>
+          <button id="marketCleanup50Btn" onclick="marketCleanupOldest(50)" disabled style="margin-top:8px;background:#b42318;opacity:.55">حذف أقدم 50% من المنشورات</button>
           <button onclick="marketCleanupExpired()" style="margin-top:8px;background:#9a3412">تنظيف الإعلانات المنتهية وحذف صورها</button>
           <p style="font-size:12px;color:#64748b">التنبيه يظهر عند استهلاك 80% من السعة التي تدخلها. السعة هنا حسب باقتك الفعلية وليست رقماً مفترضاً.</p>
         </div>
@@ -251,7 +262,6 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
 
 <h3>طلبات الحالات</h3><div id="gdAdminCases">جاري التحميل…</div>
 <h3>تأكيدات المساعدة</h3><div id="gdAdminContributions">جاري التحميل…</div>
-<h3>طلبات الزيارة والتحقق</h3><div id="gdAdminVisits">جاري التحميل…</div>
 </section>
 
 <section id="deliveryAdminSection" class="section" style="display:none;margin-top:18px">
@@ -301,6 +311,12 @@ window.supabase.createClient(
 
 
 <script>
+async function adminLogout(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert('تعذر تسجيل الخروج: '+error.message);return;}
+ location.reload();
+}
+
 const loginBtn = document.getElementById("loginBtn");
 
 loginBtn.addEventListener("click", async function () {
@@ -360,6 +376,7 @@ async function openMarketAdmin(){
 }
 async function loadMarketAdmin(status){
  const box=document.getElementById('marketAdminList');
+ box.dataset.status=status;
  box.textContent='جاري تحميل الإعلانات...';
  const {data,error}=await supabaseClient.from('marketplace_ads')
   .select('id,title,description,condition,price,currency,location,advertiser_type,business_name,images,status,admin_note,created_at,expires_at')
@@ -379,6 +396,8 @@ async function loadMarketAdmin(status){
  <button style="background:#b42318" onclick="marketSetStatus('${a.id}','rejected')">رفض الإعلان</button>
  <button style="background:#334155" onclick="marketSetStatus('${a.id}','sold')">تم البيع</button>
  <button style="background:#475569" onclick="marketMessages('${a.id}')">الرسائل الخاصة</button>
+ <button style="background:#0369a1" onclick="marketEditAd('${a.id}')">تعديل الإعلان</button>
+ <button style="background:#991b1b" onclick="marketDeleteAd('${a.id}')">حذف الإعلان</button>
  </div></article>`).join('');
 }
 function marketEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -407,6 +426,45 @@ async function marketMessages(id){
 
 
 <script>
+async function marketEditAd(id){
+ const {data:ad,error}=await supabaseClient.from('marketplace_ads')
+  .select('id,title,description,price,location,admin_note').eq('id',id).single();
+ if(error){alert('تعذر تحميل الإعلان: '+error.message);return;}
+ const title=prompt('عنوان الإعلان:',ad.title||'');
+ if(title===null)return;
+ const description=prompt('وصف الإعلان:',ad.description||'');
+ if(description===null)return;
+ const priceText=prompt('السعر:',String(ad.price??''));
+ if(priceText===null)return;
+ const price=Number(priceText);
+ if(!Number.isFinite(price)||price<0){alert('السعر غير صحيح.');return;}
+ const location=prompt('المنطقة:',ad.location||'');
+ if(location===null)return;
+ const note=prompt('ملاحظة الإدارة (اختياري):',ad.admin_note||'');
+ if(note===null)return;
+ const {error:updateError}=await supabaseClient.from('marketplace_ads').update({
+  title:title.trim(),description:description.trim(),price,location:location.trim(),admin_note:note.trim()
+ }).eq('id',id);
+ if(updateError){alert('تعذر تعديل الإعلان: '+updateError.message);return;}
+ alert('تم تعديل الإعلان.');
+ await loadMarketAdmin(document.getElementById('marketAdminList').dataset.status||'pending');
+}
+async function marketDeleteAd(id){
+ if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً مع صوره؟ لا يمكن التراجع.'))return;
+ const {data:ad,error}=await supabaseClient.from('marketplace_ads')
+  .select('id,title,images').eq('id',id).single();
+ if(error){alert('تعذر تحميل الإعلان: '+error.message);return;}
+ const paths=marketImagePaths(ad.images);
+ if(paths.length){
+  const {error:removeError}=await supabaseClient.storage.from('marketplace-images').remove(paths);
+  if(removeError){alert('لم تُحذف الصور، لذلك لم يُحذف الإعلان: '+removeError.message);return;}
+ }
+ const {error:deleteError}=await supabaseClient.from('marketplace_ads').delete().eq('id',id);
+ if(deleteError){alert('تعذر حذف الإعلان: '+deleteError.message);return;}
+ alert('تم حذف الإعلان وصوره.');
+ await loadMarketAdmin(document.getElementById('marketAdminList').dataset.status||'pending');
+}
+
 function marketFormatBytes(n){
  if(!n)return '0 MB';
  const units=['B','KB','MB','GB','TB'];let i=0;
@@ -438,7 +496,10 @@ function marketSaveCapacity(){
 
 async function marketLoadStorage(){
  const box=document.getElementById('marketStorageUsage');
- const cleanupBtn=document.getElementById('marketCleanupOldestBtn');
+ const buttons=[
+  document.getElementById('marketCleanup25Btn'),
+  document.getElementById('marketCleanup50Btn')
+ ];
  box.textContent='جاري حساب مساحة صور السوق...';
  try{
   const files=await marketListStorageFiles();
@@ -450,18 +511,17 @@ async function marketLoadStorage(){
    marketCurrentUsagePercent=bytes/(gb*1024*1024*1024)*100;
    html+='<br>السعة المحددة: '+gb+' GB<br>نسبة الاستهلاك: '+marketCurrentUsagePercent.toFixed(1)+'%';
    const reached=marketCurrentUsagePercent>=80;
-   cleanupBtn.disabled=!reached;
-   cleanupBtn.style.opacity=reached?'1':'.55';
+   buttons.forEach(btn=>{if(btn){btn.disabled=!reached;btn.style.opacity=reached?'1':'.55';}});
    html+=reached
-    ?'<p style="color:#b42318;font-weight:bold">تنبيه: تجاوز الاستهلاك 80%. زر تنظيف أقدم 50% أصبح متاحاً.</p>'
-    :'<p style="color:#166534">التخزين ضمن الحد الآمن حالياً. زر التنظيف يتفعّل تلقائياً عند 80%.</p>';
+    ?'<p style="color:#b42318;font-weight:bold">تنبيه: وصل التخزين إلى 80% أو أكثر. أصبح التنظيف متاحاً.</p>'
+    :'<p style="color:#166534">التخزين ضمن الحد الآمن. يتفعّل التنظيف تلقائياً عند 80%.</p>';
   }else{
-   cleanupBtn.disabled=true;cleanupBtn.style.opacity='.55';
-   html+='<br><span style="color:#9a5b12">أدخل السعة المتاحة في باقتك لتفعيل تنبيه 80%.</span>';
+   buttons.forEach(btn=>{if(btn){btn.disabled=true;btn.style.opacity='.55';}});
+   html+='<br><span style="color:#9a5b12">أدخل سعة باقة التخزين لتفعيل تنبيه 80%.</span>';
   }
   box.innerHTML=html;
  }catch(error){
-  cleanupBtn.disabled=true;cleanupBtn.style.opacity='.55';
+  buttons.forEach(btn=>{if(btn){btn.disabled=true;btn.style.opacity='.55';}});
   box.textContent='تعذر قراءة مساحة الصور: '+error.message;
  }
 }
@@ -476,7 +536,10 @@ function marketImagePaths(images){
  }).filter(Boolean);
 }
 
-async function marketCleanupOldest(){
+async function marketCleanupOldest(percent){
+ if(![25,50].includes(Number(percent))){
+  alert('نسبة التنظيف غير صحيحة.');return;
+ }
  if(marketCurrentUsagePercent===null||marketCurrentUsagePercent<80){
   alert('زر التنظيف يتفعّل فقط عندما يصل التخزين إلى 80%.');return;
  }
@@ -486,13 +549,14 @@ async function marketCleanupOldest(){
   .in('status',['approved','sold']).order('created_at',{ascending:true});
  if(error){alert('تعذر جلب المنشورات: '+error.message);return;}
  const ads=data||[];
- const target=Math.ceil(ads.length/2);
- if(!target){alert('لا توجد منشورات عامة قديمة لتنظيفها.');return;}
- if(!confirm('وصل التخزين إلى 80% أو أكثر. سيتم حذف أقدم '+target+' من أصل '+ads.length+' منشور عام، مع صورها نهائياً. لن تُحذف الطلبات المعلّقة أو التي تحتاج تعديلاً. هل تتابع؟'))return;
-
+ const target=Math.ceil(ads.length*Number(percent)/100);
+ if(!target){alert('لا توجد منشورات عامة لتنظيفها.');return;}
+ box.innerHTML='معاينة التنظيف: سيتم حذف '+target+' من أصل '+ads.length+
+  ' منشور عام، بنسبة '+percent+'%.';
+ if(!confirm('معاينة التنظيف\n\nسيتم حذف أقدم '+target+' من أصل '+ads.length+
+  ' منشور عام، مع صورها نهائياً.\nلن تُحذف الطلبات المعلّقة أو المرفوضة أو التي تحتاج تعديلاً.\n\nهل تريد المتابعة؟'))return;
  let removedAds=0,removedImages=0,problems=[];
  box.textContent='جاري حذف أقدم المنشورات وصورها...';
-
  for(const ad of ads.slice(0,target)){
   const paths=marketImagePaths(ad.images);
   if(paths.length){
@@ -504,9 +568,8 @@ async function marketCleanupOldest(){
   if(deleteError){problems.push(ad.title+': '+deleteError.message);continue;}
   removedAds++;
  }
-
  await marketLoadStorage();
- alert('انتهى التنظيف: حُذف '+removedAds+' منشور من الأقدم و'+removedImages+' صورة.'+
+ alert('انتهى التنظيف: حُذف '+removedAds+' منشور و'+removedImages+' صورة.'+
   (problems.length?'\nتعذر حذف بعض المنشورات: '+problems.join(' | '):''));
 }
 async function marketCleanupExpired(){
@@ -610,6 +673,35 @@ async function deliveryDelete(id){
 <script src="../brand-update.js" defer></script>
 
 <script>
+async function jobsSettingsToggle(){
+ const section=document.getElementById('jobsSettingsSection');
+ section.style.display=section.style.display==='none'?'block':'none';
+ if(section.style.display==='block')await jobsSettingsLoad();
+}
+async function jobsSettingsLoad(){
+ const msg=document.getElementById('jobsSettingsMessage');
+ msg.textContent='جاري تحميل الرابط...';
+ const {data,error}=await supabaseClient.from('app_settings').select('value')
+  .eq('key','jobs_facebook_url').maybeSingle();
+ if(error){msg.textContent='تعذر تحميل الرابط: '+error.message;return;}
+ document.getElementById('jobsFacebookUrl').value=data?.value||'';
+ msg.textContent=data?.value?'تم تحميل الرابط الحالي.':'لم يتم حفظ رابط بعد.';
+}
+async function jobsSettingsSave(){
+ const input=document.getElementById('jobsFacebookUrl');
+ const msg=document.getElementById('jobsSettingsMessage');
+ const value=input.value.trim();
+ if(!/^https:\/\/(www\.)?facebook\.com\//i.test(value)){
+  msg.textContent='يرجى إدخال رابط فيسبوك صحيح يبدأ بـ https://';return;
+ }
+ msg.textContent='جاري حفظ الرابط...';
+ const {error}=await supabaseClient.from('app_settings').upsert({
+  key:'jobs_facebook_url',value,updated_at:new Date().toISOString()
+ },{onConflict:'key'});
+ if(error){msg.textContent='تعذر حفظ الرابط: '+error.message;return;}
+ msg.textContent='تم حفظ رابط فرص العمل بنجاح.';
+}
+
 function gdAdminEsc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 async function goodDeedsAdminToggle(){
@@ -619,7 +711,6 @@ async function goodDeedsAdminToggle(){
   await gdAdminLoadFunds();
   await gdAdminLoadCases();
   await gdAdminLoadContributions();
-  await gdAdminLoadVisits();
   el.scrollIntoView({behavior:'smooth'});
  }
 }
@@ -729,34 +820,6 @@ async function gdAdminContribution(id,status){
  gdAdminLoadContributions();
 }
 
-async function gdAdminLoadVisits(){
- const box=document.getElementById('gdAdminVisits');
- box.textContent='جاري التحميل…';
- const {data,error}=await supabaseClient.from('gd_visit_requests').select('*').order('created_at',{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent='لا توجد طلبات زيارة حالياً.';return;}
- const labels={pending:'بانتظار المراجعة',approved:'تمت الموافقة على طلب الزيارة',rejected:'مرفوض'};
- box.innerHTML=data.map(x=>`
- <div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0">
- <b>${gdAdminEsc(x.visitor_name)}</b> – ${gdAdminEsc(x.visitor_phone)}
- <p>رقم الحالة: ${gdAdminEsc(x.case_id)}</p>
- <p>${gdAdminEsc(x.message||'لا توجد رسالة إضافية')}</p>
- <p>حالة الطلب: <b>${labels[x.status]||gdAdminEsc(x.status)}</b></p>
- ${x.status==='pending'?`
- <button onclick="gdAdminVisit('${x.id}','approved')">قبول طلب الزيارة</button>
- <button style="background:#a52a2a" onclick="gdAdminVisit('${x.id}','rejected')">رفض الطلب</button>
- `:''}
- </div>`).join('');
-}
-
-async function gdAdminVisit(id,status){
- if(!['approved','rejected'].includes(status))return;
- const question=status==='approved'?'الموافقة على طلب الزيارة؟':'رفض طلب الزيارة؟';
- if(!confirm(question))return;
- const {error}=await supabaseClient.from('gd_visit_requests').update({status}).eq('id',id);
- if(error){alert('تعذر تحديث الطلب: '+error.message);return;}
- await gdAdminLoadVisits();
-}
 
 </script>
 
