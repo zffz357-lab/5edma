@@ -238,3 +238,43 @@ body:has(> header + .container > .title) {
   background-color:#f5e8d0!important;
   background-attachment:fixed!important;
 }
+
+
+/* 5EDMA SECTION PALETTES V4 */
+body.edma-section-craftsmen:not(.edma-dark-mode) {
+ background:radial-gradient(ellipse at 12% 5%,#f4ddc8 0,transparent 38%),linear-gradient(145deg,#fff8f1,#f2e5d8)!important;
+ background-attachment:fixed!important;
+}
+body.edma-section-craftsmen:not(.edma-dark-mode) header {
+ background:linear-gradient(120deg,#583820,#a96c3b,#d39a62)!important;
+}
+body.edma-section-delivery:not(.edma-dark-mode) {
+ background:radial-gradient(ellipse at 90% 5%,#c9eee7 0,transparent 38%),linear-gradient(145deg,#f0fbf8,#e0f1ef)!important;
+ background-attachment:fixed!important;
+}
+body.edma-section-delivery:not(.edma-dark-mode) header {
+ background:linear-gradient(120deg,#123e4a,#087f83,#27a99b)!important;
+}
+body.edma-section-games:not(.edma-dark-mode) {
+ background:radial-gradient(ellipse at 90% 5%,#ded2f6 0,transparent 40%),linear-gradient(145deg,#f7f2ff,#eae3f7)!important;
+ background-attachment:fixed!important;
+}
+body.edma-section-games:not(.edma-dark-mode) header {
+ background:linear-gradient(120deg,#302451,#60458f,#8569bb)!important;
+}
+body.edma-section-market:not(.edma-dark-mode) {
+ background:radial-gradient(ellipse at 10% 5%,#d5edff 0,transparent 40%),linear-gradient(145deg,#f2f9ff,#e2effb)!important;
+ background-attachment:fixed!important;
+}
+body.edma-section-market:not(.edma-dark-mode) header,
+body.edma-section-market:not(.edma-dark-mode) .topbar {
+ background:linear-gradient(120deg,#183c65,#2879ae,#55a8d5)!important;
+}
+body.edma-section-good-deeds:not(.edma-dark-mode) {
+ background:radial-gradient(ellipse at 90% 5%,#d8efdc 0,transparent 40%),linear-gradient(145deg,#f5fbf3,#e5f1e4)!important;
+ background-attachment:fixed!important;
+}
+body.edma-section-good-deeds:not(.edma-dark-mode) .gd-header,
+body.edma-section-good-deeds:not(.edma-dark-mode) header {
+ background:linear-gradient(120deg,#244b36,#4e855d,#82aa78)!important;
+}

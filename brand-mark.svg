@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172541"/><stop offset=".58" stop-color="#20516a"/><stop offset="1" stop-color="#15988e"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a0"/><stop offset="1" stop-color="#d99b43"/></linearGradient></defs>
-<rect width="640" height="640" rx="142" fill="url(#g)"/>
-<circle cx="320" cy="280" r="205" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="3"/>
-<circle cx="320" cy="280" r="178" fill="none" stroke="url(#gold)" stroke-width="7"/>
-<path d="M320 68l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z" fill="url(#gold)"/>
-<text x="320" y="325" text-anchor="middle" direction="rtl" font-family="Cairo,Tajawal,sans-serif" font-size="142" font-weight="900" fill="#fff">خدمة</text>
-<path d="M180 386h280" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-<text x="320" y="444" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="10" fill="#e1edf4">5EDMA</text>
-<text x="320" y="510" text-anchor="middle" direction="rtl" font-family="Cairo,Tajawal,sans-serif" font-size="27" font-weight="700" fill="#d9e9ee">كل ما تحتاجه… بخدمة واحدة</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title">
+<title id="title">خدمة 5EDMA</title>
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7ae"/><stop offset=".55" stop-color="#e9bd6b"/><stop offset="1" stop-color="#bd8435"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce9f1"/></linearGradient>
+</defs>
+<g transform="translate(25 18)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="100" cy="100" r="83" stroke-width="3" opacity=".72"/>
+<path d="M45 116C62 62 83 55 99 101s39 42 58-18" stroke-width="8"/>
+<path d="M49 139C75 112 89 91 106 65s37-14 45 7" stroke-width="5"/>
+<path d="M62 65c18 17 29 61 57 67 16 4 28-10 35-25" stroke-width="4"/>
+<path d="M80 164c18-16 39-16 59-1" stroke-width="3"/>
+</g>
+<text x="850" y="112" text-anchor="end" direction="rtl" font-family="Cairo,Tajawal,Arial,sans-serif" font-size="94" font-weight="900" fill="url(#white)">خدمة</text>
+<path d="M385 139H850" stroke="url(#gold)" stroke-width="2" opacity=".8"/>
+<text x="850" y="190" text-anchor="end" font-family="Arial,sans-serif" font-size="32" font-weight="700" letter-spacing="13" fill="url(#gold)">5EDMA</text>
+</svg>
