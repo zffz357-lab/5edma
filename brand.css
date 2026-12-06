@@ -227,3 +227,14 @@ body.edma-dark-mode .icon,body.edma-dark-mode .game-icon{background:#293b52!impo
 body.edma-dark-mode .coming{background:#253247!important;border-color:#52647d!important}
 body.edma-dark-mode a{color:inherit}
 body.edma-dark-mode footer{color:#a9b6c8!important}
+
+
+/* خلفية شامبانيا للصفحة الرئيسية فقط */
+body:has(> header + .container > .title) {
+  background:
+    radial-gradient(ellipse at 12% 8%, #fff3d9 0, transparent 38%),
+    radial-gradient(ellipse at 90% 70%, #f0dfc2 0, transparent 42%),
+    linear-gradient(145deg, #fffaf0 0%, #f5e8d0 52%, #eee0c5 100%) !important;
+  background-color:#f5e8d0!important;
+  background-attachment:fixed!important;
+}
