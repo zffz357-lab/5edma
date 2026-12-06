@@ -7,37 +7,7 @@
   const scopeURL = new URL("./", scriptURL);
 
   const style = document.createElement("style");
-  style.textContent = `
-    #edma-manual-update {
-      position:fixed; z-index:100000;
-      bottom:calc(16px + env(safe-area-inset-bottom));
-      left:14px; border:0; border-radius:30px;
-      padding:12px 17px; background:#142b46; color:#fff;
-      box-shadow:0 6px 22px #0004;
-      font:bold 13px Arial,sans-serif; cursor:pointer;
-      direction:rtl;
-    }
-    #edma-manual-update:disabled {opacity:.7}
-    #edma-update-box {
-      position:fixed; z-index:99999; bottom:18px; right:16px;
-      width:min(340px,calc(100vw - 32px));
-      display:none; align-items:center; gap:11px;
-      padding:12px 13px; border-radius:17px;
-      background:linear-gradient(120deg,#142b46,#176b70);
-      color:#fff; box-shadow:0 12px 35px #102b4640;
-      font-family:inherit; direction:rtl;
-      border:1px solid #ffffff35;
-    }
-    #edma-update-box.show {display:flex}
-    #edma-update-box .edma-update-info {flex:1;min-width:0}
-    #edma-update-box b {display:block;font-size:13px;margin-bottom:3px}
-    #edma-update-box small {display:block;color:#d7e9e9;font-size:10px;line-height:1.5}
-    #edma-update-box button {
-      border:0;border-radius:10px;padding:10px 12px;
-      background:#f4c879;color:#25334a;font-weight:900;
-      font-family:inherit;font-size:12px;white-space:nowrap;cursor:pointer;
-    }
-  `;
+  style.textContent = "\n#edma-manual-update{position:fixed!important;z-index:100000!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;left:12px!important;right:auto!important;top:auto!important;width:auto!important;min-width:0!important;max-width:158px!important;min-height:40px!important;height:auto!important;margin:0!important;padding:9px 13px!important;border:1px solid #ffffff40!important;border-radius:999px!important;background:#142b46!important;color:#fff!important;box-shadow:0 5px 18px #0004!important;font:bold 12px Arial,sans-serif!important;cursor:pointer!important;direction:rtl!important;transform:none!important;white-space:nowrap!important}\n#edma-manual-update:disabled{opacity:.7!important}\n#edma-update-box{position:fixed;z-index:99999;bottom:64px;right:12px;width:min(340px,calc(100vw - 24px));display:none;align-items:center;gap:11px;padding:12px 13px;border-radius:17px;background:linear-gradient(120deg,#142b46,#176b70);color:#fff;box-shadow:0 12px 35px #102b4640;font-family:inherit;direction:rtl;border:1px solid #ffffff35}\n#edma-update-box.show{display:flex}\n#edma-update-box .edma-update-info{flex:1;min-width:0}\n#edma-update-box b{display:block;font-size:13px;margin-bottom:3px}\n#edma-update-box small{display:block;color:#d7e9e9;font-size:10px;line-height:1.5}\n#edma-update-box button{width:auto!important;min-height:36px!important;border:0;border-radius:10px;padding:8px 11px;background:#f4c879;color:#25334a;font-weight:900;font-family:inherit;font-size:12px;white-space:nowrap;cursor:pointer}\n#edma-back-button,#edma-theme-button{position:fixed!important;z-index:99998!important;width:auto!important;min-width:0!important;max-width:190px!important;min-height:40px!important;height:auto!important;margin:0!important;padding:9px 13px!important;border-radius:999px!important;font:800 12px Arial,sans-serif!important;white-space:nowrap!important;box-shadow:0 5px 18px #0003!important;cursor:pointer!important}\n#edma-back-button{bottom:calc(12px + env(safe-area-inset-bottom))!important;right:12px!important;left:auto!important;top:auto!important;background:#a87931!important;color:#fff!important;border:1px solid #ffffff55!important}\n#edma-theme-button{top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;background:#f4c879!important;color:#25334a!important;border:1px solid #ffffff88!important}\n@media(max-width:380px){#edma-manual-update,#edma-back-button,#edma-theme-button{font-size:11px!important;padding:8px 10px!important}}\n";
   document.head.appendChild(style);
 
   const box = document.createElement("div");
@@ -87,6 +57,61 @@
     refreshing = true;
     window.location.reload();
   });
+
+
+  const isMarriage = /\/marriage(?:\/|$)/i.test(window.location.pathname);
+  if (!isMarriage) {
+    const homePath = scopeURL.pathname;
+    const path = window.location.pathname;
+    const isHome = path === homePath || path === homePath + "index.html";
+    if (isHome) document.body.classList.add("edma-home-page");
+
+    const themeButton = document.createElement("button");
+    themeButton.id = "edma-theme-button";
+    themeButton.type = "button";
+    document.body.appendChild(themeButton);
+
+    function applyTheme(dark) {
+      document.body.classList.toggle("edma-dark-mode", dark);
+      themeButton.textContent = dark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+      themeButton.setAttribute("aria-pressed", dark ? "true" : "false");
+      try { localStorage.setItem("5edma_theme", dark ? "dark" : "light"); } catch (_) {}
+    }
+
+    let dark = false;
+    try { dark = localStorage.getItem("5edma_theme") === "dark"; } catch (_) {}
+    applyTheme(dark);
+    themeButton.addEventListener("click", () =>
+      applyTheme(!document.body.classList.contains("edma-dark-mode"))
+    );
+
+    if (!isHome) {
+      const backButton = document.createElement("button");
+      backButton.id = "edma-back-button";
+      backButton.type = "button";
+      backButton.textContent = "→ رجوع للقائمة السابقة";
+      backButton.addEventListener("click", () => {
+        const isAdminMain = /\/admin\/(?:index\.html)?$/i.test(path);
+        const isAdminSubpage = /\/admin\//i.test(path) && !isAdminMain;
+        const fallback = isAdminMain
+          ? scopeURL.href
+          : isAdminSubpage
+            ? new URL("admin/index.html", scopeURL).href
+            : scopeURL.href;
+        try {
+          if (document.referrer &&
+              new URL(document.referrer).origin === window.location.origin) {
+            window.history.back();
+          } else {
+            window.location.href = fallback;
+          }
+        } catch (_) {
+          window.location.href = fallback;
+        }
+      });
+      document.body.appendChild(backButton);
+    }
+  }
 
   function watch(reg) {
     registration = reg;

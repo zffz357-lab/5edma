@@ -355,16 +355,31 @@ loginBtn.addEventListener("click", async function () {
         message.textContent = "خطأ: " + error.message;
     }
 });
+
+(async function restoreAdminSession(){
+    try {
+        const {data,error}=await supabaseClient.auth.getSession();
+        if(error) throw error;
+        const user=data.session?.user;
+        if(!user) return;
+        const {data:admin,error:adminError}=await supabaseClient
+            .from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+        if(adminError) throw adminError;
+        if(!admin){
+            await supabaseClient.auth.signOut();
+            document.getElementById("loginMessage").textContent="هذا الحساب ليس لديه صلاحية الإدارة";
+            return;
+        }
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("adminPanel").style.display="block";
+    } catch(error) {
+        document.getElementById("loginMessage").textContent="تعذر استعادة جلسة المدير: "+error.message;
+    }
+})();
 </script>
 
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
-  });
-}
-</script>
+
 
 <script>
 async function openMarketAdmin(){

@@ -209,3 +209,21 @@ body:has(.category-grid) .hero {
   .brand-word {font-size:41px!important}
   .card,.person,.ad,.game-card {border-radius:20px!important}
 }
+
+
+/* 5EDMA: champagne home finish and persistent night mode */
+body.edma-home-page{background:radial-gradient(ellipse at 12% 4%,#fff9e9 0,transparent 34%),radial-gradient(ellipse at 92% 38%,#e9d4a5 0,transparent 40%),linear-gradient(145deg,#f8f0dc 0%,#eee1c1 48%,#f8f4e9 100%)!important;background-attachment:fixed!important}
+body.edma-home-page .card{background:linear-gradient(135deg,#fffdf7 0%,#fff6df 100%)!important;border:1px solid #dfc58e!important;box-shadow:0 12px 28px #8e6a2b18!important}
+body.edma-home-page .card .icon{background:linear-gradient(145deg,#fff0c5,#ead39c)!important}
+body.edma-home-page .title h2{color:#76521f!important}
+body.edma-home-page .title p{color:#806f52!important}
+body.edma-dark-mode{color:#e8edf5!important;background:#101827!important;background-image:radial-gradient(ellipse at 15% 0%,#1c3042 0,transparent 40%),linear-gradient(145deg,#101827,#172235)!important;background-attachment:fixed!important}
+body.edma-dark-mode :is(.card,.person,.ad,.section,.intro,.panel,.welcome,.category,.member-card,.package,.form-box,#loginBox){background:#1d2a3d!important;color:#edf2f8!important;border-color:#34465f!important;box-shadow:0 12px 28px #0004!important}
+body.edma-dark-mode :is(h1,h2,h3,h4,label,.details h3,.person h3,.ad h3,.game-info h3){color:#f1f5fb!important}
+body.edma-dark-mode :is(p,.details p,.title p,footer,.subtitle){color:#bac7d8!important}
+body.edma-dark-mode :is(input,select,textarea){background:#111c2c!important;color:#f1f5fb!important;border-color:#43546d!important}
+body.edma-dark-mode :is(input,textarea)::placeholder{color:#9aa9bd!important}
+body.edma-dark-mode .icon,body.edma-dark-mode .game-icon{background:#293b52!important}
+body.edma-dark-mode .coming{background:#253247!important;border-color:#52647d!important}
+body.edma-dark-mode a{color:inherit}
+body.edma-dark-mode footer{color:#a9b6c8!important}
