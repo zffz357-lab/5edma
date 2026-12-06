@@ -11,7 +11,7 @@
   const isHome = path === scopeURL.pathname || path === scopeURL.pathname + "index.html";
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-1";
+  const RELEASE_VERSION = "2026-12-07-2";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -318,6 +318,7 @@
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>أوصاف أوضح للأقسام لتعرف بسرعة شو بتقدّم كل خدمة قبل ما تدخل عليها.</span></div>
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تسهيل الوصول إلى أصحاب المهن وخدمات التوصيل والسوق والعروض.</span></div>
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تحسينات على شكل التطبيق والتنقّل بين صفحاته لتكون التجربة أريح.</span></div>
+        <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تم فصل قسم زواج بالحلال ليكون مشروعاً مستقلاً عن تطبيق خدمة.</span></div>
         <button id="edma-release-ok" type="button">حسناً، دخول إلى التطبيق</button>
       </section>
     `;
