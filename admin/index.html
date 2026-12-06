@@ -145,6 +145,31 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
         </p>
     </div>
 
+
+    <section id="adminOverview" class="section" style="margin-bottom:20px;border:1px solid #d6e5e2;background:linear-gradient(145deg,#ffffff,#f0f7f5)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 5px">📊 ملخص نشاط خدمة</h2>
+          <p style="margin:0;color:#64748b;font-size:13px">نظرة سريعة على الأقسام والطلبات المسجلة.</p>
+        </div>
+        <button type="button" onclick="loadAdminOverview()" style="width:auto;padding:10px 15px">⟳ تحديث الإحصائيات</button>
+      </div>
+
+      <div id="adminOverviewCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:16px">
+        <div style="padding:15px;background:#f1f5f9;border-radius:12px;text-align:center">جاري تحميل الإحصائيات…</div>
+      </div>
+      <p id="adminOverviewUpdated" style="font-size:11px;color:#64748b;margin:10px 0 0" aria-live="polite"></p>
+
+      <h3 style="margin:20px 0 10px">الوصول السريع للإدارة</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+        <button type="button" onclick="openMarketAdmin()">🛍️ إدارة السوق</button>
+        <button type="button" onclick="deliveryAdminToggle()">🚚 إدارة التوصيل</button>
+        <button type="button" onclick="goodDeedsAdminToggle()">🤍 فاعلين الخير</button>
+        <button type="button" onclick="jobsSettingsToggle()">💼 فرص العمل</button>
+        <button type="button" onclick="window.location.href='craftsmen.html'">🛠️ إدارة المهن</button>
+      </div>
+    </section>
+
     <div class="sections">
 
 
@@ -350,6 +375,7 @@ loginBtn.addEventListener("click", async function () {
 
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
+        loadAdminOverview();
 
     } catch (error) {
         message.textContent = "خطأ: " + error.message;
@@ -372,6 +398,7 @@ loginBtn.addEventListener("click", async function () {
         }
         document.getElementById("loginBox").style.display="none";
         document.getElementById("adminPanel").style.display="block";
+        loadAdminOverview();
     } catch(error) {
         document.getElementById("loginMessage").textContent="تعذر استعادة جلسة المدير: "+error.message;
     }
@@ -836,6 +863,53 @@ async function gdAdminContribution(id,status){
 }
 
 
+</script>
+
+
+<script>
+async function loadAdminOverview(){
+  const box=document.getElementById("adminOverviewCards");
+  const updated=document.getElementById("adminOverviewUpdated");
+  if(!box)return;
+
+  box.innerHTML='<div style="padding:14px;background:#f1f5f9;border-radius:12px">جاري تحديث الأرقام…</div>';
+
+  const metrics=[
+    {table:"marketplace_ads",filter:["status","pending"],title:"إعلانات بانتظار الموافقة",icon:"⏳",color:"#fff4df"},
+    {table:"marketplace_ads",filter:["status","approved"],title:"إعلانات منشورة",icon:"🛍️",color:"#e5f2ff"},
+    {table:"delivery_people",filter:["active",true],title:"مقدمو التوصيل النشطون",icon:"🚚",color:"#e3f6ed"},
+    {table:"gd_cases",title:"الحالات الإنسانية",icon:"🤍",color:"#fcecf2"},
+    {table:"gd_contributions",title:"تأكيدات المساعدة",icon:"🤝",color:"#f0eefe"}
+  ];
+
+  const results=await Promise.all(metrics.map(async item=>{
+    try{
+      let query=supabaseClient.from(item.table).select("id",{count:"exact",head:true});
+      if(item.filter)query=query.eq(item.filter[0],item.filter[1]);
+      const {count,error}=await query;
+      return {...item,count,error:error?.message||null};
+    }catch(error){
+      return {...item,count:null,error:error?.message||"تعذر الاتصال"};
+    }
+  }));
+
+  box.innerHTML=results.map(item=>{
+    const value=item.error?"—":(item.count??0);
+    const note=item.error
+      ?'<small style="display:block;color:#a33;margin-top:6px">تعذر جلب الرقم</small>'
+      :'<small style="display:block;color:#64748b;margin-top:6px">العدد المسجل حالياً</small>';
+    return `<div style="padding:14px 10px;background:${item.color};border:1px solid #e2e8f0;border-radius:13px;text-align:center">
+      <div style="font-size:22px">${item.icon}</div>
+      <div style="font-size:27px;font-weight:900;color:#173b50;margin:5px 0">${value}</div>
+      <div style="font-size:12px;font-weight:700;line-height:1.6">${item.title}</div>
+      ${note}
+    </div>`;
+  }).join("");
+
+  const failed=results.filter(x=>x.error).length;
+  updated.textContent="آخر تحديث: "+new Date().toLocaleString("ar")+" · "+
+    (failed?"تعذر تحميل "+failed+" من الإحصائيات؛ تحقق من صلاحيات الجداول.":"تم تحميل الإحصائيات بنجاح.");
+}
 </script>
 
 </body>

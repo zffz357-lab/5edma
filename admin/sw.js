@@ -1,4 +1,4 @@
-const CACHE = "5edma-admin-pwa-v1";
+const CACHE = "5edma-admin-pwa-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/app.svg"];
 
 self.addEventListener("install", event => {
