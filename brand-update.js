@@ -515,7 +515,19 @@
         if (!english) english = document.createElement("span");
         english.className = "edma-english-brand";
         english.textContent = "5EDMA";
-        node.replaceChildren(document.createTextNode("خدمة"), english);
+
+        if (isHome && node.classList.contains("edma-home-logo")) {
+          const arabicHome = document.createElement("span");
+          arabicHome.className = "edma-logo-text";
+          arabicHome.append(document.createTextNode("خدم"));
+          const flagLetter = document.createElement("span");
+          flagLetter.className = "edma-flag-ta";
+          flagLetter.textContent = "ة";
+          arabicHome.append(flagLetter);
+          node.replaceChildren(arabicHome, english);
+        } else {
+          node.replaceChildren(document.createTextNode("خدمة"), english);
+        }
       }
     });
   }

@@ -1198,3 +1198,67 @@ body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-o
     left:-68px!important;
   }
 }
+
+
+/* التاء المربوطة بهوية العلم السوري - شعار الواجهة الرئيسية فقط */
+body:has(#appRatingBox) .edma-home-logo {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+}
+body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {
+  display:block!important;
+  color:#f4d18c!important;
+  font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;
+  font-size:40px!important;
+  font-weight:900!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+  text-shadow:0 3px 15px #07182b80!important;
+}
+body:has(#appRatingBox) .edma-home-logo .edma-flag-ta {
+  position:relative!important;
+  display:inline-block!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  background:linear-gradient(to bottom,#168b45 0 33.33%,#fff 33.33% 66.66%,#171717 66.66% 100%)!important;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  filter:drop-shadow(0 1px 2px #0005)!important;
+}
+body:has(#appRatingBox) .edma-home-logo .edma-flag-ta::after {
+  content:"★ ★ ★"!important;
+  position:absolute!important;
+  top:12%!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  color:#d71920!important;
+  -webkit-text-fill-color:#d71920!important;
+  font-family:Arial,sans-serif!important;
+  font-size:9px!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  text-shadow:0 0 5px #ff6262!important;
+  pointer-events:none!important;
+}
+body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
+  display:block!important;
+  margin-top:3px!important;
+  color:#9fe1d9!important;
+  font-family:'Cinzel Decorative','Georgia',serif!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+}
+@media(max-width:360px) {
+  body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {font-size:36px!important}
+  body:has(#appRatingBox) .edma-home-logo .edma-flag-ta::after {font-size:8px!important}
+}
