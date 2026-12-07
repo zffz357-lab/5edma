@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-7";
+  const RELEASE_VERSION = "2026-12-07-8";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -511,161 +511,93 @@
       english.textContent = "5EDMA";
       node.replaceChildren(arabic, english);
 
-      // العلم المتحرك يظهر على الواجهة الرئيسية فقط
-      if (node.classList.contains("edma-home-logo")) {
-        node.classList.add("edma-original-home-logo");
 
-        if (!document.getElementById("edma-syria-flight")) {
-          const flight = document.createElement("div");
-          flight.id = "edma-syria-flight";
-          flight.setAttribute("aria-hidden", "true");
-          flight.innerHTML = `
-            <svg viewBox="0 0 180 40" xmlns="http://www.w3.org/2000/svg">
+      // راية سورية صغيرة مكان نقطتي التاء المربوطة
+      if (node.classList.contains("edma-home-logo")) {
+        const oldFlight = document.getElementById("edma-syria-flight");
+        const oldArch = document.getElementById("edma-syria-arch");
+        if (oldFlight) oldFlight.remove();
+        if (oldArch) oldArch.remove();
+
+        let flag = arabic.querySelector("#edma-tiny-syria-flag");
+        if (!flag) {
+          flag = document.createElement("span");
+          flag.id = "edma-tiny-syria-flag";
+          flag.setAttribute("aria-hidden", "true");
+          flag.innerHTML = `
+            <svg viewBox="0 0 38 16" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <clipPath id="edmaFlagClip">
-                  <path d="M2 7 Q24 0 46 7 T90 7 T134 7 T178 7 L178 33 Q156 40 134 33 T90 33 T46 33 T2 33 Z"/>
+                <clipPath id="edma-mini-flag-clip">
+                  <path d="M2 1
+                    C9 -1 16 3 22 1
+                    C28 -1 33 2 36 1
+                    L36 13
+                    C29 15 23 11 17 13
+                    C11 15 6 12 2 14 Z"/>
                 </clipPath>
+                <linearGradient id="edma-mini-green" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#43b66d"/>
+                  <stop offset=".48" stop-color="#168b45"/>
+                  <stop offset="1" stop-color="#075c31"/>
+                </linearGradient>
+                <linearGradient id="edma-mini-white" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset=".55" stop-color="#f8f8f4"/>
+                  <stop offset="1" stop-color="#d9dfdc"/>
+                </linearGradient>
+                <linearGradient id="edma-mini-black" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#303438"/>
+                  <stop offset="1" stop-color="#080a0b"/>
+                </linearGradient>
               </defs>
-              <g clip-path="url(#edmaFlagClip)">
-                <rect width="180" height="13.4" fill="#168b45"/>
-                <rect y="13.3" width="180" height="13.4" fill="#ffffff"/>
-                <rect y="26.6" width="180" height="13.4" fill="#171717"/>
-                <g fill="#d71920">
-                  <path d="M45 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
-                  <path d="M90 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
-                  <path d="M135 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
+
+              <!-- السارية ثابتة من جهة اليسار -->
+              <path d="M1.5 0.5 L1.5 15"
+                    stroke="#d8c49b" stroke-width="1.25"
+                    stroke-linecap="round"/>
+              <circle cx="1.5" cy=".8" r="1"
+                      fill="#f3d89e"/>
+
+              <!-- القماش المرفرف باتجاه اليمين -->
+              <g class="edma-mini-cloth" clip-path="url(#edma-mini-flag-clip)">
+                <rect x="1" y="0" width="36" height="4.8"
+                      fill="url(#edma-mini-green)"/>
+                <rect x="1" y="4.8" width="36" height="4.4"
+                      fill="url(#edma-mini-white)"/>
+                <rect x="1" y="9.2" width="36" height="5"
+                      fill="url(#edma-mini-black)"/>
+
+                <path d="M3 2.2 Q18 0 35 2"
+                      fill="none" stroke="#ffffff"
+                      stroke-width=".65" opacity=".35"/>
+
+                <!-- النجوم الثلاث داخل الشريط الأبيض -->
+                <g class="edma-mini-stars"
+                   fill="#d71920"
+                   stroke="#ffb0b0"
+                   stroke-width=".18"
+                   text-anchor="middle"
+                   font-family="Arial,sans-serif"
+                   font-size="4.2">
+                  <text x="10" y="8.3">★</text>
+                  <text x="19" y="8.3">★</text>
+                  <text x="28" y="8.3">★</text>
                 </g>
               </g>
+
+              <!-- لمعة خفيفة على القماش -->
+              <path d="M3 1.7 Q18 .1 34 1.7"
+                    fill="none" stroke="#ffffff"
+                    stroke-width=".45" opacity=".28"/>
             </svg>`;
-          document.body.appendChild(flight);
-
-          const placeFlag = () => {
-            const rect = node.getBoundingClientRect();
-            flight.style.top = Math.max(4, rect.top + 17) + "px";
-          };
-
-          placeFlag();
-          window.addEventListener("resize", placeFlag, {passive:true});
-          window.addEventListener("scroll", placeFlag, {passive:true});
+          arabic.appendChild(flag);
         }
       }
+
     });
 
   }
 
-
-  /* REALISTIC SYRIAN FLAG ARCH */
-  function buildEdmaSyriaArch() {
-    const logo = document.querySelector(".edma-home-logo");
-    if (!logo || !document.body.contains(logo)) return;
-
-    let arch = document.getElementById("edma-syria-arch");
-    if (!arch) {
-      arch = document.createElement("div");
-      arch.id = "edma-syria-arch";
-      arch.setAttribute("aria-hidden", "true");
-      arch.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="edma-green-gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#36a85e"/>
-              <stop offset=".34" stop-color="#168b45"/>
-              <stop offset=".72" stop-color="#087438"/>
-              <stop offset="1" stop-color="#075b2d"/>
-            </linearGradient>
-            <linearGradient id="edma-white-gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffffff"/>
-              <stop offset=".48" stop-color="#f8f8f5"/>
-              <stop offset="1" stop-color="#dfe4e1"/>
-            </linearGradient>
-            <linearGradient id="edma-black-gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#34383a"/>
-              <stop offset=".45" stop-color="#17191a"/>
-              <stop offset="1" stop-color="#080909"/>
-            </linearGradient>
-          </defs>
-          <path class="flag-green" id="edma-arch-green"/>
-          <path class="flag-white" id="edma-arch-white"/>
-          <path class="flag-black" id="edma-arch-black"/>
-          <path class="fabric-highlight" id="edma-fabric-shine"/>
-          <g id="edma-arch-stars">
-            <path class="flag-star star-right" id="edma-star-right"/>
-            <path class="flag-star star-middle" id="edma-star-middle"/>
-            <path class="flag-star star-left" id="edma-star-left"/>
-          </g>
-        </svg>`;
-      document.body.appendChild(arch);
-    }
-
-    const width = Math.max(1, window.innerWidth);
-    const svg = arch.querySelector("svg");
-    svg.setAttribute("viewBox", `0 0 ${width} 112`);
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("width", String(width));
-    svg.setAttribute("height", "112");
-
-    const rect = logo.getBoundingClientRect();
-    const center = rect.left + rect.width / 2;
-    const half = Math.max(55, Math.min(rect.width / 2 + 23, 112));
-    const right = center + half;
-    const left = center - half;
-    const top = Math.max(2, rect.top - 34);
-
-    arch.style.top = top + "px";
-    arch.style.height = "112px";
-
-    const d = [
-      `M ${width + 8} 78`,
-      `C ${right + 58} 78 ${right + 27} 78 ${right} 57`,
-      `C ${right - 7} 29 ${center + 49} 13 ${center} 13`,
-      `C ${center - 49} 13 ${left + 7} 29 ${left} 57`,
-      `C ${left - 27} 78 ${left - 58} 78 -8 78`
-    ].join(" ");
-
-    const green = document.getElementById("edma-arch-green");
-    const white = document.getElementById("edma-arch-white");
-    const black = document.getElementById("edma-arch-black");
-    const shine = document.getElementById("edma-fabric-shine");
-
-    green.setAttribute("d", d);
-    green.setAttribute("transform", "translate(0 -16)");
-    white.setAttribute("d", d);
-    white.setAttribute("transform", "translate(0 0)");
-    black.setAttribute("d", d);
-    black.setAttribute("transform", "translate(0 16)");
-    shine.setAttribute("d", d);
-    shine.setAttribute("transform", "translate(0 -4)");
-
-    function starPath(x, y, r) {
-      const points = [];
-      for (let i = 0; i < 10; i++) {
-        const angle = -Math.PI / 2 + i * Math.PI / 5;
-        const radius = i % 2 === 0 ? r : r * .43;
-        points.push(
-          (x + Math.cos(angle) * radius).toFixed(2) + "," +
-          (y + Math.sin(angle) * radius).toFixed(2)
-        );
-      }
-      return "M" + points.join(" L") + " Z";
-    }
-
-    // النجوم الثلاث داخل الشريط الأبيض نفسه
-    document.getElementById("edma-star-right")
-      .setAttribute("d", starPath(right, 57, 7));
-    document.getElementById("edma-star-middle")
-      .setAttribute("d", starPath(center, 13, 8));
-    document.getElementById("edma-star-left")
-      .setAttribute("d", starPath(left, 57, 7));
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", buildEdmaSyriaArch, {once:true});
-  } else {
-    buildEdmaSyriaArch();
-  }
-  window.addEventListener("load", buildEdmaSyriaArch, {once:true});
-  window.addEventListener("resize", buildEdmaSyriaArch, {passive:true});
-  window.addEventListener("scroll", buildEdmaSyriaArch, {passive:true});
 
   function watch(reg) {
     registration = reg;
