@@ -817,3 +817,48 @@ body:has(#appRatingBox) .made-in-lattakia {
     animation:none!important;
   }
 }
+
+
+/* تثبيت العلم السوري حول شعار خدمة */
+body:has(#appRatingBox) .edma-home-logo {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  min-height:90px!important;
+  z-index:1!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon {
+  position:absolute!important;
+  display:block!important;
+  z-index:0!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  width:calc(100% + 62px)!important;
+  height:92px!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  overflow:visible!important;
+  animation:none!important;
+  filter:drop-shadow(0 4px 7px #06182b55)!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .edma-logo-text {
+  position:relative!important;
+  z-index:2!important;
+  display:inline-block!important;
+  color:#f4d18c!important;
+  text-shadow:0 3px 15px #07182b80!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .flag-glint {
+  animation:none!important;
+  opacity:.8!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo:before {
+  position:relative!important;
+  z-index:2!important;
+}
