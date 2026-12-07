@@ -270,6 +270,38 @@ header p {
     .craftsman-card h3 { font-size: 14px; }
 }
 
+
+/* شبكة أقسام المهن: مربعات أصغر ومساحة أكثر */
+#list.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+}
+#list.categories-grid .category {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 8px;
+    border-radius: 12px;
+    min-height: 0;
+}
+#list.categories-grid .category h3 {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+#list.categories-grid .category .info {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 3px 0;
+}
+@media (max-width: 360px) {
+    #list.categories-grid { gap: 6px; }
+    #list.categories-grid .category { padding: 8px 6px; }
+    #list.categories-grid .category h3 { font-size: 13px; }
+}
+
 </style>
 <link rel="stylesheet" href="../brand.css">
 </head>
@@ -400,6 +432,7 @@ function showCraftsmen() {
     const term = search.value.trim().toLowerCase();
 
     if (!selectedProfession) {
+        list.classList.add("categories-grid");
         const professions = [
             "سبّاك",
             "كهربائي",
@@ -464,6 +497,8 @@ function showCraftsmen() {
 
         return;
     }
+
+    list.classList.remove("categories-grid");
 
     const filtered = craftsmen.filter(function(person) {
         const description = person.description || "";
