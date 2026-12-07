@@ -1359,3 +1359,98 @@ body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
     font-size:36px!important;
   }
 }
+
+
+/* الشعار الأصلي: خدمة كاملة و5EDMA تحتها */
+body:has(#appRatingBox) .edma-home-logo {
+  position:relative!important;
+  z-index:9999!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:max-content!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  isolation:auto!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo:before {
+  display:none!important;
+  content:none!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {
+  display:block!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#f4d18c!important;
+  font-family:'Cairo','Tajawal',Tahoma,sans-serif!important;
+  font-size:clamp(36px,7vw,45px)!important;
+  font-weight:900!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  text-shadow:0 4px 15px #06182c66!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
+  display:block!important;
+  width:auto!important;
+  margin:3px 0 0!important;
+  padding:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#9fe1d9!important;
+  font-family:'Cinzel Decorative','Georgia',serif!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+  line-height:1.4!important;
+  white-space:nowrap!important;
+  text-shadow:0 2px 8px #06182c55!important;
+}
+
+/* شريط العلم يمر خلف الشعار من اليمين إلى اليسار */
+#edma-syria-flight {
+  position:fixed!important;
+  left:0!important;
+  z-index:9998!important;
+  width:clamp(135px,40vw,185px)!important;
+  height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  pointer-events:none!important;
+  opacity:.96!important;
+  transform:translateX(100vw)!important;
+  animation:edma-syria-crossing 8s linear infinite!important;
+  filter:drop-shadow(0 3px 5px #0005)!important;
+  will-change:transform!important;
+}
+
+#edma-syria-flight svg {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:visible!important;
+}
+
+@keyframes edma-syria-crossing {
+  from { transform:translateX(100vw); }
+  to   { transform:translateX(-110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #edma-syria-flight {
+    animation-duration:18s!important;
+  }
+}

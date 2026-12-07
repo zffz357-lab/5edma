@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-4";
+  const RELEASE_VERSION = "2026-12-07-5";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -494,42 +494,63 @@
     document.querySelectorAll(".brand-word").forEach(node => {
       node.classList.add("edma-text-brand");
 
-      const flag = node.querySelector(":scope > svg.syria-ribbon");
       let arabic = node.querySelector(":scope > .edma-logo-text");
       let english = node.querySelector(":scope > .edma-english-brand");
 
-      if (flag) {
-        if (!arabic) {
-          arabic = document.createElement("span");
-          arabic.className = "edma-logo-text";
-        }
-        if (!english) {
-          english = document.createElement("span");
-          english.className = "edma-english-brand";
-        }
-
-        arabic.textContent = "خدمة";
-        english.textContent = "5EDMA";
-        node.replaceChildren(flag, arabic, english);
-      } else {
-        if (!english) english = document.createElement("span");
+      if (!arabic) {
+        arabic = document.createElement("span");
+        arabic.className = "edma-logo-text";
+      }
+      if (!english) {
+        english = document.createElement("span");
         english.className = "edma-english-brand";
-        english.textContent = "5EDMA";
+      }
 
-        if (isHome && node.classList.contains("edma-home-logo")) {
-          const arabicHome = document.createElement("span");
-          arabicHome.className = "edma-logo-text";
-          arabicHome.append(document.createTextNode("خدم"));
-          const flagLetter = document.createElement("span");
-          flagLetter.className = "edma-flag-ta";
-          flagLetter.textContent = "ة";
-          arabicHome.append(flagLetter);
-          node.replaceChildren(arabicHome, english);
-        } else {
-          node.replaceChildren(document.createTextNode("خدمة"), english);
+      // كلمة عربية كاملة، بلا تقسيم أو استبدال أي حرف
+      arabic.textContent = "خدمة";
+      english.textContent = "5EDMA";
+      node.replaceChildren(arabic, english);
+
+      // العلم المتحرك يظهر على الواجهة الرئيسية فقط
+      if (node.classList.contains("edma-home-logo")) {
+        node.classList.add("edma-original-home-logo");
+
+        if (!document.getElementById("edma-syria-flight")) {
+          const flight = document.createElement("div");
+          flight.id = "edma-syria-flight";
+          flight.setAttribute("aria-hidden", "true");
+          flight.innerHTML = `
+            <svg viewBox="0 0 180 40" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <clipPath id="edmaFlagClip">
+                  <path d="M2 7 Q24 0 46 7 T90 7 T134 7 T178 7 L178 33 Q156 40 134 33 T90 33 T46 33 T2 33 Z"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#edmaFlagClip)">
+                <rect width="180" height="13.4" fill="#168b45"/>
+                <rect y="13.3" width="180" height="13.4" fill="#ffffff"/>
+                <rect y="26.6" width="180" height="13.4" fill="#171717"/>
+                <g fill="#d71920">
+                  <path d="M45 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
+                  <path d="M90 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
+                  <path d="M135 8 l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
+                </g>
+              </g>
+            </svg>`;
+          document.body.appendChild(flight);
+
+          const placeFlag = () => {
+            const rect = node.getBoundingClientRect();
+            flight.style.top = Math.max(4, rect.top + 17) + "px";
+          };
+
+          placeFlag();
+          window.addEventListener("resize", placeFlag, {passive:true});
+          window.addEventListener("scroll", placeFlag, {passive:true});
         }
       }
     });
+
   }
 
   function watch(reg) {
