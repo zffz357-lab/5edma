@@ -307,7 +307,7 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
  </select>
 </div>
 <p id="gdContributionCount" style="font-size:13px;color:#475569"></p>
-<div id="gdAdminContributions">جاري التحميل…</div><div id="gdAdminCases">جاري التحميل…</div>
+<div id="gdAdminContributions">جاري التحميل…</div>
 
 </section>
 
@@ -893,12 +893,10 @@ function gdAdminEsc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','
 
 async function goodDeedsAdminToggle(){
  const el=document.getElementById('goodDeedsAdminSection');
- el.style.display=el.style.display==='block'?'none':'block';
- if(el.style.display==='block'){
-  await gdAdminLoadFunds();
-  await gdAdminLoadCases();
-  await gdAdminLoadContributions();
-  el.scrollIntoView({behavior:'smooth'});
+ const opening=el.style.display!=='block';
+ el.style.display=opening?'block':'none';
+ if(opening){
+  await Promise.all([gdAdminLoadFunds(),gdAdminLoadCases(),gdAdminLoadContributions()]);
  }
 }
 
@@ -925,17 +923,17 @@ async function gdSaveFund(key){
   active:document.getElementById(p+'active').checked,
   updated_at:new Date().toISOString()
  };
- const {error}=await supabaseClient.from('gd_funds').update(row).eq('fund_key',key);
+ const {error}=await supabaseClient.from('gd_funds').upsert({...row,fund_key:key},{onConflict:'fund_key'});
  if(error){alert('تعذر حفظ الصندوق: '+error.message);return;}
- alert('تم حفظ إعدادات الصندوق.');
+ alert('تم حفظ إعدادات الصندوق بنجاح.');
 }
 
 async function gdAdminLoadCases(){
  const box=document.getElementById('gdAdminCases');
  box.textContent='جاري التحميل…';
  const {data,error}=await supabaseClient.from('gd_cases').select('*').order('created_at',{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent='لا توجد طلبات.';return;}
+ if(error){box.textContent='تعذر تحميل الحالات: '+error.message;return;}
+ if(!data||!data.length){box.textContent='لا توجد طلبات حالياً.';return;}
  const ids=data.map(c=>c.id);
  const {data:privateRows,error:privateError}=await supabaseClient.from('gd_case_private').select('case_id,contact_name,contact_phone,admin_note').in('case_id',ids);
  if(privateError){box.textContent='تعذر تحميل بيانات التواصل الخاصة: '+privateError.message;return;}
@@ -962,37 +960,38 @@ async function gdAdminLoadCases(){
  }).join('');
  for(const c of data){
   const x=document.getElementById('gd_state_'+c.id);
-  if(x)x.value=c.case_status;
+  if(x)x.value=c.case_status||'open';
  }
+ adminFilterList('gdCases');
 }
 
 async function gdAdminCase(id,status){
  const {error}=await supabaseClient.from('gd_cases').update({status,updated_at:new Date().toISOString()}).eq('id',id);
- if(error){alert(error.message);return;}
- gdAdminLoadCases();
+ if(error){alert('تعذر تحديث الحالة: '+error.message);return;}
+ await gdAdminLoadCases();
 }
 
 async function gdAdminVerify(id,value){
  if(value&&!confirm('هل تحققت الإدارة بنفسها من الحالة ميدانياً؟'))return;
  const {error}=await supabaseClient.from('gd_cases').update({field_verified:value,updated_at:new Date().toISOString()}).eq('id',id);
- if(error){alert(error.message);return;}
- gdAdminLoadCases();
+ if(error){alert('تعذر تحديث الحالة: '+error.message);return;}
+ await gdAdminLoadCases();
 }
 
 async function gdAdminCaseState(id){
  const value=document.getElementById('gd_state_'+id).value;
  const {error}=await supabaseClient.from('gd_cases').update({case_status:value,updated_at:new Date().toISOString()}).eq('id',id);
- if(error){alert(error.message);return;}
+ if(error){alert('تعذر حفظ حالة المساعدة: '+error.message);return;}
  alert('تم تحديث حالة المساعدة.');
- gdAdminLoadCases();
+ await gdAdminLoadCases();
 }
 
 async function gdAdminLoadContributions(){
  const box=document.getElementById('gdAdminContributions');
  box.textContent='جاري التحميل…';
  const {data,error}=await supabaseClient.from('gd_contributions').select('id,case_id,status,created_at').order('created_at',{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent='لا توجد تأكيدات.';return;}
+ if(error){box.textContent='تعذر تحميل تأكيدات المساعدة: '+error.message;return;}
+ if(!data||!data.length){box.textContent='لا توجد تأكيدات مساعدة حالياً.';return;}
  box.innerHTML=data.map(x=>`
  <div data-admin-item="gdContributions" data-status="${gdAdminEsc(x.status||"")}" style="border-bottom:1px solid #ddd;padding:10px">
  الحالة: ${x.case_id} · ${x.status}
@@ -1003,8 +1002,8 @@ async function gdAdminLoadContributions(){
 
 async function gdAdminContribution(id,status){
  const {error}=await supabaseClient.from('gd_contributions').update({status,reviewed_at:new Date().toISOString()}).eq('id',id);
- if(error){alert(error.message);return;}
- gdAdminLoadContributions();
+ if(error){alert('تعذر تحديث التأكيد: '+error.message);return;}
+ await gdAdminLoadContributions();
 }
 
 
