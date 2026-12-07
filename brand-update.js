@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-2";
+  const RELEASE_VERSION = "2026-12-07-3";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -493,9 +493,30 @@
 
     document.querySelectorAll(".brand-word").forEach(node => {
       node.classList.add("edma-text-brand");
-      const english = document.createElement("span");
-      english.textContent = "5EDMA";
-      node.replaceChildren(document.createTextNode("خدمة"), english);
+
+      const flag = node.querySelector(":scope > svg.syria-ribbon");
+      let arabic = node.querySelector(":scope > .edma-logo-text");
+      let english = node.querySelector(":scope > .edma-english-brand");
+
+      if (flag) {
+        if (!arabic) {
+          arabic = document.createElement("span");
+          arabic.className = "edma-logo-text";
+        }
+        if (!english) {
+          english = document.createElement("span");
+          english.className = "edma-english-brand";
+        }
+
+        arabic.textContent = "خدمة";
+        english.textContent = "5EDMA";
+        node.replaceChildren(flag, arabic, english);
+      } else {
+        if (!english) english = document.createElement("span");
+        english.className = "edma-english-brand";
+        english.textContent = "5EDMA";
+        node.replaceChildren(document.createTextNode("خدمة"), english);
+      }
     });
   }
 

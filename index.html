@@ -310,6 +310,7 @@ footer {
         <button type="button" data-rating="4" aria-label="أربع نجوم" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
         <button type="button" data-rating="5" aria-label="خمس نجوم" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
     </div>
+    <p id="appRatingSelection" aria-live="polite">اضغط على عدد النجوم الذي تريده</p>
     <textarea id="appRatingComment" maxlength="500" placeholder="ملاحظتك أو اقتراحك (اختياري)" style="width:100%;min-height:75px;padding:11px;border:1px solid #d7dee7;border-radius:10px;font-family:Arial;resize:vertical"></textarea>
     <button id="appRatingSubmit" type="button" style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#176b56;color:white;font-weight:bold">إرسال التقييم</button>
     <p id="appRatingMessage" role="status" style="font-size:13px;color:#64748b;margin:10px 0 0"></p>
@@ -358,34 +359,22 @@ footer {
 
 <script>
 (function(){
-  const client = window.supabase.createClient(
-    "https://mankbdsgolwabyjlhgbq.supabase.co",
-    "sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q"
-  );
-
   const box = document.getElementById("appRatingBox");
   if (!box) return;
 
   const message = document.getElementById("appRatingMessage");
+  const selection = document.getElementById("appRatingSelection");
   const submit = document.getElementById("appRatingSubmit");
   const comment = document.getElementById("appRatingComment");
   const stars = [...document.querySelectorAll("#appRatingStars button")];
   let selected = 0;
 
-  function getDeviceKey(){
-    let key = localStorage.getItem("5edma_app_rating_device");
-    if (!key) {
-      if (crypto && crypto.randomUUID) {
-        key = crypto.randomUUID();
-      } else {
-        key = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-          const r = Math.random() * 16 | 0;
-          return (c === "x" ? r : (r & 3 | 8)).toString(16);
-        });
-      }
-      localStorage.setItem("5edma_app_rating_device", key);
-    }
-    return key;
+  function paintStars(){
+    stars.forEach(button => {
+      const value = Number(button.dataset.rating);
+      button.classList.toggle("edma-star-selected", value <= selected);
+      button.setAttribute("aria-pressed", value === selected ? "true" : "false");
+    });
   }
 
   function showRated(){
@@ -393,29 +382,35 @@ footer {
     comment.disabled = true;
     submit.disabled = true;
     submit.style.opacity = ".6";
+    selection.textContent = "تم تسجيل تقييمك، شكراً إلك ❤️";
     message.textContent = "شكراً إلك! وصلنا تقييمك ❤️";
   }
 
   try {
     if (localStorage.getItem("5edma_app_rating_sent") === "1") {
       showRated();
-      return;
     }
   } catch(e) {}
 
   stars.forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", function(){
+      if (button.disabled) return;
       selected = Number(button.dataset.rating);
-      stars.forEach(b => {
-        b.style.background = Number(b.dataset.rating) <= selected ? "#fff0c2" : "#e8edf3";
-      });
-      message.textContent = "اخترت " + selected + " من 5 نجوم";
+      paintStars();
+      selection.textContent = "اخترت " + selected + " من 5 نجوم";
+      message.textContent = "يمكنك كتابة ملاحظتك ثم إرسال التقييم.";
     });
   });
 
-  submit.addEventListener("click", async () => {
+  submit.addEventListener("click", async function(){
     if (!selected) {
-      message.textContent = "اختار عدد النجوم أولاً.";
+      selection.textContent = "اضغط على النجوم أولاً لتحديد تقييمك";
+      message.textContent = "لم تختر عدد النجوم بعد.";
+      return;
+    }
+
+    if (!window.supabase || !window.supabase.createClient) {
+      message.textContent = "الاتصال غير متاح حالياً. اختيارك محفوظ على الشاشة، حاول الإرسال لاحقاً.";
       return;
     }
 
@@ -423,8 +418,24 @@ footer {
     submit.textContent = "جاري إرسال التقييم...";
 
     try {
+      const client = window.supabase.createClient(
+        "https://mankbdsgolwabyjlhgbq.supabase.co",
+        "sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q"
+      );
+
+      let deviceKey = localStorage.getItem("5edma_app_rating_device");
+      if (!deviceKey) {
+        deviceKey = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+              const r = Math.random() * 16 | 0;
+              return (c === "x" ? r : (r & 3 | 8)).toString(16);
+            });
+        localStorage.setItem("5edma_app_rating_device", deviceKey);
+      }
+
       const { error } = await client.from("app_ratings").insert({
-        device_key: getDeviceKey(),
+        device_key: deviceKey,
         rating: selected,
         comment: comment.value.trim()
       });
@@ -440,11 +451,15 @@ footer {
 
       localStorage.setItem("5edma_app_rating_sent", "1");
       showRated();
+
     } catch(error) {
       message.textContent = "تعذر إرسال التقييم حالياً. حاول لاحقاً.";
-      submit.disabled = false;
-      submit.textContent = "إرسال التقييم";
       console.error("App rating error:", error);
+    } finally {
+      if (!submit.disabled || !localStorage.getItem("5edma_app_rating_sent")) {
+        submit.disabled = false;
+        submit.textContent = "إرسال التقييم";
+      }
     }
   });
 })();

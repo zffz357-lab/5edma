@@ -862,3 +862,85 @@ body:has(#appRatingBox) .edma-home-logo:before {
   position:relative!important;
   z-index:2!important;
 }
+
+
+/* 5EDMA — علم ثابت ونجوم مضيئة */
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon {
+  animation:none!important;
+  transform:translate(-50%,-50%)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  display:block!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .flag-glint {
+  animation:none!important;
+  opacity:.65!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"] {
+  animation:edma-star-glow 2.2s ease-in-out infinite!important;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(2) {
+  animation-delay:.45s!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(3) {
+  animation-delay:.9s!important;
+}
+
+@keyframes edma-star-glow {
+  0%,100% {
+    filter:drop-shadow(0 0 1px #ffb6b6);
+    opacity:.85;
+  }
+  50% {
+    filter:drop-shadow(0 0 7px #ff3030) drop-shadow(0 0 11px #ffd36b);
+    opacity:1;
+  }
+}
+
+.edma-home-logo .edma-logo-text {
+  position:relative!important;
+  z-index:2!important;
+}
+
+.edma-home-logo .edma-english-brand {
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  margin-top:3px!important;
+  color:#9fe1d9!important;
+  font-family:'Cinzel Decorative','Georgia',serif!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+}
+
+/* عبارة اختيار التقييم */
+#appRatingSelection {
+  display:block!important;
+  min-height:25px!important;
+  margin:2px 0 12px!important;
+  color:#9a7537!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  text-align:center!important;
+}
+
+#appRatingStars button {
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+
+#appRatingStars button.edma-star-selected {
+  background:#fff0c2!important;
+  border-color:#d5a63e!important;
+  color:#d49a25!important;
+  filter:drop-shadow(0 2px 5px #d49a2555);
+  transform:scale(1.08);
+}
