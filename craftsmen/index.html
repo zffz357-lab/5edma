@@ -118,6 +118,34 @@ header p {
 .craftsman-card h3{font-size:20px;line-height:1.5;margin:3px 0 10px;color:#102b46}
 .craftsman-card .profession{display:block;width:fit-content;background:#fff0d9;color:#9b5700;border:1px solid #ffd08a;padding:9px 18px;border-radius:12px;font-size:17px;font-weight:800;margin:0 0 15px}
 .craftsman-card .info{line-height:1.8;color:#526174}
+.extra-services{
+    margin:12px 0 4px;
+    padding:12px;
+    background:#f7f9fc;
+    border:1px solid #e7edf4;
+    border-radius:13px;
+}
+.extra-services-title{
+    font-size:13px;
+    font-weight:800;
+    color:#526174;
+    margin-bottom:9px;
+}
+.extra-service-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+}
+.extra-service-tag{
+    display:inline-block;
+    background:#e8f4ee;
+    color:#17633e;
+    border:1px solid #c8e6d5;
+    border-radius:20px;
+    padding:6px 11px;
+    font-size:13px;
+    font-weight:700;
+}
 .craftsman-card .buttons{gap:10px}
 .craftsman-card .buttons a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;transition:transform .15s ease,opacity .15s ease}
 .craftsman-card .buttons a:active{transform:scale(.97);opacity:.9}
@@ -239,6 +267,23 @@ function getProfession(person) {
     return aliases[original] || original;
 }
 
+function normalizeServiceName(value) {
+    return String(value || "")
+        .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+        .trim();
+}
+
+function getAdditionalServices(person) {
+    const primary = normalizeServiceName(getProfession(person));
+    const services = Array.isArray(person.extra_data?.services)
+        ? person.extra_data.services
+        : [];
+
+    return services
+        .map(value => String(value || "").trim())
+        .filter(value => value && normalizeServiceName(value) !== primary);
+}
+
 function showCraftsmen() {
     const term = search.value.trim().toLowerCase();
 
@@ -318,7 +363,8 @@ function showCraftsmen() {
             person.title,
             profession,
             person.area,
-            parts.slice(1).join(" - ")
+            parts.slice(1).join(" - "),
+            getAdditionalServices(person).join(" ")
         ].join(" ").toLowerCase();
 
         return text.includes(term);
@@ -358,6 +404,17 @@ function showCraftsmen() {
                         <div class="info">💼 ${escapeHTML(experience)}</div>
                     ` : ""}
 
+                    ${getAdditionalServices(person).length ? `
+                        <div class="extra-services">
+                            <div class="extra-services-title">🧰 خدمات إضافية</div>
+                            <div class="extra-service-tags">
+                                ${getAdditionalServices(person).map(service =>
+                                    `<span class="extra-service-tag">${escapeHTML(service)}</span>`
+                                ).join("")}
+                            </div>
+                        </div>
+                    ` : ""}
+
                     <div class="buttons">
                         ${phone ? `
                             <a class="call" href="tel:${escapeHTML(phone)}">📞 اتصال</a>
@@ -395,7 +452,7 @@ list.addEventListener("click", function(event) {
 async function loadCraftsmen() {
     const { data, error } = await supabaseClient
         .from("section_items")
-        .select("title, description, phone, whatsapp, area, is_active")
+        .select("title, description, phone, whatsapp, area, extra_data, is_active")
         .eq("section_id", SECTION_ID)
         .eq("is_active", true)
         .order("title", { ascending: true });
@@ -438,7 +495,7 @@ async function refreshCraftsmenQuietly() {
     try {
         const {data,error} = await supabaseClient
             .from("section_items")
-            .select("title, description, phone, whatsapp, area, is_active")
+            .select("title, description, phone, whatsapp, area, extra_data, is_active")
             .eq("section_id", SECTION_ID)
             .eq("is_active", true)
             .order("title", {ascending:true});

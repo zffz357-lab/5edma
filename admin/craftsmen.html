@@ -86,10 +86,18 @@ placeholder="اكتب المهنة أو اختر من القائمة" autocomple
     id="whatsapp" placeholder="رقم
     واتساب"> <label>المنطقة التي أستطيع العمل بها</label>
     <input type="text" id="area"
-    placeholder="مثلاً: دمشق وريفها أو جميع المحافظات"> <label>وصف
-    إضافي</label> <textarea
-    id="description" placeholder="تفاصيل
-    عن خبرة المعلم وخدماته"></textarea>
+    placeholder="مثلاً: دمشق وريفها أو جميع المحافظات">
+
+    <label>خدمات إضافية (اختياري)</label>
+    <input type="text" id="extraServices"
+    placeholder="مثلاً: ديكورات جبس، سحب معجونة، أعمال ديكور">
+    <small style="display:block;color:#b8c7d9;margin-top:6px">
+    اكتب الخدمات الإضافية وافصل بينها بفاصلة. لا تكرر المهنة الأساسية هنا.
+    </small>
+
+    <label>وصف إضافي</label>
+    <textarea id="description"
+    placeholder="تفاصيل عن خبرة المعلم"></textarea>
     <button type="button"
     id="saveBtn">حفظ المعلم</button>
 </div> <style> .form-box { background:
@@ -171,6 +179,24 @@ function getProfession(person) {
 
 let editingId = null;
 let editingActive = true;
+let editingExtraData = {};
+
+function normalizeServiceName(value) {
+    return String(value || "")
+        .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+        .trim();
+}
+
+function getAdditionalServices(person) {
+    const primary = normalizeServiceName(getProfession(person));
+    const services = Array.isArray(person.extra_data?.services)
+        ? person.extra_data.services
+        : [];
+
+    return services
+        .map(value => String(value || "").trim())
+        .filter(value => value && normalizeServiceName(value) !== primary);
+}
 
 async function loadManagement() {
     const list = document.getElementById("craftsmenList");
@@ -180,7 +206,7 @@ async function loadManagement() {
 
     const { data: people, error } = await supabaseClient
         .from("section_items")
-        .select("id,title,description,phone,whatsapp,area,is_active")
+        .select("id,title,description,phone,whatsapp,area,extra_data,is_active")
         .eq("section_id", "877ae885-4a63-4b17-9848-d1c555c1526f")
         .order("title", { ascending: true });
 
@@ -258,7 +284,12 @@ async function loadManagement() {
             title.textContent = person.title || "بدون اسم";
 
             const details = document.createElement("p");
-            details.textContent = getProfession(person) + " | المنطقة التي أستطيع العمل بها: " + (person.area || "غير محددة") + " | " + (person.phone || "");
+            const extraServicesText = getAdditionalServices(person).join("، ");
+            details.textContent = getProfession(person)
+                + (extraServicesText ? " | خدمات إضافية: " + extraServicesText : "")
+                + " | المنطقة التي أستطيع العمل بها: "
+                + (person.area || "غير محددة")
+                + " | " + (person.phone || "");
 
             const status = document.createElement("p");
             status.textContent = person.is_active ? "الحالة: ظاهر" : "الحالة: غير نشط";
@@ -274,6 +305,9 @@ async function loadManagement() {
                 document.getElementById("phone").value = person.phone || "";
                 document.getElementById("whatsapp").value = person.whatsapp || "";
                 document.getElementById("area").value = person.area || "";
+                editingExtraData = person.extra_data || {};
+                document.getElementById("extraServices").value =
+                    getAdditionalServices(person).join("، ");
                 document.getElementById("description").value =
                     (person.description || "").split(" - ").slice(1).join(" - ");
                 editingId = person.id;
@@ -378,6 +412,12 @@ async function () {
     document.getElementById("area").value.trim();
     const description =
     document.getElementById("description").value.trim();
+
+    const extraServices = document.getElementById("extraServices").value
+        .split(/[،,]/)
+        .map(value => value.trim())
+        .filter(Boolean);
+
     if (!name || !profession || !phone)
     {
 
@@ -390,6 +430,10 @@ alert("يرجى إدخال اسم المعلم والمهنة ورقم الها�
         phone: phone,
         whatsapp: whatsapp,
         area: area,
+        extra_data: {
+            ...editingExtraData,
+            services: extraServices
+        },
         is_active: editingId ? editingActive : true
     };
 
@@ -415,6 +459,7 @@ alert("يرجى إدخال اسم المعلم والمهنة ورقم الها�
 
     editingId = null;
     editingActive = true;
+    editingExtraData = {};
     document.getElementById("saveBtn").textContent = "حفظ المعلم";
     alert("تم حفظ بيانات المعلم بنجاح");
     document.getElementById("name").value = "";
@@ -422,6 +467,7 @@ alert("يرجى إدخال اسم المعلم والمهنة ورقم الها�
     document.getElementById("phone").value = "";
     document.getElementById("whatsapp").value = "";
     document.getElementById("area").value = "";
+    document.getElementById("extraServices").value = "";
     document.getElementById("description").value = "";
 
     await loadManagement();
