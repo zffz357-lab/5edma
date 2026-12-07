@@ -1,6 +1,8 @@
 const SB_URL="https://mankbdsgolwabyjlhgbq.supabase.co";
 const SB_KEY="sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q";
-const db=window.supabase.createClient(SB_URL,SB_KEY);
+const db=window.supabase.createClient(SB_URL,SB_KEY,{
+ auth:{storageKey:"5edma-market-auth-v1"}
+});
 window.marketDB=db;
 const $=id=>document.getElementById(id);
 let visitorKey=localStorage.getItem("market_visitor_key");

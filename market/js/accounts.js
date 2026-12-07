@@ -14,9 +14,17 @@ const oldPanel = $("minePanel");
 const area = document.createElement("section");
 area.id = "marketAccountArea";
 area.className = "panel hidden";
-area.innerHTML = '<div id="marketAccountContent">جاري التحميل...</div>';
+area.innerHTML = `
+ <button type="button" id="maBackToAds" class="ma-back">‹ العودة إلى الإعلانات</button>
+ <div id="marketAccountContent">جاري التحميل...</div>
+`;
 oldPanel.insertAdjacentElement("afterend",area);
 oldPanel.classList.add("hidden");
+
+$("maBackToAds").onclick = () => {
+ area.classList.add("hidden");
+ $("ads").scrollIntoView({behavior:"smooth",block:"start"});
+};
 
 $("showMine").onclick = async () => {
  $("addPanel").classList.add("hidden");
