@@ -112,6 +112,16 @@ header p {
     background: #159b55;
 }
 
+
+.craftsman-card{position:relative;overflow:hidden;border:1px solid #e8edf2;border-radius:20px;padding:20px;margin-bottom:16px;background:#fff;box-shadow:0 7px 22px rgba(16,43,70,.08)}
+.craftsman-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#ff9d27,#159b55)}
+.craftsman-card h3{font-size:20px;line-height:1.5;margin:3px 0 10px;color:#102b46}
+.craftsman-card .profession{display:inline-block;background:#fff3e2;color:#b96b08;padding:6px 11px;border-radius:20px;font-size:13px;margin:0 0 12px}
+.craftsman-card .info{line-height:1.8;color:#526174}
+.craftsman-card .buttons{gap:10px}
+.craftsman-card .buttons a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;transition:transform .15s ease,opacity .15s ease}
+.craftsman-card .buttons a:active{transform:scale(.97);opacity:.9}
+
 .message {
     text-align: center;
     color: #777;
@@ -196,6 +206,14 @@ function escapeHTML(value) {
 
 function cleanPhone(value) {
     return String(value || "").replace(/[^\d+]/g, "");
+}
+
+
+function toWhatsAppNumber(value){
+    let number = cleanPhone(value).replace(/\D/g, "");
+    if (number.startsWith("09")) return "963" + number.slice(1);
+    if (number.startsWith("9639")) return number;
+    return number;
 }
 
 
@@ -321,10 +339,10 @@ function showCraftsmen() {
             const parts = description.split(" - ");
             const extra = parts.slice(1).join(" - ");
             const phone = cleanPhone(person.phone);
-            const whatsapp = cleanPhone(person.whatsapp || person.phone);
+            const whatsapp = toWhatsAppNumber(person.whatsapp || person.phone);
 
             return `
-                <div class="card">
+                <div class="card craftsman-card">
                     <h3>${escapeHTML(person.title)}</h3>
                     <div class="profession">🛠️ ${escapeHTML(selectedProfession)}</div>
 
@@ -343,8 +361,8 @@ function showCraftsmen() {
 
                         ${whatsapp ? `
                             <a class="whatsapp"
-                               href="https://wa.me/${escapeHTML(whatsapp.replace("+", ""))}"
-                               target="_blank">واتساب</a>
+                               href="https://wa.me/${escapeHTML(whatsapp)}"
+                               target="_blank" rel="noopener noreferrer">واتساب</a>
                         ` : ""}
                     </div>
                 </div>
