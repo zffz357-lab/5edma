@@ -116,7 +116,7 @@ header p {
 .craftsman-card{position:relative;overflow:hidden;border:1px solid #e8edf2;border-radius:20px;padding:20px;margin-bottom:16px;background:#fff;box-shadow:0 7px 22px rgba(16,43,70,.08)}
 .craftsman-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#ff9d27,#159b55)}
 .craftsman-card h3{font-size:20px;line-height:1.5;margin:3px 0 10px;color:#102b46}
-.craftsman-card .profession{display:inline-block;background:#fff3e2;color:#b96b08;padding:6px 11px;border-radius:20px;font-size:13px;margin:0 0 12px}
+.craftsman-card .profession{display:block;width:fit-content;background:#fff0d9;color:#9b5700;border:1px solid #ffd08a;padding:9px 18px;border-radius:12px;font-size:17px;font-weight:800;margin:0 0 15px}
 .craftsman-card .info{line-height:1.8;color:#526174}
 .craftsman-card .buttons{gap:10px}
 .craftsman-card .buttons a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;transition:transform .15s ease,opacity .15s ease}
@@ -278,11 +278,13 @@ function showCraftsmen() {
         });
 
         const names = Object.keys(groups).filter(function(name) {
-            return name.toLowerCase().includes(term) ||
+            return groups[name].length > 0 && (
+                name.toLowerCase().includes(term) ||
                 groups[name].some(function(person) {
                     return [person.title, person.area, person.description]
                         .join(" ").toLowerCase().includes(term);
-                });
+                })
+            );
         }).sort();
 
         count.textContent = "عدد المهن: " + names.length;
@@ -338,6 +340,8 @@ function showCraftsmen() {
             const description = person.description || "";
             const parts = description.split(" - ");
             const extra = parts.slice(1).join(" - ");
+            const match = extra.match(/(\d+)\s*(?:سنوات|سنة|سنين)/);
+            const experience = match ? "خبرة " + match[1] + " سنوات" : "";
             const phone = cleanPhone(person.phone);
             const whatsapp = toWhatsAppNumber(person.whatsapp || person.phone);
 
@@ -350,8 +354,8 @@ function showCraftsmen() {
                         <div class="info">📍 المنطقة: ${escapeHTML(person.area)}</div>
                     ` : ""}
 
-                    ${extra ? `
-                        <div class="info">${escapeHTML(extra)}</div>
+                    ${experience ? `
+                        <div class="info">💼 ${escapeHTML(experience)}</div>
                     ` : ""}
 
                     <div class="buttons">
