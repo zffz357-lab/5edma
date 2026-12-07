@@ -47,7 +47,7 @@ body{margin:0;background:var(--gd-bg);color:var(--gd-text);font-family:Arial,san
 .gd-wide{grid-column:1/-1}
 .gd-consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0 17px}
 .gd-message{font-size:14px;color:#28634e}
-.gd-campaign-grid{display:none}
+.gd-campaign-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
 .gd-campaign-grid article{background:#f6f7f2;border-radius:13px;padding:13px}
 .gd-campaign-grid b{display:block}
 .gd-campaign-grid span{display:inline-block;color:#9a752e;font-size:12px;font-weight:bold;margin:5px 0}
