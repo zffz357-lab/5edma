@@ -16,6 +16,43 @@
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
+  const VIEW_STATE_KEY = "5edma_view_state_v1";
+
+  function saveCurrentViewState() {
+    if (isMarriage) return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("_5edma_refresh");
+      sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
+        path: u.pathname,
+        search: u.search,
+        hash: u.hash,
+        x: scrollX,
+        y: scrollY
+      }));
+    } catch (_) {}
+  }
+
+  function restoreCurrentViewState() {
+    if (isMarriage) return;
+    const u = new URL(location.href);
+    if (!u.searchParams.has("_5edma_refresh")) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(VIEW_STATE_KEY) || "null");
+      u.searchParams.delete("_5edma_refresh");
+      history.replaceState(history.state, "", u.href);
+      if (saved && saved.path === u.pathname &&
+          saved.search === u.search && saved.hash === u.hash) {
+        const restore = () => scrollTo(saved.x || 0, saved.y || 0);
+        requestAnimationFrame(() => {
+          restore();
+          setTimeout(restore, 300);
+          setTimeout(restore, 900);
+        });
+      }
+      sessionStorage.removeItem(VIEW_STATE_KEY);
+    } catch (_) {}
+  }
 
   const style = document.createElement("style");
   style.textContent = `
@@ -337,12 +374,14 @@
   }
 
   function reloadFresh() {
+    saveCurrentViewState();
     const url = new URL(window.location.href);
     url.searchParams.set("_5edma_refresh", Date.now());
     window.location.replace(url.href);
   }
 
   async function updateNow() {
+    saveCurrentViewState();
     manualUpdate.disabled = true;
     manualUpdate.textContent = "… جارٍ التحديث";
     try {
@@ -365,10 +404,10 @@
   updateBox.querySelector("#edma-update-now").addEventListener("click", updateNow);
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (isCraftsmen || refreshing) return;
+    if (isMarriage || refreshing) return;
     refreshing = true;
-    if (hadControllerAtStart && !isMarriage && !isAdmin) markReleasePending();
-    window.location.reload();
+    if (hadControllerAtStart && !isAdmin) markReleasePending();
+    reloadFresh();
   });
 
   if (isMarriage) {
@@ -411,14 +450,24 @@
             ? new URL("admin/index.html", scopeURL).href
             : scopeURL.href;
         try {
-          if (document.referrer &&
-              new URL(document.referrer).origin === window.location.origin) {
-            window.history.back();
+          const insideCraftsmenHistory =
+            isCraftsmen &&
+            location.hash.startsWith("#profession=") &&
+            history.state &&
+            history.state.craftsmenProfession;
+
+          const sameSitePreviousPage =
+            history.length > 1 &&
+            document.referrer &&
+            new URL(document.referrer).origin === location.origin;
+
+          if (insideCraftsmenHistory || sameSitePreviousPage) {
+            history.back();
           } else {
-            window.location.href = fallback;
+            location.href = fallback;
           }
         } catch (_) {
-          window.location.href = fallback;
+          location.href = fallback;
         }
       });
       document.body.appendChild(backButton);
@@ -467,6 +516,7 @@
   }
 
   window.addEventListener("load", async () => {
+    restoreCurrentViewState();
     showReleaseNotes();
     try {
       registration = await navigator.serviceWorker.register(swURL.href, {
