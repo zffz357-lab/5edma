@@ -1024,3 +1024,78 @@ body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-o
     opacity:1;
   }
 }
+
+/* الشعار: العلم إطار خارجي والكلمات واضحة بالكامل */
+body:has(#appRatingBox) .edma-home-logo {
+  display:inline-flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:280px!important;
+  min-width:280px!important;
+  min-height:125px!important;
+  padding:12px 30px!important;
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+}
+
+/* العلم خلف الكلمات ولا يتحرك */
+body:has(#appRatingBox) .edma-home-logo > svg.syria-ribbon {
+  position:absolute!important;
+  z-index:0!important;
+  width:270px!important;
+  height:125px!important;
+  max-width:none!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  animation:none!important;
+  pointer-events:none!important;
+}
+
+/* خلفية صغيرة خلف الكتابة تحجب أي جزء من العلم يمر فوق الحروف */
+body:has(#appRatingBox) .edma-home-logo > .edma-logo-text,
+body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
+  position:relative!important;
+  z-index:3!important;
+  display:inline-block!important;
+  background:#102b46!important;
+  padding:2px 13px!important;
+  border-radius:8px!important;
+  box-shadow:0 0 0 3px #102b46!important;
+  text-align:center!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {
+  color:#f5d69a!important;
+  font-size:40px!important;
+  text-shadow:0 2px 8px #0008!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
+  color:#9fe1d9!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:4px!important;
+  margin-top:3px!important;
+}
+
+/* إضاءة النجوم وحدها */
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"] {
+  animation:edma-star-glow-fixed 2s ease-in-out infinite!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(2) {
+  animation-delay:.4s!important;
+}
+
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(3) {
+  animation-delay:.8s!important;
+}
