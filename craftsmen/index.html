@@ -429,8 +429,35 @@ async function loadCraftsmen() {
 }
 
 search.addEventListener("input", showCraftsmen);
-
 loadCraftsmen();
+
+let quietRefreshBusy = false;
+async function refreshCraftsmenQuietly() {
+    if (quietRefreshBusy || document.hidden) return;
+    quietRefreshBusy = true;
+    try {
+        const {data,error} = await supabaseClient
+            .from("section_items")
+            .select("title, description, phone, whatsapp, area, is_active")
+            .eq("section_id", SECTION_ID)
+            .eq("is_active", true)
+            .order("title", {ascending:true});
+        if (error) return;
+        const {data:hiddenRows,error:hiddenError} = await supabaseClient
+            .from("hidden_craftsman_professions").select("profession");
+        if (hiddenError) return;
+        const hidden = new Set((hiddenRows || []).map(row => row.profession));
+        craftsmen = (data || []).filter(person => !hidden.has(getProfession(person)));
+        showCraftsmen();
+    } finally {
+        quietRefreshBusy = false;
+    }
+}
+setInterval(refreshCraftsmenQuietly, 15000);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshCraftsmenQuietly();
+});
+window.addEventListener("focus", refreshCraftsmenQuietly);
 </script>
 
 <script src="../brand-update.js" defer></script>

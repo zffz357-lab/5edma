@@ -10,6 +10,7 @@
   const isMarriage = /\/marriage(?:\/|$)/i.test(path);
   const isHome = path === scopeURL.pathname || path === scopeURL.pathname + "index.html";
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
+  const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
   const RELEASE_VERSION = "2026-12-07-2";
   const PENDING_KEY = "5edma_pending_customer_release";
@@ -279,6 +280,7 @@
   updateBox.innerHTML =
     '<div class="edma-update-info"><b>تحديث جديد من خدمة</b><small>في نسخة أحدث جاهزة.</small></div><button id="edma-update-now" type="button">تحديث</button><button id="edma-update-close" type="button">×</button>';
   document.body.appendChild(updateBox);
+  if (isCraftsmen) updateBox.remove();
 
   const manualUpdate = document.createElement("button");
   manualUpdate.id = "edma-manual-update";
@@ -296,7 +298,7 @@
   }
 
   function showReleaseNotes() {
-    if (isMarriage || isAdmin) return;
+    if (isMarriage || isAdmin || isCraftsmen) return;
     let pending = "";
     let seen = "";
     try {
@@ -363,7 +365,7 @@
   updateBox.querySelector("#edma-update-now").addEventListener("click", updateNow);
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
+    if (isCraftsmen || refreshing) return;
     refreshing = true;
     if (hadControllerAtStart && !isMarriage && !isAdmin) markReleasePending();
     window.location.reload();
@@ -423,7 +425,7 @@
     }
 
     controls.appendChild(themeButton);
-    controls.appendChild(manualUpdate);
+    if (!isCraftsmen) controls.appendChild(manualUpdate);
     document.body.appendChild(controls);
 
     const sectionRoutes = [
@@ -449,14 +451,14 @@
   function watch(reg) {
     registration = reg;
     window.edmaRegistration = reg;
-    if (!isMarriage && reg.waiting && navigator.serviceWorker.controller) {
+    if (!isMarriage && !isCraftsmen && reg.waiting && navigator.serviceWorker.controller) {
       updateBox.classList.add("show");
     }
     reg.addEventListener("updatefound", () => {
       const worker = reg.installing;
       if (!worker) return;
       worker.addEventListener("statechange", () => {
-        if (!isMarriage && worker.state === "installed" && navigator.serviceWorker.controller) {
+        if (!isMarriage && !isCraftsmen && worker.state === "installed" && navigator.serviceWorker.controller) {
           markReleasePending();
           updateBox.classList.add("show");
         }
