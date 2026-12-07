@@ -84,9 +84,9 @@ placeholder="اكتب المهنة أو اختر من القائمة" autocomple
     placeholder="رقم الهاتف"> <label>رقم
     واتساب</label> <input type="tel"
     id="whatsapp" placeholder="رقم
-    واتساب"> <label>المنطقة</label>
+    واتساب"> <label>المنطقة التي أستطيع العمل بها</label>
     <input type="text" id="area"
-    placeholder="مثلاً: دمشق"> <label>وصف
+    placeholder="مثلاً: دمشق وريفها أو جميع المحافظات"> <label>وصف
     إضافي</label> <textarea
     id="description" placeholder="تفاصيل
     عن خبرة المعلم وخدماته"></textarea>
@@ -258,7 +258,7 @@ async function loadManagement() {
             title.textContent = person.title || "بدون اسم";
 
             const details = document.createElement("p");
-            details.textContent = getProfession(person) + " | " + (person.phone || "") + " | " + (person.area || "");
+            details.textContent = getProfession(person) + " | المنطقة التي أستطيع العمل بها: " + (person.area || "غير محددة") + " | " + (person.phone || "");
 
             const status = document.createElement("p");
             status.textContent = person.is_active ? "الحالة: ظاهر" : "الحالة: غير نشط";
