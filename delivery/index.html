@@ -26,7 +26,7 @@ header p{font-size:13px;line-height:1.9;color:#dce9ed;margin:0 auto;max-width:57
 .person button{width:100%;border:0;border-radius:10px;padding:12px;margin-top:12px;background:#176b62;color:white;font-weight:bold;font-size:14px}
 .empty{text-align:center;background:white;padding:28px 15px;border-radius:14px;color:#667;line-height:1.9;grid-column:1/-1}
 .back{display:block;text-align:center;color:#176b62;margin:28px 0;text-decoration:none}
-.join-float{position:fixed;left:12px;bottom:18px;z-index:20;background:#fff;border:1px solid #b9ded6;box-shadow:0 5px 20px #102b4625;border-radius:30px;padding:11px 15px;color:#087b73;text-decoration:none;font-size:12px;font-weight:900}
+.join-cta{display:block;width:100%;max-width:420px;margin:16px auto 20px;padding:14px 18px;border:1px solid #b9ded6;border-radius:13px;background:#fff;color:#087b73;box-shadow:0 3px 12px #102b4610;font-size:14px;font-weight:900;text-align:center;cursor:pointer}
 .modal{display:none;position:fixed;inset:0;z-index:50;background:#071827b8;padding:15px;align-items:center;justify-content:center}
 .modal.open{display:flex}
 .modal-card{background:#fff;border-radius:19px;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:19px;box-shadow:0 15px 50px #0004}
@@ -47,7 +47,7 @@ header p{font-size:13px;line-height:1.9;color:#dce9ed;margin:0 auto;max-width:57
 .avail-available{background:#e5f7ec;color:#168044}
 .avail-busy{background:#fff3d4;color:#9a6500}
 .avail-off{background:#fde8e8;color:#b42318}
-.join-float{cursor:pointer}
+
 .app-modal{display:none;position:fixed;inset:0;z-index:80;background:#071827c9;padding:12px;align-items:center;justify-content:center}
 .app-modal.open{display:flex}
 .app-card{background:white;border-radius:18px;width:100%;max-width:510px;max-height:92vh;overflow:auto;padding:18px}
@@ -72,6 +72,8 @@ header p{font-size:13px;line-height:1.9;color:#dce9ed;margin:0 auto;max-width:57
   السائقون المسجلون ضمن هذا القسم يعملون في مدينة اللاذقية ومناطق المحافظة.
  </div>
 
+ <button class="join-cta" id="joinLink" type="button" onclick="openDeliveryApplication()">🤝 حابب تنضم للكادر؟</button>
+
  <div class="tabs">
   <button class="active" data-cat="taxi" onclick="chooseCategory('taxi',this)">🚕 سائقو السيارات</button>
   <button data-cat="delivery" onclick="chooseCategory('delivery',this)">🛵 سائقو الدراجات</button>
@@ -83,7 +85,7 @@ header p{font-size:13px;line-height:1.9;color:#dce9ed;margin:0 auto;max-width:57
  <a class="back" href="../">← العودة إلى تطبيق شركة خدمة</a>
 </main>
 
-<button class="join-float" id="joinLink" type="button" onclick="openDeliveryApplication()">🤝 حابب تنضم للكادر؟</button>
+
 
 
 <div class="app-modal" id="deliveryApplicationModal" onclick="if(event.target===this)closeDeliveryApplication()">
