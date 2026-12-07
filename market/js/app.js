@@ -43,7 +43,7 @@ async function compress(file){
 }
 async function uploadImages(){
  const selected=[...$("images").files];
- if(selected.length>5)throw Error("الحد الأقصى خمس صور للإعلان الواحد");
+ if(selected.length>8)throw Error("الحد الأقصى ثماني صور للإعلان الواحد");
  const files=selected,urls=[];
  for(const f of files){
   if(!/^image\/(jpeg|png|webp)$/i.test(f.type))throw Error("صيغة الصورة غير مدعومة: "+f.name);
