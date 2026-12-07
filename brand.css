@@ -1539,3 +1539,49 @@ body:has(#appRatingBox) .edma-home-logo {
     animation:none!important;
   }
 }
+
+
+/* REAL CLOTH FLUTTER — SMALL FLAG ABOVE 5EDMA */
+#edma-tiny-syria-flag {
+  width:58px!important;
+  height:22px!important;
+  flex:0 0 22px!important;
+  margin:0 auto 1px!important;
+  filter:drop-shadow(0 2px 3px #0007)!important;
+}
+
+#edma-tiny-syria-flag .edma-real-cloth {
+  transform-box:fill-box!important;
+  transform-origin:left center!important;
+  animation:edma-cloth-real-flutter 3.6s ease-in-out infinite!important;
+  will-change:transform!important;
+}
+
+@keyframes edma-cloth-real-flutter {
+  0%,100% {
+    transform:perspective(100px) rotateY(0deg) rotateZ(0deg) skewY(0deg) scaleX(1);
+  }
+  18% {
+    transform:perspective(100px) rotateY(-9deg) rotateZ(-1.5deg) skewY(-1deg) scaleX(.98);
+  }
+  38% {
+    transform:perspective(100px) rotateY(5deg) rotateZ(1deg) skewY(.8deg) scaleX(.95);
+  }
+  62% {
+    transform:perspective(100px) rotateY(-7deg) rotateZ(-.8deg) skewY(-.6deg) scaleX(.98);
+  }
+  82% {
+    transform:perspective(100px) rotateY(8deg) rotateZ(1.2deg) skewY(.7deg) scaleX(.96);
+  }
+}
+
+#edma-tiny-syria-flag .edma-real-stars {
+  transform-box:fill-box;
+  transform-origin:left center;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #edma-tiny-syria-flag .edma-real-cloth {
+    animation:none!important;
+  }
+}
