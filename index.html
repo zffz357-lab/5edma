@@ -273,6 +273,45 @@ footer {
 
 </div>
 
+
+<div class="card coming" style="opacity:.42;filter:grayscale(35%);border:1px dashed #aab7c5;cursor:default">
+    <div class="icon">🧺</div>
+    <div class="details">
+        <h3>سوق التنابل</h3>
+        <span class="badge" style="background:#aab7c5">قريباً</span>
+    </div>
+</div>
+
+<section id="appRatingBox" style="background:#fff;border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 5px 15px #00000010;text-align:center">
+    <h3 style="margin:0 0 8px">⭐ قيّم تطبيق خدمة</h3>
+    <p style="font-size:13px;color:#777;margin:0 0 14px">رأيك بيساعدنا نطوّر التطبيق ونقدم الأفضل.</p>
+    <div id="appRatingStars" style="display:flex;justify-content:center;gap:9px;margin:12px 0;direction:ltr">
+        <button type="button" data-rating="1" aria-label="نجمة واحدة" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
+        <button type="button" data-rating="2" aria-label="نجمتان" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
+        <button type="button" data-rating="3" aria-label="ثلاث نجوم" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
+        <button type="button" data-rating="4" aria-label="أربع نجوم" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
+        <button type="button" data-rating="5" aria-label="خمس نجوم" style="width:42px;padding:8px;background:#e8edf3;color:#d49a25;font-size:25px">★</button>
+    </div>
+    <textarea id="appRatingComment" maxlength="500" placeholder="ملاحظتك أو اقتراحك (اختياري)" style="width:100%;min-height:75px;padding:11px;border:1px solid #d7dee7;border-radius:10px;font-family:Arial;resize:vertical"></textarea>
+    <button id="appRatingSubmit" type="button" style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#176b56;color:white;font-weight:bold">إرسال التقييم</button>
+    <p id="appRatingMessage" role="status" style="font-size:13px;color:#64748b;margin:10px 0 0"></p>
+</section>
+
+<a href="https://www.facebook.com/share/1DWiQHtu9y/" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;margin:16px 0">
+    <div class="card" style="margin:0;background:#eaf2ff;border:1px solid #d5e4fa">
+        <div class="icon" style="background:#dceaff">📘</div>
+        <div class="details">
+            <h3>تواصل معنا على فيسبوك</h3>
+            <p>تابع صفحتنا وتواصل معنا مباشرة.</p>
+        </div>
+        <div class="arrow">‹</div>
+    </div>
+</a>
+
+<p style="text-align:center;color:#7b8794;font-size:13px;line-height:1.9;margin:22px 8px 8px">
+    ترقّبوا المزيد من الخدمات والتطبيقات الجديدة من خدمة ✨
+</p>
+
 </div>  <footer>  شركة خدمة | 5EDMA
 
 <br><br>
@@ -298,5 +337,100 @@ footer {
 </script>
 
 <script src="brand-update.js" defer></script>
+
+<script>
+(function(){
+  const client = window.supabase.createClient(
+    "https://mankbdsgolwabyjlhgbq.supabase.co",
+    "sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q"
+  );
+
+  const box = document.getElementById("appRatingBox");
+  if (!box) return;
+
+  const message = document.getElementById("appRatingMessage");
+  const submit = document.getElementById("appRatingSubmit");
+  const comment = document.getElementById("appRatingComment");
+  const stars = [...document.querySelectorAll("#appRatingStars button")];
+  let selected = 0;
+
+  function getDeviceKey(){
+    let key = localStorage.getItem("5edma_app_rating_device");
+    if (!key) {
+      if (crypto && crypto.randomUUID) {
+        key = crypto.randomUUID();
+      } else {
+        key = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 3 | 8)).toString(16);
+        });
+      }
+      localStorage.setItem("5edma_app_rating_device", key);
+    }
+    return key;
+  }
+
+  function showRated(){
+    stars.forEach(b => b.disabled = true);
+    comment.disabled = true;
+    submit.disabled = true;
+    submit.style.opacity = ".6";
+    message.textContent = "شكراً إلك! وصلنا تقييمك ❤️";
+  }
+
+  try {
+    if (localStorage.getItem("5edma_app_rating_sent") === "1") {
+      showRated();
+      return;
+    }
+  } catch(e) {}
+
+  stars.forEach(button => {
+    button.addEventListener("click", () => {
+      selected = Number(button.dataset.rating);
+      stars.forEach(b => {
+        b.style.background = Number(b.dataset.rating) <= selected ? "#fff0c2" : "#e8edf3";
+      });
+      message.textContent = "اخترت " + selected + " من 5 نجوم";
+    });
+  });
+
+  submit.addEventListener("click", async () => {
+    if (!selected) {
+      message.textContent = "اختار عدد النجوم أولاً.";
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "جاري إرسال التقييم...";
+
+    try {
+      const { error } = await client.from("app_ratings").insert({
+        device_key: getDeviceKey(),
+        rating: selected,
+        comment: comment.value.trim()
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          localStorage.setItem("5edma_app_rating_sent", "1");
+          showRated();
+          return;
+        }
+        throw error;
+      }
+
+      localStorage.setItem("5edma_app_rating_sent", "1");
+      showRated();
+    } catch(error) {
+      message.textContent = "تعذر إرسال التقييم حالياً. حاول لاحقاً.";
+      submit.disabled = false;
+      submit.textContent = "إرسال التقييم";
+      console.error("App rating error:", error);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

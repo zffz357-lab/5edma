@@ -167,6 +167,7 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
         <button type="button" onclick="goodDeedsAdminToggle()">🤍 فاعلين الخير</button>
         <button type="button" onclick="jobsSettingsToggle()">💼 فرص العمل</button>
         <button type="button" onclick="window.location.href='craftsmen.html'">🛠️ إدارة المهن</button>
+        <button type="button" onclick="appRatingsToggle()">⭐ تقييمات التطبيق</button>
       </div>
     </section>
 
@@ -368,6 +369,15 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
   <button type="button" onclick="deliveryApplicationsLoad()">تحديث طلبات الانضمام</button>
   <div id="deliveryApplicationsList" style="margin-top:12px">اضغط تحديث لعرض الطلبات.</div>
  </div>
+</section>
+
+
+<section id="appRatingsAdminSection" class="section" style="display:none;margin-top:18px">
+  <h2>⭐ تقييمات تطبيق خدمة</h2>
+  <p>هذه التقييمات خاصة بالإدارة ولا تظهر للزوار.</p>
+  <div id="appRatingsSummary" style="padding:14px;background:#f1f5f9;border-radius:12px;margin:12px 0">اضغط تحديث لعرض التقييمات.</div>
+  <button type="button" onclick="appRatingsLoad()">⟳ تحديث التقييمات</button>
+  <div id="appRatingsList" style="margin-top:14px"></div>
 </section>
 
 </main>
@@ -1157,6 +1167,65 @@ async function deliveryReviewApplication(id,decision){
  }
  await deliveryApplicationsLoad();
  if(typeof deliveryLoad==="function")await deliveryLoad();
+}
+</script>
+
+
+<script>
+function appRatingEsc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function appRatingsToggle(){
+ const section=document.getElementById("appRatingsAdminSection");
+ const opening=section.style.display!=="block";
+ section.style.display=opening?"block":"none";
+ if(opening) await appRatingsLoad();
+}
+
+async function appRatingsLoad(){
+ const summary=document.getElementById("appRatingsSummary");
+ const list=document.getElementById("appRatingsList");
+ summary.textContent="جاري تحميل التقييمات...";
+ list.textContent="";
+
+ const {data,error}=await supabaseClient
+  .from("app_ratings")
+  .select("id,rating,comment,created_at")
+  .order("created_at",{ascending:false})
+  .limit(500);
+
+ if(error){
+  summary.textContent="تعذر تحميل التقييمات. تأكد من صلاحية حساب الإدارة.";
+  list.textContent=error.message;
+  return;
+ }
+
+ const rows=data||[];
+ const average=rows.length
+  ?(rows.reduce((sum,row)=>sum+Number(row.rating),0)/rows.length).toFixed(2)
+  :"—";
+
+ summary.innerHTML=
+  '<b>عدد التقييمات:</b> '+rows.length+
+  '　|　<b>المتوسط:</b> '+average+' / 5';
+
+ if(!rows.length){
+  list.textContent="لا توجد تقييمات حتى الآن.";
+  return;
+ }
+
+ list.innerHTML=rows.map(row=>{
+  const date=new Date(row.created_at).toLocaleString("ar");
+  const stars="★".repeat(Number(row.rating))+"☆".repeat(5-Number(row.rating));
+  return '<article style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin:9px 0">'+
+   '<div style="color:#d49a25;font-size:21px">'+stars+'</div>'+
+   '<p style="margin:8px 0;white-space:pre-wrap">'+appRatingEsc(row.comment||"بدون ملاحظة")+'</p>'+
+   '<small style="color:#64748b">'+appRatingEsc(date)+'</small>'+
+   '</article>';
+ }).join("");
 }
 </script>
 
