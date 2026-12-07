@@ -437,3 +437,90 @@ body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .
   #appRatingStars button{width:39px!important;height:39px!important}
 }
 
+
+/* 5EDMA — balanced compact homepage sizing */
+body:has(#appRatingBox) > header{
+  padding:29px 15px!important;
+}
+body:has(#appRatingBox) > header h1{
+  font-size:24px!important;
+  margin:8px 0!important;
+}
+body:has(#appRatingBox) > header p{
+  font-size:13px!important;
+}
+body:has(#appRatingBox) .brand-word{
+  font-size:36px!important;
+}
+body:has(#appRatingBox) .container{
+  padding:21px 16px!important;
+}
+body:has(#appRatingBox) .title{
+  margin-bottom:21px!important;
+}
+body:has(#appRatingBox) .title h2{
+  font-size:21px!important;
+}
+body:has(#appRatingBox) .title p{
+  font-size:13px!important;
+}
+body:has(#appRatingBox) .card{
+  padding:18px!important;
+  gap:14px!important;
+  margin-bottom:14px!important;
+  border-radius:20px!important;
+}
+body:has(#appRatingBox) .card .icon{
+  width:60px!important;
+  height:60px!important;
+  min-width:60px!important;
+  border-radius:17px!important;
+  font-size:34px!important;
+}
+body:has(#appRatingBox) .card .details h3{
+  font-size:16.5px!important;
+  margin-bottom:6px!important;
+}
+body:has(#appRatingBox) .card .details p{
+  font-size:12px!important;
+  line-height:1.7!important;
+}
+body:has(#appRatingBox) .card .arrow{
+  font-size:22px!important;
+}
+body:has(#appRatingBox) .card .badge{
+  font-size:10px!important;
+  padding:4px 9px!important;
+}
+body:has(#appRatingBox) #appRatingBox{
+  padding:20px 16px 17px!important;
+  border-radius:21px!important;
+}
+body:has(#appRatingBox) #appRatingBox h3{
+  font-size:17px!important;
+}
+body:has(#appRatingBox) #appRatingStars button{
+  width:38px!important;
+  height:38px!important;
+  font-size:22px!important;
+}
+body:has(#appRatingBox) footer{
+  font-size:12px!important;
+}
+
+@media(max-width:600px){
+  body:has(#appRatingBox) .card{
+    padding:16px!important;
+    gap:12px!important;
+  }
+  body:has(#appRatingBox) .card .icon{
+    width:56px!important;
+    height:56px!important;
+    min-width:56px!important;
+    font-size:31px!important;
+  }
+  body:has(#appRatingBox) .card .details h3{
+    font-size:16px!important;
+  }
+}
+
