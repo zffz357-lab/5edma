@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة شعار خدمة</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#10243b,#173c50,#102b46);
+  font-family:'Cairo','Tajawal',Tahoma,sans-serif;
+}
+.preview{
+  text-align:center;
+  padding:45px 25px;
+}
+.logo{
+  direction:rtl;
+  font-size:clamp(58px,13vw,88px);
+  font-weight:900;
+  line-height:1.35;
+  white-space:nowrap;
+  color:#f4d18c;
+  text-shadow:0 4px 16px #0007;
+}
+.flag-ta{
+  display:inline-block;
+  position:relative;
+  background:linear-gradient(
+    to bottom,
+    #168b45 0 33.33%,
+    #fff 33.33% 66.66%,
+    #171717 66.66% 100%
+  );
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 3px #0005);
+}
+.flag-ta::after{
+  content:"★ ★ ★";
+  position:absolute;
+  top:15%;
+  left:50%;
+  transform:translateX(-50%);
+  color:#d71920;
+  -webkit-text-fill-color:#d71920;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  letter-spacing:0;
+  white-space:nowrap;
+  text-shadow:0 0 5px #ff5555;
+}
+.english{
+  direction:ltr;
+  margin-top:3px;
+  color:#9fe1d9;
+  font-family:Georgia,serif;
+  font-size:19px;
+  font-weight:900;
+  letter-spacing:7px;
+  text-shadow:0 2px 9px #0008;
+}
+.note{
+  margin-top:55px;
+  color:#ffffff80;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+  <div class="preview">
+    <div class="logo">خدم<span class="flag-ta">ة</span></div>
+    <div class="english">5EDMA</div>
+    <div class="note">معاينة مبدئية لشعار خدمة</div>
+  </div>
+</body>
+</html>
