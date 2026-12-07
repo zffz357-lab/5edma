@@ -944,3 +944,83 @@ body:has(#appRatingBox) .edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-o
   filter:drop-shadow(0 2px 5px #d49a2555);
   transform:scale(1.08);
 }
+
+
+
+/* العلم السوري ثابت ومرئي حول كلمة خدمة على الواجهة الرئيسية */
+.edma-home-logo {
+  position:relative!important;
+  isolation:isolate!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:230px!important;
+  min-height:112px!important;
+  padding:20px 38px!important;
+  overflow:visible!important;
+  z-index:1!important;
+}
+
+.edma-home-logo > svg.syria-ribbon {
+  position:absolute!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:230px!important;
+  height:112px!important;
+  max-width:none!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  overflow:visible!important;
+  animation:none!important;
+  filter:drop-shadow(0 3px 5px #0005)!important;
+}
+
+.edma-home-logo > .edma-logo-text {
+  position:relative!important;
+  display:inline-block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:3!important;
+  color:#f5d69a!important;
+  text-shadow:0 2px 8px #102b46!important;
+}
+
+.edma-home-logo::before,
+.edma-home-logo::after {
+  pointer-events:none!important;
+}
+
+/* العلم لا يتحرك؛ النجوم وحدها تلمع */
+.edma-home-logo .syria-ribbon .flag-glint {
+  animation:none!important;
+  opacity:.65!important;
+}
+
+.edma-home-logo .syria-ribbon path[fill="#d71920"] {
+  animation:edma-star-glow-fixed 2s ease-in-out infinite!important;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+.edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(2) {
+  animation-delay:.4s!important;
+}
+
+.edma-home-logo .syria-ribbon path[fill="#d71920"]:nth-of-type(3) {
+  animation-delay:.8s!important;
+}
+
+@keyframes edma-star-glow-fixed {
+  0%,100% {
+    filter:drop-shadow(0 0 1px #ffb6b6);
+    opacity:.85;
+  }
+  50% {
+    filter:drop-shadow(0 0 7px #ff3030) drop-shadow(0 0 10px #ffd36b);
+    opacity:1;
+  }
+}
