@@ -258,7 +258,23 @@ function toWhatsAppNumber(value){
 }
 
 
-let selectedProfession = null;
+function readProfessionFromHash() {
+    const match = window.location.hash.match(/^#profession=(.*)$/);
+    if (!match) return null;
+    try { return decodeURIComponent(match[1]); } catch (_) { return null; }
+}
+
+let selectedProfession = readProfessionFromHash();
+
+if (selectedProfession) {
+    const rootUrl = window.location.pathname + window.location.search;
+    history.replaceState({ craftsmenRoot: true }, "", rootUrl);
+    history.pushState(
+        { craftsmenProfession: selectedProfession },
+        "",
+        rootUrl + "#profession=" + encodeURIComponent(selectedProfession)
+    );
+}
 
 function getProfession(person) {
     const original = (person.description || "").split(" - ")[0].trim() || "مهنة أخرى";
@@ -401,7 +417,11 @@ function showCraftsmen() {
             const parts = description.split(" - ");
             const extra = parts.slice(1).join(" - ");
             const match = extra.match(/(\d+)\s*(?:سنوات|سنة|سنين)/);
-            const experience = match ? "خبرة " + match[1] + " سنوات" : "";
+            const years = person.extra_data?.experience_years || (match ? Number(match[1]) : 0);
+            const experience = years ? "خبرة " + years + " سنوات" : "";
+            const specialty = person.extra_data?.specialty || extra.split("|")[0].trim();
+            const qualification = person.extra_data?.qualification || "";
+            const age = person.extra_data?.age || "";
             const phone = cleanPhone(person.phone);
             const whatsapp = toWhatsAppNumber(person.whatsapp || person.phone);
 
@@ -410,6 +430,8 @@ function showCraftsmen() {
                     <h3>${escapeHTML(person.title)}</h3>
                     <div class="profession">🛠️ ${escapeHTML(selectedProfession)}</div>
 
+                    ${specialty ? `<div class="info">👨‍🍳 التخصص: ${escapeHTML(specialty)}</div>` : ""}
+
                     ${person.area ? `
                         <div class="info">📍 المنطقة التي أستطيع العمل بها: ${escapeHTML(person.area)}</div>
                     ` : ""}
@@ -417,6 +439,9 @@ function showCraftsmen() {
                     ${experience ? `
                         <div class="info">💼 ${escapeHTML(experience)}</div>
                     ` : ""}
+
+                    ${qualification ? `<div class="info">🎓 المؤهل: ${escapeHTML(qualification)}</div>` : ""}
+                    ${age ? `<div class="info">🎂 العمر: ${escapeHTML(age)} سنة</div>` : ""}
 
                     ${getAdditionalServices(person).length ? `
                         <div class="extra-services">
@@ -449,9 +474,13 @@ function showCraftsmen() {
 list.addEventListener("click", function(event) {
     const back = event.target.closest("[data-back]");
     if (back) {
-        selectedProfession = null;
-        search.value = "";
-        showCraftsmen();
+        if (window.location.hash.startsWith("#profession=")) {
+            history.back();
+        } else {
+            selectedProfession = null;
+            search.value = "";
+            showCraftsmen();
+        }
         return;
     }
 
@@ -468,6 +497,11 @@ list.addEventListener("click", function(event) {
     if (category) {
         selectedProfession = category.dataset.profession;
         search.value = "";
+        history.pushState(
+            { craftsmenProfession: selectedProfession },
+            "",
+            "#profession=" + encodeURIComponent(selectedProfession)
+        );
         showCraftsmen();
     }
 });
@@ -507,6 +541,12 @@ async function loadCraftsmen() {
     craftsmen = (data || []).filter(person => !hidden.has(getProfession(person)));
     showCraftsmen();
 }
+
+window.addEventListener("popstate", function() {
+    selectedProfession = readProfessionFromHash();
+    search.value = "";
+    showCraftsmen();
+});
 
 search.addEventListener("input", showCraftsmen);
 loadCraftsmen();
