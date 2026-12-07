@@ -21,17 +21,35 @@ area.innerHTML = `
 oldPanel.insertAdjacentElement("afterend",area);
 oldPanel.classList.add("hidden");
 
-$("maBackToAds").onclick = () => {
+let accountHistoryOpen=false;
+
+function closeAccountPanel() {
  area.classList.add("hidden");
+ accountHistoryOpen=false;
  $("ads").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+window.addEventListener("popstate", () => {
+ if(accountHistoryOpen) closeAccountPanel();
+});
+
+$("maBackToAds").onclick = () => {
+ if(accountHistoryOpen) history.back();
+ else closeAccountPanel();
 };
 
 $("showMine").onclick = async () => {
  $("addPanel").classList.add("hidden");
- area.classList.toggle("hidden");
- if (!area.classList.contains("hidden")) {
+ if(area.classList.contains("hidden")) {
+  history.pushState({marketPanel:"account"},"","#market-account");
+  accountHistoryOpen=true;
+  area.classList.remove("hidden");
   area.scrollIntoView({behavior:"smooth",block:"start"});
   await render();
+ } else if(accountHistoryOpen) {
+  history.back();
+ } else {
+  closeAccountPanel();
  }
 };
 
@@ -52,8 +70,21 @@ async function render() {
  const user=sessionData?.session?.user;
 
  if(user) {
-  await renderMember(box);
-  return;
+  const {data:memberRows,error:memberError}=await rpc("market_member_my_ads");
+  const verifiedMember=!memberError &&
+   Array.isArray(memberRows) &&
+   memberRows.length>0 &&
+   memberRows.every(row=>row.is_verified===true);
+
+  if(verifiedMember) {
+   $("showMine").hidden=false;
+   $("showMine").textContent="حسابي";
+   await renderMember(box,memberRows);
+   return;
+  }
+
+  // لا تكفي جلسة دخول عامة لمنح عضوية أو شارة توثيق في السوق.
+  await db.auth.signOut();
  }
 
  const {data:requestData,error}=await rpc("market_account_request_status",{p_key:key()});
@@ -63,6 +94,11 @@ async function render() {
  }
 
  const request=requestData?.[0];
+
+ if(request) {
+  $("showMine").hidden=false;
+  $("showMine").textContent="إعلاناتي ورسائلي";
+ }
 
  if(request?.status==="approved") {
   box.innerHTML=`
@@ -102,22 +138,37 @@ async function render() {
    <textarea id="maReply" placeholder="اكتب رسالتك للإدارة"></textarea>
    <button id="maSend">إرسال الرسالة</button>
    <p id="maMessage" class="hint"></p>
-   ${request.status==="rejected"?'<p class="hint">يمكنك تقديم طلب جديد بعد مراجعة الملاحظة.</p>':''}
+   ${request.status==="rejected"?`
+    <p class="hint">يمكنك إعادة تقديم الطلب بعد مراجعة ملاحظة الإدارة.</p>
+    <label>رقم الهاتف</label>
+    <input id="maRequestPhone" type="tel" value="${esc(request.phone)}">
+    <button id="maRetryRequest">إعادة تقديم طلب التوثيق</button>
+   `:''}
    <hr><h3>لدي حساب دائم؟</h3>${loginForm()}
   `;
   $("maSend").onclick=sendRequestMessage;
+  if(request.status==="rejected") $("maRetryRequest").onclick=requestAccount;
   $("maLogin").onclick=login;
   return;
  }
 
+ const {data:guestAds,error:guestAdsError}=await rpc("market_my_ads",{p_key:key()});
+ if(guestAdsError || !Array.isArray(guestAds) || guestAds.length===0) {
+  $("showMine").hidden=true;
+  box.innerHTML='<h2>تصفح السوق بحرية</h2><p class="hint">يمكنك مشاهدة جميع الإعلانات ونشر إعلان كزائر. بعد نشر إعلان واحد على الأقل سيظهر لك خيار طلب حساب موثّق.</p>';
+  return;
+ }
+
+ $("showMine").hidden=false;
+ $("showMine").textContent="إعلاناتي ورسائلي";
  box.innerHTML=`
-  <h2>إعلاناتي وحسابي</h2>
-  <p class="hint">يمكنك نشر الإعلانات كزائر دون إنشاء حساب. وبعد نشر إعلان واحد على الأقل، تستطيع طلب حساب دائم من الإدارة.</p>
+  <h2>طلب حساب موثّق</h2>
+  <p class="hint">طلب الحساب متاح بعد نشر إعلان واحد على الأقل. أدخل رقم هاتفك، وستراجع الإدارة طلبك. بعد الموافقة يمكنك إنشاء كلمة المرور والاسم المستعار.</p>
   <label>رقم الهاتف</label>
   <input id="maRequestPhone" type="tel" placeholder="رقم الهاتف">
-  <button id="maRequest">طلب حساب دائم من الإدارة</button>
+  <button id="maRequest">إرسال طلب التوثيق للإدارة</button>
   <p id="maMessage" class="hint"></p>
-  <hr><h3>لدي حساب دائم؟</h3>${loginForm()}
+  <hr><h3>لدي حساب موثّق؟</h3>${loginForm()}
  `;
  $("maRequest").onclick=requestAccount;
  $("maLogin").onclick=login;
@@ -212,21 +263,19 @@ async function login() {
  await render();
 }
 
-async function renderMember(box) {
- const {data,error}=await rpc("market_member_my_ads");
- if(error) {
-  box.innerHTML='<p class="notice">تعذر تحميل حسابك: '+esc(error.message)+'</p><button id="maLogout">تسجيل الخروج</button>';
-  $("maLogout").onclick=async()=>{await db.auth.signOut();await render();};
-  return;
- }
-
- const rows=data||[];
+async function renderMember(box,rows) {
+ rows=rows||[];
  const nickname=rows[0]?.nickname||"عضو";
  box.innerHTML=`
   <h2>مرحباً ${esc(nickname)}</h2>
   <p class="ma-verified">✓ حساب موثّق</p>
   <p class="hint">إعلاناتك مرتبطة بحسابك ويمكنك الدخول إليها من أي جهاز.</p>
-  <div id="maMemberAds">${rows.length?rows.map(ad=>`
+  <label>تغيير الاسم المستعار</label>
+  <input id="maNewNickname" maxlength="30" value="${esc(nickname)}" placeholder="اسمك المستعار">
+  <p class="hint">يمكن تغيير الاسم مرة واحدة كل 7 أيام.</p>
+  <button id="maChangeNickname">حفظ الاسم الجديد</button>
+  <p id="maNicknameMessage" class="hint"></p>
+  <div id="maMemberAds">${rows.map(ad=>`
    <article class="mineitem">
     <b>${esc(ad.title)}</b>
     <p>الحالة: ${esc(statusText(ad.status))}</p>
@@ -234,11 +283,21 @@ async function renderMember(box) {
     <button class="maOpenMessages" data-id="${esc(ad.id)}">الرسائل الخاصة مع الإدارة</button>
     <div id="maMessages_${esc(ad.id)}"></div>
    </article>
-  `).join(""):'<p class="hint">لا توجد إعلانات مرتبطة بحسابك حتى الآن.</p>'}</div>
-  <button id="maLogout">تسجيل الخروج</button>
+  `).join("")}</div>
+  <button id="maLogout">تسجيل الخروج من السوق</button>
  `;
  box.querySelectorAll(".maOpenMessages").forEach(b=>b.onclick=()=>memberMessages(b.dataset.id));
- $("maLogout").onclick=async()=>{await db.auth.signOut();await render();};
+ $("maChangeNickname").onclick=changeNickname;
+ $("maLogout").onclick=async()=>{await db.auth.signOut();$("showMine").textContent="إعلاناتي ورسائلي";await render();};
+}
+
+async function changeNickname() {
+ const nickname=$("maNewNickname").value.trim();
+ const msg=$("maNicknameMessage");
+ msg.textContent="جاري حفظ الاسم...";
+ const {error}=await rpc("market_member_update_nickname",{p_nickname:nickname});
+ if(error){msg.textContent=error.message;return;}
+ await render();
 }
 
 async function memberMessages(id) {

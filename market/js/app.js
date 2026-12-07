@@ -1,7 +1,8 @@
 const SB_URL="https://mankbdsgolwabyjlhgbq.supabase.co";
 const SB_KEY="sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q";
+localStorage.removeItem("5edma-market-auth-v1");
 const db=window.supabase.createClient(SB_URL,SB_KEY,{
- auth:{storageKey:"5edma-market-auth-v1"}
+ auth:{storageKey:"5edma-market-auth-v2"}
 });
 window.marketDB=db;
 const $=id=>document.getElementById(id);
@@ -63,13 +64,14 @@ $("adForm").onsubmit=async e=>{
    p_phone:$("phone").value,p_images:images};
   const {data,error}=await rpc("market_submit_ad",args);if(error)throw error;
   localStorage.setItem("market_visitor_key",visitorKey);
-  msg.textContent="تم استلام إعلانك وهو الآن بانتظار موافقة الإدارة. يمكنك طلب حساب دائم من زر إعلاناتي ورسائلي.";
+  msg.textContent="تم استلام إعلانك وهو الآن بانتظار موافقة الإدارة. أصبح بإمكانك طلب حساب موثّق من زر إعلاناتي ورسائلي.";
+  $("showMine").hidden=false;
   $("adForm").reset();
  }catch(err){msg.textContent="تعذر الإرسال: "+err.message;}
  finally{btn.disabled=false;}
 };
 async function loadAds(){
- const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status,owner_verified").in("status",["approved","sold"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
+ const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status,owner_verified,owner_nickname").in("status",["approved","sold"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
  if(error){$("ads").innerHTML='<p class="empty">تعذر تحميل الإعلانات حالياً.</p>';return;}
  renderAds(data||[]);
 }
@@ -82,6 +84,7 @@ function renderAds(rows){
  <div class="adbody"><span class="tag ${a.condition==='used'?'used':''}">${a.condition==='new'?'جديد':'مستعمل'}</span>
  <h3>${esc(a.title)} ${a.owner_verified?'<span class="market-verified-badge">✓ حساب موثّق</span>':''}</h3><div class="price">${Number(a.price).toLocaleString("en-US")} ${esc(a.currency)}</div>
  <div class="meta">📍 ${esc(a.location)} ${a.business_name?' · '+esc(a.business_name):''}</div>
+ ${a.owner_verified&&a.owner_nickname?`<div class="meta">بواسطة: <b>${esc(a.owner_nickname)}</b></div>`:'' }
  <p class="meta">${esc(a.description.slice(0,110))}${a.description.length>110?'…':''}</p>
  <div class="adbuttons"><button onclick="contactSeller('${a.id}')">تواصل مع البائع</button><button class="secondary" onclick="likeAd('${a.id}')">♡ إعجاب</button></div>
  </div></article>`).join("");
