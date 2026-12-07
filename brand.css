@@ -1585,3 +1585,12 @@ body:has(#appRatingBox) .edma-home-logo {
     animation:none!important;
   }
 }
+
+
+/* تثبيت العلم ومنع حركته العمودية على الواجهة الرئيسية */
+body:has(#appRatingBox) .edma-home-logo .syria-ribbon{
+  animation:none!important;
+  transform:translate(-50%,-50%)!important;
+}
+body:has(#appRatingBox) .edma-home-logo .flag-glint{animation:none!important;}
+@media(prefers-reduced-motion:reduce){body:has(#appRatingBox) .edma-home-logo *{animation:none!important;}}
