@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-8";
+  const RELEASE_VERSION = "2026-12-07-9";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -506,92 +506,82 @@
         english.className = "edma-english-brand";
       }
 
-      // كلمة عربية كاملة، بلا تقسيم أو استبدال أي حرف
+
+      // إعادة كلمة خدمة كاملة، والعلم عنصر مستقل فوقها
       arabic.textContent = "خدمة";
       english.textContent = "5EDMA";
       node.replaceChildren(arabic, english);
 
-
-      // راية سورية صغيرة مكان نقطتي التاء المربوطة
       if (node.classList.contains("edma-home-logo")) {
-        const oldFlight = document.getElementById("edma-syria-flight");
-        const oldArch = document.getElementById("edma-syria-arch");
-        if (oldFlight) oldFlight.remove();
-        if (oldArch) oldArch.remove();
+        document.getElementById("edma-syria-flight")?.remove();
+        document.getElementById("edma-syria-arch")?.remove();
 
-        let flag = arabic.querySelector("#edma-tiny-syria-flag");
+        let flag = node.querySelector(":scope > #edma-tiny-syria-flag");
         if (!flag) {
           flag = document.createElement("span");
           flag.id = "edma-tiny-syria-flag";
           flag.setAttribute("aria-hidden", "true");
           flag.innerHTML = `
-            <svg viewBox="0 0 38 16" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 76 28" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <clipPath id="edma-mini-flag-clip">
-                  <path d="M2 1
-                    C9 -1 16 3 22 1
-                    C28 -1 33 2 36 1
-                    L36 13
-                    C29 15 23 11 17 13
-                    C11 15 6 12 2 14 Z"/>
+                <clipPath id="edma-real-flag-clip">
+                  <path d="M4 3
+                    C17 0 26 5 38 3
+                    C50 1 61 5 73 3
+                    L73 23
+                    C61 26 50 21 38 24
+                    C26 27 16 21 4 24 Z"/>
                 </clipPath>
-                <linearGradient id="edma-mini-green" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#43b66d"/>
-                  <stop offset=".48" stop-color="#168b45"/>
-                  <stop offset="1" stop-color="#075c31"/>
+                <linearGradient id="edma-real-green" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#55bd78"/>
+                  <stop offset=".45" stop-color="#168b45"/>
+                  <stop offset="1" stop-color="#075b2d"/>
                 </linearGradient>
-                <linearGradient id="edma-mini-white" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="edma-real-white" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stop-color="#ffffff"/>
                   <stop offset=".55" stop-color="#f8f8f4"/>
                   <stop offset="1" stop-color="#d9dfdc"/>
                 </linearGradient>
-                <linearGradient id="edma-mini-black" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#303438"/>
-                  <stop offset="1" stop-color="#080a0b"/>
+                <linearGradient id="edma-real-black" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#34383a"/>
+                  <stop offset="1" stop-color="#080909"/>
                 </linearGradient>
               </defs>
 
-              <!-- السارية ثابتة من جهة اليسار -->
-              <path d="M1.5 0.5 L1.5 15"
-                    stroke="#d8c49b" stroke-width="1.25"
-                    stroke-linecap="round"/>
-              <circle cx="1.5" cy=".8" r="1"
-                      fill="#f3d89e"/>
+              <!-- سارية العلم من الطرف الأيسر -->
+              <path d="M3 1 L3 26" stroke="#d7bd88"
+                    stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="3" cy="1.5" r="1.5" fill="#f3d89e"/>
 
-              <!-- القماش المرفرف باتجاه اليمين -->
-              <g class="edma-mini-cloth" clip-path="url(#edma-mini-flag-clip)">
-                <rect x="1" y="0" width="36" height="4.8"
-                      fill="url(#edma-mini-green)"/>
-                <rect x="1" y="4.8" width="36" height="4.4"
-                      fill="url(#edma-mini-white)"/>
-                <rect x="1" y="9.2" width="36" height="5"
-                      fill="url(#edma-mini-black)"/>
+              <!-- العلم الأفقي المرفرف باتجاه اليمين -->
+              <g class="edma-real-cloth" clip-path="url(#edma-real-flag-clip)">
+                <rect x="4" y="2" width="70" height="7.3"
+                      fill="url(#edma-real-green)"/>
+                <rect x="4" y="9.3" width="70" height="7.3"
+                      fill="url(#edma-real-white)"/>
+                <rect x="4" y="16.6" width="70" height="8"
+                      fill="url(#edma-real-black)"/>
 
-                <path d="M3 2.2 Q18 0 35 2"
-                      fill="none" stroke="#ffffff"
-                      stroke-width=".65" opacity=".35"/>
+                <path d="M5 4 Q27 1 43 4 T73 4"
+                      fill="none" stroke="#fff" stroke-width="1"
+                      opacity=".32"/>
+                <path d="M5 21 Q28 25 45 21 T73 21"
+                      fill="none" stroke="#000" stroke-width="1"
+                      opacity=".18"/>
 
-                <!-- النجوم الثلاث داخل الشريط الأبيض -->
-                <g class="edma-mini-stars"
-                   fill="#d71920"
-                   stroke="#ffb0b0"
-                   stroke-width=".18"
-                   text-anchor="middle"
-                   font-family="Arial,sans-serif"
-                   font-size="4.2">
-                  <text x="10" y="8.3">★</text>
-                  <text x="19" y="8.3">★</text>
-                  <text x="28" y="8.3">★</text>
+                <!-- ثلاث نجوم حمراء داخل الشريط الأبيض -->
+                <g class="edma-real-stars" fill="#d71920"
+                   stroke="#ffb5b5" stroke-width=".35">
+                  <path d="M20 10.6 l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.15-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/>
+                  <path d="M39 10.6 l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.15-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/>
+                  <path d="M58 10.6 l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.15-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/>
                 </g>
               </g>
-
-              <!-- لمعة خفيفة على القماش -->
-              <path d="M3 1.7 Q18 .1 34 1.7"
-                    fill="none" stroke="#ffffff"
-                    stroke-width=".45" opacity=".28"/>
             </svg>`;
-          arabic.appendChild(flag);
         }
+
+        // العلم فوق كلمة خدمة، وليس فوق الحروف أو مكان النقطتين
+        node.insertBefore(flag, arabic);
       }
 
     });

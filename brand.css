@@ -1458,29 +1458,33 @@ body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
 
 
 
-/* TINY SYRIAN FLAG — THE TWO DOTS OF TAA MARBUTA */
+
+/* SYRIAN FLAG ABOVE THE ORIGINAL 5EDMA WORDMARK */
 #edma-syria-flight,
 #edma-syria-arch {
   display:none!important;
 }
 
-body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {
-  position:relative!important;
-  width:max-content!important;
+body:has(#appRatingBox) .edma-home-logo {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
   overflow:visible!important;
 }
 
 #edma-tiny-syria-flag {
-  position:absolute!important;
-  left:-1px!important;
-  top:2px!important;
+  position:relative!important;
   display:block!important;
-  width:38px!important;
-  height:16px!important;
-  z-index:5!important;
+  width:76px!important;
+  height:28px!important;
+  margin:0 auto -1px!important;
+  padding:0!important;
+  flex:0 0 28px!important;
   overflow:visible!important;
   pointer-events:none!important;
-  filter:drop-shadow(0 1px 2px #0006)!important;
+  z-index:4!important;
+  filter:drop-shadow(0 2px 3px #0006)!important;
 }
 
 #edma-tiny-syria-flag svg {
@@ -1490,58 +1494,48 @@ body:has(#appRatingBox) .edma-home-logo > .edma-logo-text {
   overflow:visible!important;
 }
 
-#edma-tiny-syria-flag .edma-mini-cloth {
+#edma-tiny-syria-flag .edma-real-cloth {
   transform-box:fill-box;
   transform-origin:left center;
-  animation:edma-mini-flag-wave 4.2s ease-in-out infinite;
+  animation:edma-real-flag-wave 4.2s ease-in-out infinite;
 }
 
-#edma-tiny-syria-flag .edma-mini-stars text {
+#edma-tiny-syria-flag .edma-real-stars path {
   transform-box:fill-box;
   transform-origin:center;
-  filter:drop-shadow(0 0 1px #ff263c)
-         drop-shadow(0 0 2px #e71930);
-  animation:edma-mini-star-glow 3.6s ease-in-out infinite;
+  filter:drop-shadow(0 0 2px #e71930);
+  animation:edma-real-star-glow 3.8s ease-in-out infinite;
 }
 
-#edma-tiny-syria-flag .edma-mini-stars text:nth-child(2) {
-  animation-delay:1.2s;
+#edma-tiny-syria-flag .edma-real-stars path:nth-child(2) {
+  animation-delay:1.25s;
+}
+#edma-tiny-syria-flag .edma-real-stars path:nth-child(3) {
+  animation-delay:2.5s;
 }
 
-#edma-tiny-syria-flag .edma-mini-stars text:nth-child(3) {
-  animation-delay:2.4s;
+@keyframes edma-real-flag-wave {
+  0%,100% { transform:skewY(0deg) scaleX(1); }
+  25% { transform:skewY(-1.4deg) scaleX(.99); }
+  50% { transform:skewY(1.3deg) scaleX(.975); }
+  75% { transform:skewY(-.7deg) scaleX(.99); }
 }
 
-@keyframes edma-mini-flag-wave {
+@keyframes edma-real-star-glow {
   0%,100% {
-    transform:skewY(0deg) scaleX(1);
-  }
-  25% {
-    transform:skewY(-1.5deg) scaleX(.99);
-  }
-  50% {
-    transform:skewY(1.2deg) scaleX(.97);
-  }
-  75% {
-    transform:skewY(-.7deg) scaleX(.99);
-  }
-}
-
-@keyframes edma-mini-star-glow {
-  0%,100% {
-    opacity:.78;
+    opacity:.8;
     filter:drop-shadow(0 0 1px #d71920);
   }
   50% {
     opacity:1;
     filter:drop-shadow(0 0 3px #ff263c)
-           drop-shadow(0 0 5px #ed172d);
+           drop-shadow(0 0 6px #ed172d);
   }
 }
 
 @media(prefers-reduced-motion:reduce) {
-  #edma-tiny-syria-flag .edma-mini-cloth,
-  #edma-tiny-syria-flag .edma-mini-stars text {
+  #edma-tiny-syria-flag .edma-real-cloth,
+  #edma-tiny-syria-flag .edma-real-stars path {
     animation:none!important;
   }
 }
