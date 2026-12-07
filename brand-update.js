@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-6";
+  const RELEASE_VERSION = "2026-12-07-7";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -554,7 +554,7 @@
   }
 
 
-  /* EDMA SYRIA ARCH SCRIPT */
+  /* REALISTIC SYRIAN FLAG ARCH */
   function buildEdmaSyriaArch() {
     const logo = document.querySelector(".edma-home-logo");
     if (!logo || !document.body.contains(logo)) return;
@@ -566,9 +566,28 @@
       arch.setAttribute("aria-hidden", "true");
       arch.innerHTML = `
         <svg xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="edma-green-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#36a85e"/>
+              <stop offset=".34" stop-color="#168b45"/>
+              <stop offset=".72" stop-color="#087438"/>
+              <stop offset="1" stop-color="#075b2d"/>
+            </linearGradient>
+            <linearGradient id="edma-white-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".48" stop-color="#f8f8f5"/>
+              <stop offset="1" stop-color="#dfe4e1"/>
+            </linearGradient>
+            <linearGradient id="edma-black-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#34383a"/>
+              <stop offset=".45" stop-color="#17191a"/>
+              <stop offset="1" stop-color="#080909"/>
+            </linearGradient>
+          </defs>
           <path class="flag-green" id="edma-arch-green"/>
           <path class="flag-white" id="edma-arch-white"/>
           <path class="flag-black" id="edma-arch-black"/>
+          <path class="fabric-highlight" id="edma-fabric-shine"/>
           <g id="edma-arch-stars">
             <path class="flag-star star-right" id="edma-star-right"/>
             <path class="flag-star star-middle" id="edma-star-middle"/>
@@ -578,53 +597,65 @@
       document.body.appendChild(arch);
     }
 
-    const width = window.innerWidth;
+    const width = Math.max(1, window.innerWidth);
+    const svg = arch.querySelector("svg");
+    svg.setAttribute("viewBox", `0 0 ${width} 112`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", "112");
+
     const rect = logo.getBoundingClientRect();
     const center = rect.left + rect.width / 2;
-    const half = Math.max(48, Math.min(rect.width / 2 + 17, 100));
+    const half = Math.max(55, Math.min(rect.width / 2 + 23, 112));
     const right = center + half;
     const left = center - half;
-    const top = Math.max(2, rect.top - 31);
+    const top = Math.max(2, rect.top - 34);
 
     arch.style.top = top + "px";
     arch.style.height = "112px";
 
     const d = [
-      `M ${width + 12} 76`,
-      `C ${right + 48} 76 ${right + 22} 76 ${right} 55`,
-      `C ${right - 5} 25 ${center + 48} 12 ${center} 12`,
-      `C ${center - 48} 12 ${left + 5} 25 ${left} 55`,
-      `C ${left - 22} 76 ${left - 48} 76 -12 76`
+      `M ${width + 8} 78`,
+      `C ${right + 58} 78 ${right + 27} 78 ${right} 57`,
+      `C ${right - 7} 29 ${center + 49} 13 ${center} 13`,
+      `C ${center - 49} 13 ${left + 7} 29 ${left} 57`,
+      `C ${left - 27} 78 ${left - 58} 78 -8 78`
     ].join(" ");
 
     const green = document.getElementById("edma-arch-green");
     const white = document.getElementById("edma-arch-white");
     const black = document.getElementById("edma-arch-black");
+    const shine = document.getElementById("edma-fabric-shine");
 
-    [green, white, black].forEach((p, i) => {
-      p.setAttribute("d", d);
-      p.setAttribute("transform", `translate(0 ${(-7 + i * 7)})`);
-    });
+    green.setAttribute("d", d);
+    green.setAttribute("transform", "translate(0 -16)");
+    white.setAttribute("d", d);
+    white.setAttribute("transform", "translate(0 0)");
+    black.setAttribute("d", d);
+    black.setAttribute("transform", "translate(0 16)");
+    shine.setAttribute("d", d);
+    shine.setAttribute("transform", "translate(0 -4)");
 
     function starPath(x, y, r) {
-      let points = [];
+      const points = [];
       for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
         const radius = i % 2 === 0 ? r : r * .43;
         points.push(
-          (x + Math.cos(a) * radius).toFixed(2) + "," +
-          (y + Math.sin(a) * radius).toFixed(2)
+          (x + Math.cos(angle) * radius).toFixed(2) + "," +
+          (y + Math.sin(angle) * radius).toFixed(2)
         );
       }
       return "M" + points.join(" L") + " Z";
     }
 
+    // النجوم الثلاث داخل الشريط الأبيض نفسه
     document.getElementById("edma-star-right")
-      .setAttribute("d", starPath(right + 1, 49, 6));
+      .setAttribute("d", starPath(right, 57, 7));
     document.getElementById("edma-star-middle")
-      .setAttribute("d", starPath(center, 8, 7));
+      .setAttribute("d", starPath(center, 13, 8));
     document.getElementById("edma-star-left")
-      .setAttribute("d", starPath(left - 1, 49, 6));
+      .setAttribute("d", starPath(left, 57, 7));
   }
 
   if (document.readyState === "loading") {
@@ -632,7 +663,6 @@
   } else {
     buildEdmaSyriaArch();
   }
-
   window.addEventListener("load", buildEdmaSyriaArch, {once:true});
   window.addEventListener("resize", buildEdmaSyriaArch, {passive:true});
   window.addEventListener("scroll", buildEdmaSyriaArch, {passive:true});

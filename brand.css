@@ -1456,12 +1456,10 @@ body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
 }
 
 
-/* SYRIAN FLAG ARCH AROUND THE HOME BRAND */
-#edma-syria-flight {
-  display:none!important;
-}
 
-#edma-syria-arch {
+/* SYRIAN FLAG — REALISTIC FLOWING FABRIC ARCH */
+#edma-syria-flight{display:none!important}
+#edma-syria-arch{
   position:fixed!important;
   left:0!important;
   top:0!important;
@@ -1470,69 +1468,59 @@ body:has(#appRatingBox) .edma-home-logo > .edma-english-brand {
   z-index:10001!important;
   overflow:visible!important;
   pointer-events:none!important;
-  transform:none!important;
   opacity:1!important;
-  filter:drop-shadow(0 2px 4px #0005)!important;
+  filter:drop-shadow(0 4px 5px #07152255)!important;
 }
-
-#edma-syria-arch svg {
+#edma-syria-arch svg{
   display:block!important;
   width:100%!important;
   height:100%!important;
   overflow:visible!important;
 }
-
-#edma-syria-arch .flag-green {
+#edma-syria-arch .flag-green,
+#edma-syria-arch .flag-white,
+#edma-syria-arch .flag-black{
   fill:none;
-  stroke:#168b45;
-  stroke-width:7;
-  stroke-linecap:round;
+  stroke-width:16;
+  stroke-linecap:butt;
+  stroke-linejoin:round;
 }
-#edma-syria-arch .flag-white {
+#edma-syria-arch .flag-green{
+  stroke:url(#edma-green-gradient);
+  filter:drop-shadow(0 1px 1px #073b1d88);
+}
+#edma-syria-arch .flag-white{
+  stroke:url(#edma-white-gradient);
+  filter:drop-shadow(0 1px 2px #17202a66);
+}
+#edma-syria-arch .flag-black{
+  stroke:url(#edma-black-gradient);
+  filter:drop-shadow(0 2px 2px #0008);
+}
+#edma-syria-arch .fabric-highlight{
   fill:none;
-  stroke:#fff;
-  stroke-width:7;
+  stroke:#ffffff;
+  stroke-width:1.2;
+  opacity:.22;
   stroke-linecap:round;
+  pointer-events:none;
 }
-#edma-syria-arch .flag-black {
-  fill:none;
-  stroke:#171717;
-  stroke-width:7;
-  stroke-linecap:round;
-}
-
-#edma-syria-arch .flag-star {
-  fill:#e51b2b;
-  stroke:#ff6872;
-  stroke-width:.7;
+#edma-syria-arch .flag-star{
+  fill:#d71920;
+  stroke:#ff9a9e;
+  stroke-width:.8;
+  stroke-linejoin:round;
   transform-box:fill-box;
   transform-origin:center;
-  filter:drop-shadow(0 0 3px #ff263c);
-  animation:edma-star-pulse 1.7s ease-in-out infinite;
+  filter:drop-shadow(0 0 3px #f21e32) drop-shadow(0 0 7px #d71920aa);
+  animation:edma-star-pulse 2.1s ease-in-out infinite;
 }
-#edma-syria-arch .flag-star.star-middle {
-  animation-delay:.55s;
+#edma-syria-arch .flag-star.star-middle{animation-delay:.7s}
+#edma-syria-arch .flag-star.star-left{animation-delay:1.4s}
+@keyframes edma-star-pulse{
+  0%,100%{opacity:.78;filter:drop-shadow(0 0 2px #d71920);transform:scale(.94)}
+  50%{opacity:1;filter:drop-shadow(0 0 5px #ff263c) drop-shadow(0 0 11px #ed172d);transform:scale(1.12)}
 }
-#edma-syria-arch .flag-star.star-left {
-  animation-delay:1.1s;
-}
-
-@keyframes edma-star-pulse {
-  0%,100% {
-    opacity:.45;
-    filter:drop-shadow(0 0 1px #ff263c);
-    transform:scale(.88);
-  }
-  50% {
-    opacity:1;
-    filter:drop-shadow(0 0 9px #ff263c) drop-shadow(0 0 15px #ff263c);
-    transform:scale(1.18);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #edma-syria-arch .flag-star {
-    animation:none!important;
-    opacity:1!important;
-  }
+@media(prefers-reduced-motion:reduce){
+  #edma-syria-arch .flag-star{animation:none!important;opacity:1!important}
 }
