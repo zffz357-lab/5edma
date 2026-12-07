@@ -12,7 +12,7 @@
   const isAdmin = /\/admin(?:\/|$)/i.test(path);
   const isCraftsmen = /\/craftsmen(?:\/|$)/i.test(path);
 
-  const RELEASE_VERSION = "2026-12-07-5";
+  const RELEASE_VERSION = "2026-12-07-6";
   const PENDING_KEY = "5edma_pending_customer_release";
   const SEEN_KEY = "5edma_seen_customer_release";
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
@@ -552,6 +552,90 @@
     });
 
   }
+
+
+  /* EDMA SYRIA ARCH SCRIPT */
+  function buildEdmaSyriaArch() {
+    const logo = document.querySelector(".edma-home-logo");
+    if (!logo || !document.body.contains(logo)) return;
+
+    let arch = document.getElementById("edma-syria-arch");
+    if (!arch) {
+      arch = document.createElement("div");
+      arch.id = "edma-syria-arch";
+      arch.setAttribute("aria-hidden", "true");
+      arch.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg">
+          <path class="flag-green" id="edma-arch-green"/>
+          <path class="flag-white" id="edma-arch-white"/>
+          <path class="flag-black" id="edma-arch-black"/>
+          <g id="edma-arch-stars">
+            <path class="flag-star star-right" id="edma-star-right"/>
+            <path class="flag-star star-middle" id="edma-star-middle"/>
+            <path class="flag-star star-left" id="edma-star-left"/>
+          </g>
+        </svg>`;
+      document.body.appendChild(arch);
+    }
+
+    const width = window.innerWidth;
+    const rect = logo.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const half = Math.max(48, Math.min(rect.width / 2 + 17, 100));
+    const right = center + half;
+    const left = center - half;
+    const top = Math.max(2, rect.top - 31);
+
+    arch.style.top = top + "px";
+    arch.style.height = "112px";
+
+    const d = [
+      `M ${width + 12} 76`,
+      `C ${right + 48} 76 ${right + 22} 76 ${right} 55`,
+      `C ${right - 5} 25 ${center + 48} 12 ${center} 12`,
+      `C ${center - 48} 12 ${left + 5} 25 ${left} 55`,
+      `C ${left - 22} 76 ${left - 48} 76 -12 76`
+    ].join(" ");
+
+    const green = document.getElementById("edma-arch-green");
+    const white = document.getElementById("edma-arch-white");
+    const black = document.getElementById("edma-arch-black");
+
+    [green, white, black].forEach((p, i) => {
+      p.setAttribute("d", d);
+      p.setAttribute("transform", `translate(0 ${(-7 + i * 7)})`);
+    });
+
+    function starPath(x, y, r) {
+      let points = [];
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const radius = i % 2 === 0 ? r : r * .43;
+        points.push(
+          (x + Math.cos(a) * radius).toFixed(2) + "," +
+          (y + Math.sin(a) * radius).toFixed(2)
+        );
+      }
+      return "M" + points.join(" L") + " Z";
+    }
+
+    document.getElementById("edma-star-right")
+      .setAttribute("d", starPath(right + 1, 49, 6));
+    document.getElementById("edma-star-middle")
+      .setAttribute("d", starPath(center, 8, 7));
+    document.getElementById("edma-star-left")
+      .setAttribute("d", starPath(left - 1, 49, 6));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", buildEdmaSyriaArch, {once:true});
+  } else {
+    buildEdmaSyriaArch();
+  }
+
+  window.addEventListener("load", buildEdmaSyriaArch, {once:true});
+  window.addEventListener("resize", buildEdmaSyriaArch, {passive:true});
+  window.addEventListener("scroll", buildEdmaSyriaArch, {passive:true});
 
   function watch(reg) {
     registration = reg;
