@@ -137,14 +137,27 @@ header p {
     gap:7px;
 }
 .extra-service-tag{
-    display:inline-block;
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
     background:#e8f4ee;
     color:#17633e;
     border:1px solid #c8e6d5;
     border-radius:20px;
-    padding:6px 11px;
+    padding:7px 12px;
     font-size:13px;
-    font-weight:700;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease,background .15s ease;
+}
+.extra-service-tag::before{
+    content:"#";
+    color:#159b55;
+    font-weight:900;
+}
+.extra-service-tag:active{
+    transform:scale(.96);
+    background:#d8eee2;
 }
 .craftsman-card .buttons{gap:10px}
 .craftsman-card .buttons a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;transition:transform .15s ease,opacity .15s ease}
@@ -269,7 +282,7 @@ function getProfession(person) {
 
 function normalizeServiceName(value) {
     return String(value || "")
-        .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+        .replace(/[ًٌٍَُِّْـٰ]/g, "")
         .trim();
 }
 
@@ -326,7 +339,8 @@ function showCraftsmen() {
             return groups[name].length > 0 && (
                 name.toLowerCase().includes(term) ||
                 groups[name].some(function(person) {
-                    return [person.title, person.area, person.description]
+                    return [person.title, person.area, person.description,
+                        getAdditionalServices(person).join(" ")]
                         .join(" ").toLowerCase().includes(term);
                 })
             );
@@ -409,7 +423,7 @@ function showCraftsmen() {
                             <div class="extra-services-title">🧰 خدمات إضافية</div>
                             <div class="extra-service-tags">
                                 ${getAdditionalServices(person).map(service =>
-                                    `<span class="extra-service-tag">${escapeHTML(service)}</span>`
+                                    `<button type="button" class="extra-service-tag" data-service-search="${escapeHTML(service)}" data-profession="${escapeHTML(selectedProfession)}">${escapeHTML(service)}</button>`
                                 ).join("")}
                             </div>
                         </div>
@@ -438,6 +452,15 @@ list.addEventListener("click", function(event) {
         selectedProfession = null;
         search.value = "";
         showCraftsmen();
+        return;
+    }
+
+    const serviceTag = event.target.closest("[data-service-search]");
+    if (serviceTag) {
+        selectedProfession = serviceTag.dataset.profession;
+        search.value = serviceTag.dataset.serviceSearch;
+        showCraftsmen();
+        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
     }
 
