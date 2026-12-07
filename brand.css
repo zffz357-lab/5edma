@@ -317,3 +317,123 @@ body { font-size:15px; }
 body {
   font-size: 14.5px;
 }
+
+/* 5EDMA — premium app rating and compact Facebook follow link */
+body:has(#appRatingBox) #appRatingBox{
+  position:relative!important;
+  overflow:hidden!important;
+  padding:23px 18px 19px!important;
+  margin:26px 4px 18px!important;
+  border:1px solid #d8bd82!important;
+  border-radius:24px!important;
+  background:
+    radial-gradient(ellipse at 50% -15%,#fff0c7 0,transparent 58%),
+    linear-gradient(145deg,#fffdf8 0%,#f8f0df 100%)!important;
+  box-shadow:0 16px 36px #72532218,inset 0 1px 0 #fff!important;
+}
+body:has(#appRatingBox) #appRatingBox:before{
+  content:"✦  رأيك يصنع الفرق  ✦";
+  display:block;
+  color:#9a7537;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.2px;
+  margin:0 0 9px;
+}
+#appRatingBox h3{
+  color:#263b4d!important;
+  font-size:19px!important;
+  font-weight:900!important;
+}
+#appRatingBox > p:first-of-type{
+  color:#7b715e!important;
+  line-height:1.8!important;
+  font-size:12px!important;
+}
+#appRatingStars{
+  gap:8px!important;
+  margin:17px 0 15px!important;
+}
+#appRatingStars button{
+  width:42px!important;
+  height:42px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px solid #e4d3aa!important;
+  border-radius:13px!important;
+  background:#fffaf0!important;
+  color:#b58b3c!important;
+  font-size:25px!important;
+  line-height:1!important;
+  box-shadow:0 4px 10px #8b6a3012!important;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+#appRatingStars button:active{transform:scale(.92)!important}
+#appRatingBox #appRatingComment{
+  min-height:68px!important;
+  padding:12px 13px!important;
+  border:1px solid #e3d7bd!important;
+  border-radius:14px!important;
+  background:#fffefa!important;
+  color:#344354!important;
+  font-size:12px!important;
+}
+#appRatingBox #appRatingSubmit{
+  min-height:43px!important;
+  margin-top:12px!important;
+  border:1px solid #c5a15e!important;
+  border-radius:13px!important;
+  background:linear-gradient(110deg,#17384b 0%,#24645f 100%)!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  box-shadow:0 8px 18px #17384b26!important;
+}
+#appRatingBox #appRatingMessage{
+  color:#6c745f!important;
+  font-size:11px!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"]{
+  display:flex!important;
+  justify-content:center!important;
+  margin:12px auto 18px!important;
+  max-width:205px!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .card{
+  width:100%!important;
+  min-height:0!important;
+  padding:8px 12px!important;
+  margin:0!important;
+  gap:9px!important;
+  border:1px solid #d5dfec!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,#f8fbff,#eaf1fb)!important;
+  box-shadow:0 5px 14px #244b7412!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .icon{
+  width:29px!important;
+  height:29px!important;
+  min-width:29px!important;
+  border-radius:9px!important;
+  font-size:15px!important;
+  box-shadow:none!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .details h3{
+  margin:0!important;
+  color:#234b78!important;
+  font-size:11px!important;
+  font-weight:900!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .details p{
+  display:none!important;
+}
+body:has(#appRatingBox) .container > a[href*="facebook.com/share/1DWiQHtu9y/"] .arrow{
+  font-size:17px!important;
+  color:#4776a8!important;
+}
+@media(max-width:600px){
+  body:has(#appRatingBox) #appRatingBox{padding:20px 14px 17px!important}
+  #appRatingStars button{width:39px!important;height:39px!important}
+}
+
