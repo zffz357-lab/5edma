@@ -12,7 +12,7 @@ function gdVisitorKey(){
 }
 async function gdLoadFunds(){
   const {data,error}=await gdSupabase.from('gd_funds').select('*').eq('active',true);
-  if(error){console.warn(error);return;}
+  if(error)console.warn(error);
   for(const f of data||[]){
     const box=f.fund_key==='help'?'helpFundDetails':'appFundDetails';
     const status=f.fund_key==='help'?'helpFundStatus':'appFundStatus';
@@ -20,10 +20,19 @@ async function gdLoadFunds(){
     const state=document.getElementById(status);
     details.textContent=[f.description,f.payment_name,f.payment_details].filter(Boolean).join('\n')||'الصندوق مفعّل، تواصل مع الإدارة لمعرفة طريقة المساهمة.';
     if(f.qr_url){
-      const img=document.createElement('img');img.src=f.qr_url;img.alt='رمز المساهمة';img.style='display:block;max-width:180px;max-height:180px;object-fit:contain;margin:12px auto;border-radius:10px';
+      const img=document.createElement('img');img.src=f.qr_url;img.alt='رمز المساهمة';img.className='gd-payment-qr';
       details.appendChild(img);
     }
     state.textContent='الصندوق مفعّل – يرجى التأكد من بيانات المساهمة قبل التحويل';
+  }
+  // إظهار رمز الدفع المرسل في الصندوقين حتى لو لم تُفعّل إعداداتهما بعد
+  for(const boxId of ['appFundDetails','helpFundDetails']){
+    const details=document.getElementById(boxId);
+    if(!details.querySelector('img')){
+      const img=document.createElement('img');img.src='payment-qr.svg';img.alt='رمز الدفع الخاص بأحمد محمد رشيد';img.className='gd-payment-qr';
+      details.appendChild(img);
+      const caption=document.createElement('small');caption.className='gd-qr-caption';caption.textContent='أحمد محمد رشيد';details.appendChild(caption);
+    }
   }
 }
 function gdRenderCases(){
