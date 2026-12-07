@@ -18,17 +18,19 @@
   const hadControllerAtStart = !!navigator.serviceWorker.controller;
   const VIEW_STATE_KEY = "5edma_view_state_v1";
 
-  function saveCurrentViewState() {
+  function saveCurrentViewState(forceTop = false) {
     if (isMarriage) return;
     try {
+      if (forceTop) sessionStorage.setItem("5edma_update_return_top", "1");
+      const returnTop = sessionStorage.getItem("5edma_update_return_top") === "1";
       const u = new URL(location.href);
       u.searchParams.delete("_5edma_refresh");
       sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
         path: u.pathname,
         search: u.search,
         hash: u.hash,
-        x: scrollX,
-        y: scrollY
+        x: returnTop ? 0 : scrollX,
+        y: returnTop ? 0 : scrollY
       }));
     } catch (_) {}
   }
@@ -51,6 +53,7 @@
         });
       }
       sessionStorage.removeItem(VIEW_STATE_KEY);
+      sessionStorage.removeItem("5edma_update_return_top");
     } catch (_) {}
   }
 
@@ -357,7 +360,6 @@
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>أوصاف أوضح للأقسام لتعرف بسرعة شو بتقدّم كل خدمة قبل ما تدخل عليها.</span></div>
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تسهيل الوصول إلى أصحاب المهن وخدمات التوصيل والسوق والعروض.</span></div>
         <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تحسينات على شكل التطبيق والتنقّل بين صفحاته لتكون التجربة أريح.</span></div>
-        <div class="edma-release-item"><span class="edma-release-check">✓</span><span>تم فصل قسم زواج بالحلال ليكون مشروعاً مستقلاً عن تطبيق خدمة.</span></div>
         <button id="edma-release-ok" type="button">حسناً، دخول إلى التطبيق</button>
       </section>
     `;
@@ -381,7 +383,7 @@
   }
 
   async function updateNow() {
-    saveCurrentViewState();
+    saveCurrentViewState(true);
     manualUpdate.disabled = true;
     manualUpdate.textContent = "… جارٍ التحديث";
     try {
