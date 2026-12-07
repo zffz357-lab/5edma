@@ -19,10 +19,6 @@ async function gdLoadFunds(){
     const details=document.getElementById(box);
     const state=document.getElementById(status);
     details.textContent=[f.description,f.payment_name,f.payment_details].filter(Boolean).join('\n')||'الصندوق مفعّل، تواصل مع الإدارة لمعرفة طريقة المساهمة.';
-    if(f.qr_url){
-      const img=document.createElement('img');img.src=f.qr_url;img.alt='رمز المساهمة';img.className='gd-payment-qr';
-      details.appendChild(img);
-    }
     state.textContent='الصندوق مفعّل – يرجى التأكد من بيانات المساهمة قبل التحويل';
   }
   // إظهار رمز الدفع المرسل في الصندوقين حتى لو لم تُفعّل إعداداتهما بعد
