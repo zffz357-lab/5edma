@@ -180,11 +180,94 @@ header p {
     border: 0;
     background: #102b46;
     color: white;
-    padding: 14px;
+    padding: 12px;
     border-radius: 13px;
-    font-size: 16px;
-    margin-bottom: 15px;
+    font-size: 15px;
+    margin-bottom: 14px;
     cursor: pointer;
+}
+
+/* شبكة بطاقات المهن */
+.craftsmen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+}
+.craftsman-card {
+    min-width: 0;
+    padding: 13px 11px 12px;
+    margin: 0;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(16,43,70,.07);
+}
+.craftsman-card::before { height: 4px; }
+.craftsman-card h3 {
+    font-size: 15px;
+    line-height: 1.45;
+    margin: 2px 0 7px;
+    overflow-wrap: anywhere;
+}
+.craftsman-card .profession {
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    margin: 0 0 7px;
+}
+.craftsman-card .info {
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 4px 0;
+}
+.card-summary { min-height: 76px; }
+.details-toggle {
+    width: 100%;
+    border: 1px solid #dbe5ef;
+    background: #f5f8fb;
+    color: #102b46;
+    border-radius: 10px;
+    padding: 9px 6px;
+    margin-top: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.card-details {
+    display: none;
+    border-top: 1px solid #e8edf2;
+    margin-top: 10px;
+    padding-top: 9px;
+}
+.craftsman-card.is-expanded { grid-column: 1 / -1; }
+.craftsman-card.is-expanded .card-details { display: block; }
+.craftsman-card .extra-services {
+    padding: 9px;
+    margin: 9px 0 3px;
+}
+.craftsman-card .extra-service-tag {
+    font-size: 11px;
+    padding: 5px 8px;
+}
+.craftsman-card .buttons {
+    gap: 7px;
+    margin-top: 10px;
+}
+.craftsman-card .buttons a {
+    min-height: 38px;
+    padding: 8px 5px;
+    font-size: 13px;
+}
+@media (min-width: 700px) {
+    .container { max-width: 900px; }
+    .craftsmen-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+}
+@media (max-width: 360px) {
+    .craftsmen-grid { gap: 7px; }
+    .craftsman-card { padding: 12px 9px; }
+    .craftsman-card h3 { font-size: 14px; }
 }
 
 </style>
@@ -412,66 +495,83 @@ function showCraftsmen() {
 
     list.innerHTML = `
         <button class="back-button" data-back>← رجوع إلى المهن</button>
-        ${filtered.map(function(person) {
+        <div class="craftsmen-grid">
+        ${filtered.map(function(person, index) {
             const description = person.description || "";
             const parts = description.split(" - ");
             const extra = parts.slice(1).join(" - ");
             const match = extra.match(/(\d+)\s*(?:سنوات|سنة|سنين)/);
             const years = person.extra_data?.experience_years || (match ? Number(match[1]) : 0);
-            const experience = years ? "خبرة " + years + " سنوات" : "";
-            const specialty = person.extra_data?.specialty || extra.split("|")[0].trim();
+            const experience = years ? "خبرة " + years + " سنة" : "";
+            const specialty = person.extra_data?.specialty ||
+                (extra.includes("|") ? extra.split("|")[0].trim() : "");
             const qualification = person.extra_data?.qualification || "";
             const age = person.extra_data?.age || "";
             const phone = cleanPhone(person.phone);
             const whatsapp = toWhatsAppNumber(person.whatsapp || person.phone);
+            const services = getAdditionalServices(person);
 
             return `
-                <div class="card craftsman-card">
-                    <h3>${escapeHTML(person.title)}</h3>
-                    <div class="profession">🛠️ ${escapeHTML(selectedProfession)}</div>
-
-                    ${specialty ? `<div class="info">👨‍🍳 التخصص: ${escapeHTML(specialty)}</div>` : ""}
-
-                    ${person.area ? `
-                        <div class="info">📍 المنطقة التي أستطيع العمل بها: ${escapeHTML(person.area)}</div>
-                    ` : ""}
-
-                    ${experience ? `
-                        <div class="info">💼 ${escapeHTML(experience)}</div>
-                    ` : ""}
-
-                    ${qualification ? `<div class="info">🎓 المؤهل: ${escapeHTML(qualification)}</div>` : ""}
-                    ${age ? `<div class="info">🎂 العمر: ${escapeHTML(age)} سنة</div>` : ""}
-
-                    ${getAdditionalServices(person).length ? `
-                        <div class="extra-services">
-                            <div class="extra-services-title">🧰 خدمات إضافية</div>
-                            <div class="extra-service-tags">
-                                ${getAdditionalServices(person).map(service =>
-                                    `<button type="button" class="extra-service-tag" data-service-search="${escapeHTML(service)}" data-profession="${escapeHTML(selectedProfession)}">${escapeHTML(service)}</button>`
-                                ).join("")}
-                            </div>
-                        </div>
-                    ` : ""}
-
-                    <div class="buttons">
-                        ${phone ? `
-                            <a class="call" href="tel:${escapeHTML(phone)}">📞 اتصال</a>
-                        ` : ""}
-
-                        ${whatsapp ? `
-                            <a class="whatsapp"
-                               href="https://wa.me/${escapeHTML(whatsapp)}"
-                               target="_blank" rel="noopener noreferrer">واتساب</a>
-                        ` : ""}
+                <article class="card craftsman-card" data-craft-card="${index}">
+                    <div class="card-summary">
+                        <h3>${escapeHTML(person.title)}</h3>
+                        <div class="profession">🛠️ ${escapeHTML(selectedProfession)}</div>
+                        ${person.area ? `<div class="info">📍 ${escapeHTML(person.area)}</div>` : ""}
+                        ${experience ? `<div class="info">💼 ${escapeHTML(experience)}</div>` : ""}
                     </div>
-                </div>
+
+                    <button type="button"
+                        class="details-toggle"
+                        data-details-toggle="${index}"
+                        aria-expanded="false">
+                        عرض التفاصيل ＋
+                    </button>
+
+                    <div class="card-details">
+                        ${specialty && normalizeServiceName(specialty) !== normalizeServiceName(selectedProfession)
+                            ? `<div class="info">التخصص: ${escapeHTML(specialty)}</div>` : ""}
+                        ${qualification ? `<div class="info">🎓 المؤهل: ${escapeHTML(qualification)}</div>` : ""}
+                        ${age ? `<div class="info">🎂 العمر: ${escapeHTML(age)} سنة</div>` : ""}
+
+                        ${services.length ? `
+                            <div class="extra-services">
+                                <div class="extra-services-title">🧰 بيشتغل كمان</div>
+                                <div class="extra-service-tags">
+                                    ${services.map(service =>
+                                        `<button type="button"
+                                            class="extra-service-tag"
+                                            data-service-search="${escapeHTML(service)}"
+                                            data-profession="${escapeHTML(selectedProfession)}">${escapeHTML(service)}</button>`
+                                    ).join("")}
+                                </div>
+                            </div>
+                        ` : ""}
+
+                        <div class="buttons">
+                            ${phone ? `<a class="call" href="tel:${escapeHTML(phone)}">📞 اتصال</a>` : ""}
+                            ${whatsapp ? `<a class="whatsapp"
+                                href="https://wa.me/${escapeHTML(whatsapp)}"
+                                target="_blank" rel="noopener noreferrer">واتساب</a>` : ""}
+                        </div>
+                    </div>
+                </article>
             `;
         }).join("")}
+        </div>
     `;
 }
 
 list.addEventListener("click", function(event) {
+    const detailsButton = event.target.closest("[data-details-toggle]");
+    if (detailsButton) {
+        const card = detailsButton.closest("[data-craft-card]");
+        const opening = !card.classList.contains("is-expanded");
+        card.classList.toggle("is-expanded", opening);
+        detailsButton.setAttribute("aria-expanded", String(opening));
+        detailsButton.textContent = opening ? "إخفاء التفاصيل −" : "عرض التفاصيل ＋";
+        return;
+    }
+
     const back = event.target.closest("[data-back]");
     if (back) {
         if (window.location.hash.startsWith("#profession=")) {
