@@ -338,7 +338,7 @@
   }
 
   function showReleaseNotes() {
-    if (isMarriage || isAdmin || isCraftsmen) return;
+    if (isMarriage || isAdmin) return;
     let pending = "";
     let seen = "";
     try {
@@ -476,7 +476,7 @@
     }
 
     controls.appendChild(themeButton);
-    if (!isCraftsmen) controls.appendChild(manualUpdate);
+    controls.appendChild(manualUpdate);
     document.body.appendChild(controls);
 
     const sectionRoutes = [
