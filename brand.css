@@ -311,3 +311,9 @@ body { font-size:15px; }
   font-weight:900!important;
   letter-spacing:4px!important;
 }
+
+
+/* 5EDMA: subtle global typography refinement */
+body {
+  font-size: 14.5px;
+}
