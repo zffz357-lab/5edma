@@ -524,3 +524,230 @@ body:has(#appRatingBox) footer{
   }
 }
 
+
+/* 5EDMA — compact card layout inspired by craftsmen section */
+
+/* سوق المستعمل والجديد */
+body:has(#ads) .top h1{
+  font-size:21px!important;
+  margin:10px 0 7px!important;
+}
+body:has(#ads) .top p{
+  font-size:12px!important;
+  line-height:1.7!important;
+}
+body:has(#ads) main{
+  max-width:920px!important;
+  padding:0 12px!important;
+}
+body:has(#ads) .ads{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+body:has(#ads) .ad{
+  min-width:0!important;
+  border-radius:15px!important;
+}
+body:has(#ads) .ad img{
+  height:115px!important;
+}
+body:has(#ads) .adbody{
+  padding:10px!important;
+}
+body:has(#ads) .ad h3{
+  font-size:14px!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+}
+body:has(#ads) .price{
+  font-size:14px!important;
+}
+body:has(#ads) .meta{
+  font-size:10.5px!important;
+  line-height:1.6!important;
+}
+body:has(#ads) .tag{
+  font-size:10px!important;
+  padding:4px 7px!important;
+}
+body:has(#ads) .adbuttons{
+  gap:5px!important;
+}
+body:has(#ads) .adbuttons button{
+  min-width:0!important;
+  padding:8px 4px!important;
+  font-size:10px!important;
+}
+
+/* خدمات التوصيل */
+body:has(.tabs) header h1{
+  font-size:21px!important;
+}
+body:has(.tabs) header p{
+  font-size:12px!important;
+}
+body:has(.tabs) .wrap{
+  padding:12px!important;
+}
+body:has(.tabs) .cards{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+body:has(.tabs) .person{
+  min-width:0!important;
+  padding:12px 10px!important;
+  border-radius:15px!important;
+}
+body:has(.tabs) .person h3{
+  font-size:14px!important;
+  line-height:1.5!important;
+  margin:6px 0 8px!important;
+  overflow-wrap:anywhere!important;
+}
+body:has(.tabs) .person .info{
+  font-size:11px!important;
+  line-height:1.65!important;
+}
+body:has(.tabs) .person .tag,
+body:has(.tabs) .person .availability{
+  font-size:10px!important;
+  padding:4px 7px!important;
+}
+body:has(.tabs) .person button{
+  padding:9px 5px!important;
+  font-size:11px!important;
+  margin-top:9px!important;
+}
+body:has(.tabs) .tabs{
+  gap:6px!important;
+}
+body:has(.tabs) .tabs button{
+  font-size:12px!important;
+  padding:10px 3px!important;
+}
+
+/* فاعلين الخير */
+body:has(.gd-cases) .gd-header{
+  padding:23px 14px 37px!important;
+}
+body:has(.gd-cases) .gd-header h1{
+  font-size:22px!important;
+}
+body:has(.gd-cases) .gd-header p{
+  font-size:12px!important;
+  line-height:1.7!important;
+}
+body:has(.gd-cases) .gd-wrap{
+  padding-left:11px!important;
+  padding-right:11px!important;
+}
+body:has(.gd-cases) .gd-intro,
+body:has(.gd-cases) .gd-section,
+body:has(.gd-cases) .gd-campaigns,
+body:has(.gd-cases) .gd-fund{
+  padding:14px!important;
+  border-radius:16px!important;
+}
+body:has(.gd-cases) .gd-intro h2,
+body:has(.gd-cases) .gd-section h2,
+body:has(.gd-cases) .gd-campaigns h2{
+  font-size:18px!important;
+}
+body:has(.gd-cases) .gd-cases{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+body:has(.gd-cases) .gd-case{
+  min-width:0!important;
+  border-radius:14px!important;
+}
+body:has(.gd-cases) .gd-case img{
+  height:110px!important;
+}
+body:has(.gd-cases) .gd-case-body{
+  padding:9px!important;
+}
+body:has(.gd-cases) .gd-case h3{
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+body:has(.gd-cases) .gd-case p{
+  font-size:11px!important;
+  line-height:1.6!important;
+}
+body:has(.gd-cases) .gd-tag{
+  font-size:10px!important;
+  padding:3px 7px!important;
+}
+body:has(.gd-cases) .gd-case-actions{
+  gap:5px!important;
+}
+body:has(.gd-cases) .gd-case-actions button,
+body:has(.gd-cases) .gd-case-actions a{
+  font-size:10px!important;
+  padding:7px 8px!important;
+}
+body:has(.gd-cases) .gd-filters button{
+  font-size:11px!important;
+  padding:7px 10px!important;
+}
+body:has(.gd-cases) .gd-campaign-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+body:has(.gd-cases) .gd-campaign-grid article{
+  padding:10px!important;
+}
+
+/* عالم الألعاب */
+body:has(.game-card) .container{
+  max-width:900px!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+body:has(.game-card) .section-title{
+  grid-column:1/-1!important;
+  margin:8px 0!important;
+}
+body:has(.game-card) .game-card{
+  min-width:0!important;
+  padding:12px!important;
+  margin:0!important;
+  gap:10px!important;
+  border-radius:16px!important;
+}
+body:has(.game-card) .game-icon{
+  width:52px!important;
+  height:52px!important;
+  min-width:52px!important;
+  font-size:29px!important;
+  border-radius:13px!important;
+}
+body:has(.game-card) .game-info h3{
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+body:has(.game-card) .game-info p{
+  font-size:11px!important;
+  line-height:1.55!important;
+}
+body:has(.game-card) .game-card .badge{
+  font-size:10px!important;
+  padding:4px 7px!important;
+}
+body:has(.game-card) .arrow{
+  font-size:20px!important;
+}
+
+@media(max-width:360px){
+  body:has(#ads) .adbody{padding:8px!important}
+  body:has(.tabs) .person{padding:10px 8px!important}
+  body:has(.game-card) .game-card{padding:9px!important;gap:7px!important}
+  body:has(.game-card) .game-icon{
+    width:44px!important;height:44px!important;min-width:44px!important;
+    font-size:25px!important;
+  }
+}
