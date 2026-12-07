@@ -254,7 +254,9 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
           <button onclick="loadMarketAdmin('rejected')">المرفوضة</button>
           <button onclick="loadMarketAdmin('sold')">تم البيع</button>
         </div>
-        <div id="marketAdminList">اختر حالة لعرض الإعلانات.</div>
+        <input id="marketSearch" placeholder="🔎 بحث بعنوان الإعلان أو الوصف أو الموقع" oninput="adminFilterList('market')" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccd5df;border-radius:9px;margin:8px 0">
+<p id="marketCount" style="font-size:13px;color:#475569"></p>
+<div id="marketAdminList">اختر حالة لعرض الإعلانات.</div>
       </div>
     </section>
 
@@ -285,8 +287,28 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
  </div>
 </div>
 
-<h3>طلبات الحالات</h3><div id="gdAdminCases">جاري التحميل…</div>
-<h3>تأكيدات المساعدة</h3><div id="gdAdminContributions">جاري التحميل…</div>
+<h3>طلبات الحالات وإدارتها</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0">
+ <input id="gdCaseSearch" placeholder="🔎 بحث بالاسم أو المنطقة أو رقم التواصل" oninput="adminFilterList('gdCases')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px;min-width:0">
+ <select id="gdPublishFilter" onchange="adminFilterList('gdCases')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px">
+  <option value="">كل حالات النشر</option><option value="pending">بانتظار المراجعة</option><option value="approved">منشورة</option><option value="rejected">مرفوضة</option>
+ </select>
+ <select id="gdProgressFilter" onchange="adminFilterList('gdCases')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px">
+  <option value="">كل حالات المساعدة</option><option value="open">مفتوحة</option><option value="in_progress">قيد المتابعة</option><option value="completed">مكتملة</option>
+ </select>
+</div>
+<p id="gdCaseCount" style="font-size:13px;color:#475569"></p>
+<div id="gdAdminCases">جاري التحميل…</div>
+<h3>تأكيدات المساعدة ومراجعتها</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0">
+ <input id="gdContributionSearch" placeholder="🔎 بحث برقم الحالة أو التأكيد" oninput="adminFilterList('gdContributions')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px;min-width:0">
+ <select id="gdContributionFilter" onchange="adminFilterList('gdContributions')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px">
+  <option value="">كل التأكيدات</option><option value="pending">بانتظار المراجعة</option><option value="approved">معتمدة</option><option value="rejected">مرفوضة</option>
+ </select>
+</div>
+<p id="gdContributionCount" style="font-size:13px;color:#475569"></p>
+<div id="gdAdminContributions">جاري التحميل…</div><div id="gdAdminCases">جاري التحميل…</div>
+
 </section>
 
 <section id="deliveryAdminSection" class="section" style="display:none;margin-top:18px">
@@ -310,6 +332,16 @@ auto;background:white;padding:25px;border-radius:15px;text-align:center">
   <button onclick="deliveryClear()" style="background:#64748b">تفريغ النموذج</button>
  </div>
  <h3 style="margin-top:22px">البطاقات الحالية</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0">
+ <input id="deliverySearch" placeholder="🔎 بحث بالاسم أو المنطقة أو الهاتف" oninput="adminFilterList('delivery')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px;min-width:0">
+ <select id="deliveryCategoryFilter" onchange="adminFilterList('delivery')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px">
+  <option value="">كل الخدمات</option><option value="delivery">توصيل</option><option value="taxi">تاكسي</option><option value="suzuki">سوزوكي</option>
+ </select>
+ <select id="deliveryActiveFilter" onchange="adminFilterList('delivery')" style="padding:11px;border:1px solid #ccd5df;border-radius:9px">
+  <option value="">الكل</option><option value="true">المنشورة فقط</option><option value="false">المخفية فقط</option>
+ </select>
+</div>
+<p id="deliveryCount" style="font-size:13px;color:#475569"></p>
  <div id="deliveryAdminList">جاري التحميل...</div>
 </section>
 
@@ -426,7 +458,7 @@ async function loadMarketAdmin(status){
  if(error){box.textContent='تعذر التحميل: '+error.message;return;}
  if(!data.length){box.textContent='لا توجد إعلانات في هذه الحالة.';return;}
  box.innerHTML=data.map(a=>`
- <article style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin:10px 0">
+ <article data-admin-item="market" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin:10px 0">
  ${a.images?.[0]?`<img src="${a.images[0]}" style="width:100%;max-height:180px;object-fit:cover;border-radius:9px">`:''}
  <h3>${marketEsc(a.title)}</h3><p>${marketEsc(a.description)}</p>
  <p>السعر: ${Number(a.price).toLocaleString()} ${marketEsc(a.currency)} · ${marketEsc(a.condition==='new'?'جديد':'مستعمل')}</p>
@@ -662,7 +694,7 @@ async function deliveryLoad(){
  const {data,error}=await supabaseClient.from('delivery_people').select('*').order('created_at',{ascending:false});
  if(error){box.textContent='خطأ: '+error.message;return}
  if(!data.length){box.textContent='لا توجد بطاقات بعد.';return}
- box.innerHTML=data.map(p=>`<article style="background:#f8fafc;border:1px solid #ddd;padding:12px;border-radius:10px;margin:9px 0">
+ box.innerHTML=data.map(p=>`<article data-admin-item="delivery" data-category="${p.category}" data-active="${!!p.active}" style="background:#f8fafc;border:1px solid #ddd;padding:12px;border-radius:10px;margin:9px 0">
  <b>${marketEsc(p.name)}</b> · ${p.category==='delivery'?'توصيل':p.category==='taxi'?'تاكسي':'سوزوكي'}
  <p>${marketEsc(p.area||'')} · ${marketEsc(p.phone)} · ${p.active?'منشور':'مخفي'}</p>
  <button onclick="deliveryEdit('${p.id}')">تعديل</button>
@@ -798,7 +830,7 @@ async function gdAdminLoadCases(){
  box.innerHTML=data.map(c=>{
  const priv=privateMap[c.id]||{};
  return `
- <article style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0">
+ <article data-admin-item="gdCases" data-publish="${gdAdminEsc(c.status||"")}" data-progress="${gdAdminEsc(c.case_status||"open")}" style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0">
  <b>${gdAdminEsc(c.display_name)}</b> · ${gdAdminEsc(c.category)} · ${gdAdminEsc(c.area)}
  <p>${gdAdminEsc(c.need)}</p><p>${gdAdminEsc(c.summary)}</p>
  <p>التواصل الخاص: ${gdAdminEsc(priv.contact_name||'غير متوفر')} – ${gdAdminEsc(priv.contact_phone||'غير متوفر')}</p>
@@ -849,7 +881,7 @@ async function gdAdminLoadContributions(){
  if(error){box.textContent=error.message;return;}
  if(!data.length){box.textContent='لا توجد تأكيدات.';return;}
  box.innerHTML=data.map(x=>`
- <div style="border-bottom:1px solid #ddd;padding:10px">
+ <div data-admin-item="gdContributions" data-status="${gdAdminEsc(x.status||"")}" style="border-bottom:1px solid #ddd;padding:10px">
  الحالة: ${x.case_id} · ${x.status}
  <button onclick="gdAdminContribution('${x.id}','approved')">اعتماد</button>
  <button style="background:#a52a2a" onclick="gdAdminContribution('${x.id}','rejected')">رفض</button>
@@ -909,6 +941,45 @@ async function loadAdminOverview(){
   const failed=results.filter(x=>x.error).length;
   updated.textContent="آخر تحديث: "+new Date().toLocaleString("ar")+" · "+
     (failed?"تعذر تحميل "+failed+" من الإحصائيات؛ تحقق من صلاحيات الجداول.":"تم تحميل الإحصائيات بنجاح.");
+}
+</script>
+
+
+<script>
+function adminFilterList(type){
+ const config={
+  gdCases:{
+   box:'gdAdminCases',search:'gdCaseSearch',count:'gdCaseCount',
+   filters:[['gdPublishFilter','publish'],['gdProgressFilter','progress']]
+  },
+  gdContributions:{
+   box:'gdAdminContributions',search:'gdContributionSearch',count:'gdContributionCount',
+   filters:[['gdContributionFilter','status']]
+  },
+  delivery:{
+   box:'deliveryAdminList',search:'deliverySearch',count:'deliveryCount',
+   filters:[['deliveryCategoryFilter','category'],['deliveryActiveFilter','active']]
+  },
+  market:{
+   box:'marketAdminList',search:'marketSearch',count:'marketCount',filters:[]
+  }
+ };
+ const c=config[type];if(!c)return;
+ const box=document.getElementById(c.box);if(!box)return;
+ const term=(document.getElementById(c.search)?.value||'').trim().toLocaleLowerCase();
+ const filters=c.filters.map(([id,key])=>[key,document.getElementById(id)?.value||'']);
+ const items=[...box.querySelectorAll('[data-admin-item="'+type+'"]')];
+ let shown=0;
+ items.forEach(item=>{
+  const hay=item.innerText.toLocaleLowerCase();
+  const matchesText=!term||hay.includes(term);
+  const matchesFilters=filters.every(([key,value])=>!value||item.dataset[key]===value);
+  const visible=matchesText&&matchesFilters;
+  item.style.display=visible?'':'none';
+  if(visible)shown++;
+ });
+ const count=document.getElementById(c.count);
+ if(count)count.textContent='عدد العناصر المعروضة: '+shown+' من أصل '+items.length;
 }
 </script>
 
