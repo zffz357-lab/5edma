@@ -1,10 +1,12 @@
 const SB_URL="https://mankbdsgolwabyjlhgbq.supabase.co";
 const SB_KEY="sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q";
 const db=window.supabase.createClient(SB_URL,SB_KEY);
+window.marketDB=db;
 const $=id=>document.getElementById(id);
 let visitorKey=localStorage.getItem("market_visitor_key");
 if(!visitorKey){visitorKey=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem("market_visitor_key",visitorKey);}
 const hashKey=visitorKey;
+window.marketGuestKey=visitorKey;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rpc=(name,args)=>db.rpc(name,args);
 $("showAdd").onclick=()=>{$("addPanel").classList.toggle("hidden");$("minePanel").classList.add("hidden");window.scrollTo({top:$("addPanel").offsetTop-10,behavior:"smooth"});};
@@ -59,13 +61,13 @@ $("adForm").onsubmit=async e=>{
    p_phone:$("phone").value,p_images:images};
   const {data,error}=await rpc("market_submit_ad",args);if(error)throw error;
   localStorage.setItem("market_visitor_key",visitorKey);
-  msg.innerHTML="تم استلام إعلانك وهو الآن بانتظار موافقة الإدارة.<br>رمز الاسترجاع الخاص بك:<br><b>"+esc(visitorKey)+"</b><br>احتفظ به بمكان آمن ولا تشاركه مع أحد.";
+  msg.textContent="تم استلام إعلانك وهو الآن بانتظار موافقة الإدارة. يمكنك طلب حساب دائم من زر إعلاناتي ورسائلي.";
   $("adForm").reset();
  }catch(err){msg.textContent="تعذر الإرسال: "+err.message;}
  finally{btn.disabled=false;}
 };
 async function loadAds(){
- const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status").in("status",["approved","sold"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
+ const {data,error}=await db.from("marketplace_ads").select("id,title,description,condition,price,currency,location,advertiser_type,business_name,images,created_at,status,owner_verified").in("status",["approved","sold"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
  if(error){$("ads").innerHTML='<p class="empty">تعذر تحميل الإعلانات حالياً.</p>';return;}
  renderAds(data||[]);
 }
@@ -76,7 +78,7 @@ function renderAds(rows){
  $("ads").innerHTML=rows.map(a=>`<article class="ad">
  ${a.images?.[0]?`<img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">`:'<div style="height:175px;display:grid;place-items:center;background:#e8edf2;font-size:45px">📦</div>'}
  <div class="adbody"><span class="tag ${a.condition==='used'?'used':''}">${a.condition==='new'?'جديد':'مستعمل'}</span>
- <h3>${esc(a.title)}</h3><div class="price">${Number(a.price).toLocaleString("en-US")} ${esc(a.currency)}</div>
+ <h3>${esc(a.title)} ${a.owner_verified?'<span class="market-verified-badge">✓ حساب موثّق</span>':''}</h3><div class="price">${Number(a.price).toLocaleString("en-US")} ${esc(a.currency)}</div>
  <div class="meta">📍 ${esc(a.location)} ${a.business_name?' · '+esc(a.business_name):''}</div>
  <p class="meta">${esc(a.description.slice(0,110))}${a.description.length>110?'…':''}</p>
  <div class="adbuttons"><button onclick="contactSeller('${a.id}')">تواصل مع البائع</button><button class="secondary" onclick="likeAd('${a.id}')">♡ إعجاب</button></div>

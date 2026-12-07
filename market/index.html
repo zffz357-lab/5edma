@@ -25,7 +25,7 @@
 </div>
 <section id="addPanel" class="panel hidden">
 <h2>إضافة إعلان جديد</h2>
-<p class="hint">سيظهر إعلانك بعد موافقة الإدارة. احتفظ برمز الاسترجاع الذي سيظهر لك بعد الإرسال.</p>
+<p class="hint">سيظهر إعلانك بعد موافقة الإدارة.</p>
 <form id="adForm">
 <label>صور المنتج (حتى 8 صور، الأولى هي الغلاف)</label>
 <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -44,7 +44,7 @@
 <p id="formMessage" class="hint"></p>
 </form>
 </section>
-<section id="minePanel" class="panel hidden"><h2>إعلاناتي</h2><p class="hint">أدخل رمز الاسترجاع للوصول إلى إعلاناتك ورسائلك من هذا الجهاز أو جهاز آخر.</p>
+<section id="minePanel" class="panel hidden"><h2>إعلاناتي</h2><p class="hint">إدارة إعلاناتك وطلب حساب دائم.</p>
 <input id="recoveryInput" placeholder="رمز الاسترجاع">
 <button id="loadMine">عرض إعلاناتي</button><div id="mineList"></div>
 </section>
@@ -53,10 +53,11 @@
 <select id="filterCondition"><option value="">كل الحالات</option><option value="new">جديد</option><option value="used">مستعمل</option></select>
 </div>
 <div id="ads" class="ads"><p class="hint">جاري تحميل الإعلانات...</p></div>
-<p class="future">قريباً: حسابات موثّقة لأصحاب المحلات والمسوقين الدائمين لنشر وإدارة إعلاناتهم بسهولة.</p>
+<p class="future">الحسابات الدائمة متاحة بطلب من الإدارة وبعد الموافقة.</p>
 </main>
 <footer>شركة خدمة | 5EDMA</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/app.js"></script>
+<script src="js/accounts.js"></script>
 <script src="../brand-update.js" defer></script>
 </body></html>
