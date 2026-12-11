@@ -457,7 +457,7 @@ async function renderCinema3D(snap){
    const rim=new T.Mesh(new T.TorusGeometry(2.02,.07,10,48),new T.MeshStandardMaterial({color:0xc69b5c,metalness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=.97;scene.add(rim);
    const glow=new T.PointLight(0xffc56f,1.3,5);glow.position.set(0,1.7,0);scene.add(glow);
    cinema3DState={T,scene,camera,renderer,avatars:new Map(),raf:0};
-   const animate=()=>{if(!cinema3DState)return;cinema3DState.raf=requestAnimationFrame(animate);const now=performance.now()/1000;cinema3DState.avatars.forEach(a=>{a.group.position.y=.025*Math.sin(now*1.4+a.phase);a.arms.forEach((arm,k)=>{const cover=a.coverEyes;arm.rotation.x+=((cover?-.92:0)-arm.rotation.x)*.08;arm.rotation.z+=((cover?(k===0?-.35:.35):0)-arm.rotation.z)*.08;});a.lids?.forEach(l=>{l.position.y+=((a.coverEyes?1.94:2.08)-l.position.y)*.12});});cinema3DState.renderer.render(cinema3DState.scene,cinema3DState.camera)};
+   const animate=()=>{if(!cinema3DState)return;cinema3DState.raf=requestAnimationFrame(animate);const now=performance.now()/1000;cinema3DState.avatars.forEach(a=>{a.group.position.y=.025*Math.sin(now*1.4+a.phase);a.arms.forEach((arm,k)=>{const cover=a.coverEyes;arm.rotation.x+=((cover?-.92:0)-arm.rotation.x)*.08;arm.rotation.z+=((cover?2.15:0)-arm.rotation.z)*.08;});a.lids?.forEach(l=>{l.position.y+=((a.coverEyes?1.94:2.08)-l.position.y)*.12});});cinema3DState.renderer.render(cinema3DState.scene,cinema3DState.camera)};
    animate();
    const resize=()=>{if(!cinema3DState)return;const w=Math.max(240,root.clientWidth),h=Math.max(180,root.clientHeight);cinema3DState.camera.aspect=w/h;cinema3DState.camera.updateProjectionMatrix();cinema3DState.renderer.setSize(w,h,false)};
    cinema3DState.resize=resize;resize();
