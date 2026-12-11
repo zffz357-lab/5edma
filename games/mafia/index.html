@@ -243,7 +243,7 @@ function renderTable(snap){
    if(error)throw error;
    if(data?.error)throw new Error(data.error);
    await rpc('mafia_advance_turn',{p_room_id:roomId});
-   note('gameMessage','🤖 '+(data.player||speaker.name)+': '+data.speech);
+   note('gameMessage','🤖 '+(data.player||speaker.name)+' · مستوى التطور '+(data.learning_level||1)+'/100: '+data.speech);
    await loadGame();
   }catch(e){note('gameMessage','تعذّر تشغيل عقل البوت: '+(e.message||'خطأ غير معروف'))}
   finally{brainBtn.disabled=false;brainBtn.textContent='🤖 خلّي البوت يحكي'}
