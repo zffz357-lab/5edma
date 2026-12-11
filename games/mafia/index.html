@@ -427,6 +427,8 @@ function renderTable(snap){
    const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id}});
    if(error)throw error;
    if(data?.error)throw new Error(data.error);
+   note('gameMessage','🤖 '+(data.player||speaker.name)+' يفكر ويراجع الكلام السابق…');
+   await new Promise(resolve=>setTimeout(resolve,5200));
    await rpc('mafia_advance_turn',{p_room_id:roomId});
    note('gameMessage','🤖 '+(data.player||speaker.name)+' · خبرة البوت '+(data.learning_level||1)+'/100: '+data.speech);
    await loadGame();
