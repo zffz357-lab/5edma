@@ -115,7 +115,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 <section class="panel" id="gamePanel">
  <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><div id="tableScene" class="table-scene majlis"><div class="scene-caption">مجلس المافيا · كل لاعب في مقعده</div><div class="round-table"><div><span class="table-center-icon">☕</span><span class="table-center-label">مجلس خدمة</span></div></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
  <div class="playerslist" id="gamePlayers"></div>
- <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
+ <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="brainSpeakBtn" hidden>🤖 خلّي البوت يحكي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
  <h2 style="margin-top:15px">دردشة الغرفة</h2><div class="chatbox" id="chatBox"></div><div class="chatrow"><input id="chatInput" type="text" maxlength="700" placeholder="اكتب تبريرك أو اتهامك"><button class="smallbtn" id="sendMessageBtn">إرسال</button></div>
  <h2 style="margin-top:15px">التصويت والاتهامات</h2><p class="muted">كل لاعب يختار شخصاً واحداً. عند إعلان النتيجة، إذا حصل لاعب على أغلبية الأصوات ينكشف كرتُه ويخرج من الجلسة.</p><div class="votegrid" id="voteGrid"></div><div id="voteTally" class="vote-tally"></div><button class="primary" id="resolveVotesBtn" hidden style="margin-top:10px">إعلان نتيجة التصويت وكشف الكرت</button><div class="note" id="gameMessage"></div>
@@ -234,6 +234,20 @@ function renderTable(snap){
   });
  }
  $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day';
+ const brainBtn=$('brainSpeakBtn');
+ brainBtn.hidden=!(roomHost&&speaker&&speaker.alive&&speaker.is_bot&&snap.room.phase==='day');
+ brainBtn.onclick=async()=>{
+  brainBtn.disabled=true;brainBtn.textContent='يفكر الآن…';
+  try{
+   const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   await rpc('mafia_advance_turn',{p_room_id:roomId});
+   note('gameMessage','🤖 '+(data.player||speaker.name)+': '+data.speech);
+   await loadGame();
+  }catch(e){note('gameMessage','تعذّر تشغيل عقل البوت: '+(e.message||'خطأ غير معروف'))}
+  finally{brainBtn.disabled=false;brainBtn.textContent='🤖 خلّي البوت يحكي'}
+ };
  $('mayorRevealBtn').hidden=!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
  $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting';
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
