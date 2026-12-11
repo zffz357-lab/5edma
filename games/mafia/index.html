@@ -2,66 +2,89 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171923">
 <title>مافيا أونلاين | خدمة</title>
 <link rel="stylesheet" href="../../brand.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#10131d;color:#f7f7fb;min-height:100vh}
-.hero{padding:34px 18px 28px;text-align:center;background:radial-gradient(circle at 50% 0,#63313b 0,#25202c 42%,#171923 78%);border-radius:0 0 30px 30px}
-.logo{font-size:21px;font-weight:bold;color:#f3b34c}
-.symbol{font-size:58px;margin:20px 0 8px}
-h1{font-size:30px;margin:8px 0;color:#fff}
-.hero p{max-width:440px;margin:0 auto;color:#d5d0d8;line-height:1.8;font-size:14px}
-.wrap{width:min(100% - 32px,520px);margin:22px auto 40px}
-.panel{background:#1d202c;border:1px solid #393342;border-radius:22px;padding:20px;box-shadow:0 12px 35px #0005}
-.panel h2{font-size:19px;margin:0 0 8px}
-.muted{color:#b7b4c0;font-size:13px;line-height:1.8;margin:0}
-.actions{display:grid;gap:11px;margin-top:19px}
-button,a.btn{font-family:inherit;border:0;border-radius:14px;padding:15px 16px;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}
-.primary{background:linear-gradient(135deg,#d9a34b,#f0c978);color:#211a17}
-.secondary{background:#292b38;border:1px solid #514858!important;color:#f5e9d4}
-.note{display:none;margin-top:15px;padding:13px;border-radius:12px;background:#292b38;color:#e7d9c6;font-size:13px;line-height:1.8}
-.note.show{display:block}
-.pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
-.pill{font-size:11px;color:#e6d6c0;border:1px solid #62505a;border-radius:30px;padding:7px 11px;background:#28232e}
-.back{display:block;text-align:center;color:#d9b36c;text-decoration:none;margin:20px 0;font-size:14px}
-footer{text-align:center;color:#85818e;font-size:12px;padding:18px}
+*{box-sizing:border-box}body{margin:0;background:#10131d;color:#f7f4f0;font-family:Arial,sans-serif;min-height:100vh}
+.hero{padding:27px 16px 24px;text-align:center;background:radial-gradient(circle at 50% 0,#63313b,#25202c 55%,#171923);border-radius:0 0 28px 28px}
+.logo{font-size:20px;font-weight:bold;color:#f3b34c}.symbol{font-size:48px;margin:15px 0 5px}h1{font-size:27px;margin:6px 0 8px}.hero p{max-width:460px;margin:auto;color:#d5d0d8;line-height:1.8;font-size:13px}
+.wrap{width:min(100% - 26px,560px);margin:18px auto 35px}.panel{background:#1d202c;border:1px solid #393342;border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 10px 28px #0003}
+h2{font-size:18px;margin:0 0 7px}.muted{color:#b7b4c0;font-size:13px;line-height:1.8;margin:0 0 14px}
+button,select{font:inherit}.primary,.secondary,.smallbtn{border:0;border-radius:13px;padding:13px 15px;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(135deg,#d9a34b,#f0c978);color:#211a17;width:100%}.secondary{background:#292b38;border:1px solid #514858;color:#f5e9d4;width:100%}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #353442}.rowline:last-child{border-bottom:0}.rowline label{font-size:14px;font-weight:bold}.rowline small{display:block;color:#aaa6b2;font-size:11px;margin-top:4px}
+select{background:#292b38;color:#fff;border:1px solid #514858;border-radius:11px;padding:10px 12px;min-width:105px}
+.count{display:flex;align-items:center;gap:10px}.count button{width:34px;height:34px;border-radius:10px;border:1px solid #5b5260;background:#302c39;color:#f7d99d;font-size:20px}.count output{min-width:20px;text-align:center;font-weight:bold;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.role{background:#252633;border:1px solid #403b49;border-radius:14px;padding:12px}.rolehead{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px}.rolehead span{font-size:22px}.role .count{justify-content:space-between;margin-top:10px}.role .count button{width:30px;height:30px}
+.hint{background:#292b38;color:#e7d9c6;border-radius:12px;padding:11px;font-size:12px;line-height:1.8;margin-top:12px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #353442;font-size:13px}.switchrow:last-child{border:0}
+.result{display:none;margin-top:13px;background:#151822;border:1px solid #554653;border-radius:14px;padding:13px}.result.show{display:block}.result ul{margin:8px 0 0;padding-right:20px;line-height:1.9;font-size:13px;color:#eee}.warn{color:#ffcb8d;font-size:12px;line-height:1.7;margin-top:10px}
+.back{display:block;text-align:center;color:#d9b36c;text-decoration:none;margin:19px 0;font-size:14px}footer{text-align:center;color:#85818e;font-size:12px;padding:15px}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.panel{padding:14px}}
 </style>
 </head>
 <body>
 <header class="hero">
- <div class="logo brand-word">خدمة <span>5EDMA</span></div>
- <div class="symbol">🕵️</div>
+ <div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div>
  <h1>مافيا أونلاين</h1>
- <p>اجمع أصحابك، ادخلوا نفس الغرفة، واكتشفوا مين المافيا! لعبة جماعية نأسسها سوا على قواعدك.</p>
- <div class="pills"><span class="pill">🌐 لعب عبر الإنترنت</span><span class="pill">👥 مع الأصدقاء</span><span class="pill">🎭 أدوار سرّية</span></div>
+ <p>جهّز لعبتك بالطريقة اللي بتحبها. كل الإعدادات بالضغط، والضيف يقدر يلعب بدون تسجيل.</p>
 </header>
 <main class="wrap">
- <section class="panel">
-  <h2>كيف بتحب تفوت؟</h2>
-  <p class="muted">ما في تسجيل إجباري. فيك تتابع كزائر، أو تستخدم حساب خدمة إذا حابب.</p>
-  <div class="actions">
-   <button class="primary" id="guestBtn" type="button">الدخول كزائر</button>
-   <button class="secondary" id="accountBtn" type="button">الدخول بحساب خدمة (اختياري)</button>
-  </div>
-  <div class="note" id="guestNote" role="status">أهلاً فيك! الدخول كزائر هو الخيار الافتراضي. رح نحدد سوا طريقة إنشاء الغرف والانضمام إلها وقواعد اللعب قبل تشغيل الجولات.</div>
-  <div class="note" id="accountNote" role="status">استخدام حساب خدمة اختياري بالكامل. ربط تسجيل الدخول الحالي رح نحدده بالمرحلة التالية، وما رح نغيّر تسجيل الدخول أو تجربة زوار باقي أقسام خدمة.</div>
- </section>
- <a class="back" href="../index.html">‹ العودة إلى عالم الألعاب</a>
+<section class="panel">
+ <h2>1 ـ عدد اللاعبين</h2>
+ <p class="muted">اختار أي عدد من 6 إلى 50 لاعباً، واحداً واحداً.</p>
+ <div class="rowline"><div><label for="players">عدد اللاعبين</label><small>من 6 حتى 50 لاعب</small></div><select id="players"></select></div>
+ <div class="rowline"><div><label for="mafia">عدد المافيا</label><small>أنت بتحدد العدد بنفسك</small></div><select id="mafia"></select></div>
+</section>
+<section class="panel">
+ <h2>2 ـ اختار كروت اللعبة</h2>
+ <p class="muted">الكروت الأساسية جاهزة أمامك. زيد أو نقص كل كرت من الأزرار، والباقي بيتعبّى مواطنين تلقائياً.</p>
+ <div class="grid" id="roles">
+  <div class="role" data-role="الشيخ"><div class="rolehead"><span>🧓</span> الشيخ</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص الشيخ">−</button><output>1</output><button type="button" data-step="1" aria-label="زيادة الشيخ">+</button></div></div>
+  <div class="role" data-role="البنت"><div class="rolehead"><span>🛡️</span> البنت</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص البنت">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة البنت">+</button></div></div>
+  <div class="role" data-role="القناص"><div class="rolehead"><span>🎯</span> القناص</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص القناص">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة القناص">+</button></div></div>
+  <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص العمدة">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة العمدة">+</button></div></div>
+  <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص الولاد">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة الولاد">+</button></div></div>
+ </div>
+ <div class="hint">كرت الشيخ يبدأ مضافاً تلقائياً. فيك تلغيه أو تزيد عدد الكروت الأخرى. المافيا إلها عدد مستقل من الخيار الموجود فوق.</div>
+</section>
+<section class="panel">
+ <h2>3 ـ إعداد قدرة الشيخ</h2>
+ <div class="switchrow"><label for="sheikhMode">متى يحق للشيخ يسأل؟</label><select id="sheikhMode"><option value="كل جولة">كل جولة</option><option value="مرة واحدة باللعبة">مرة واحدة باللعبة</option></select></div>
+ <p class="muted" style="margin:10px 0 0">ثبتنا مبدئياً إن البنت بتحمي، والمافيا بتختار بالليل. تفاصيل القناص والعمدة والولاد وآلية السؤال رح نضبطها حسب شرحك.</p>
+</section>
+<section class="panel">
+ <h2>4 ـ مراجعة وتوزيع الكروت</h2>
+ <p class="muted">التوزيع عشوائي بعد خلط الكروت. إذا بقيت أماكن فاضية، بتنضاف كروت مواطن تلقائياً.</p>
+ <button class="primary" id="shuffleBtn" type="button">🎴 خلط الكروت وتجربة التوزيع</button>
+ <div class="result" id="result" aria-live="polite"></div>
+ <p class="warn">تنبيه: هذه حالياً شاشة إعداد وتجربة توزيع محلية فقط؛ لم يتم إنشاء غرفة أونلاين أو توزيع أدوار سرّي بين اللاعبين بعد. سنوصلها بالغرف المشتركة ومحرك اللعب الآمن في مرحلة الربط.</p>
+</section>
+<a class="back" href="../index.html">‹ العودة إلى عالم الألعاب</a>
 </main>
 <footer>شركة خدمة | 5EDMA ❤️</footer>
 <script src="../../brand-update.js" defer></script>
 <script>
 (function(){
- const guest=document.getElementById('guestNote');
- const account=document.getElementById('accountNote');
- document.getElementById('guestBtn').addEventListener('click',function(){
-  guest.classList.add('show');account.classList.remove('show');
- });
- document.getElementById('accountBtn').addEventListener('click',function(){
-  account.classList.add('show');guest.classList.remove('show');
+ const players=document.getElementById('players'), mafia=document.getElementById('mafia');
+ for(let n=6;n<=50;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' لاعب';players.appendChild(o)}
+ players.value='6';
+ function refreshMafia(){const old=Number(mafia.value)||1;mafia.innerHTML='';const max=Math.max(1,Math.floor(Number(players.value)/2)-1);for(let n=1;n<=max;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' مافيا';mafia.appendChild(o)}mafia.value=String(Math.min(old,max))}
+ players.addEventListener('change',refreshMafia);refreshMafia();
+ document.querySelectorAll('.role').forEach(card=>{card.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{const out=card.querySelector('output');const next=Math.max(0,Math.min( Number(players.value),Number(out.textContent)+Number(btn.dataset.step)));out.textContent=next;document.getElementById('result').classList.remove('show')}))});
+ function randomize(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ document.getElementById('shuffleBtn').addEventListener('click',()=>{
+  const total=Number(players.value), mafiaCount=Number(mafia.value);
+  const cards=Array(mafiaCount).fill('مافيا');let special=0;
+  document.querySelectorAll('.role').forEach(card=>{const count=Number(card.querySelector('output').textContent);special+=count;for(let i=0;i<count;i++)cards.push(card.dataset.role)});
+  const box=document.getElementById('result');
+  if(cards.length>total){box.innerHTML='<strong>عدد الكروت أكبر من عدد اللاعبين!</strong><p class="muted">خفّف بعض الكروت أو زيد عدد اللاعبين.</p>';box.classList.add('show');return}
+  while(cards.length<total)cards.push('مواطن');
+  randomize(cards);
+  const counts={};cards.forEach(c=>counts[c]=(counts[c]||0)+1);
+  box.innerHTML='<strong>تم خلط '+total+' كرتاً عشوائياً في هذه التجربة</strong><ul>'+Object.entries(counts).map(([name,count])=>'<li>'+name+': '+count+'</li>').join('')+'</ul><p class="muted">صلاحية الشيخ: '+document.getElementById('sheikhMode').value+'.</p>';
+  box.classList.add('show');
  });
 })();
 </script>
