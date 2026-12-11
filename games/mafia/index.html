@@ -1,92 +1,148 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171923">
-<title>مافيا أونلاين | خدمة</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171923"><title>مافيا أونلاين | خدمة</title>
 <link rel="stylesheet" href="../../brand.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10131d;color:#f7f4f0;font-family:Arial,sans-serif;min-height:100vh}
-.hero{padding:27px 16px 24px;text-align:center;background:radial-gradient(circle at 50% 0,#63313b,#25202c 55%,#171923);border-radius:0 0 28px 28px}
-.logo{font-size:20px;font-weight:bold;color:#f3b34c}.symbol{font-size:48px;margin:15px 0 5px}h1{font-size:27px;margin:6px 0 8px}.hero p{max-width:460px;margin:auto;color:#d5d0d8;line-height:1.8;font-size:13px}
-.wrap{width:min(100% - 26px,560px);margin:18px auto 35px}.panel{background:#1d202c;border:1px solid #393342;border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 10px 28px #0003}
-h2{font-size:18px;margin:0 0 7px}.muted{color:#b7b4c0;font-size:13px;line-height:1.8;margin:0 0 14px}
-button,select{font:inherit}.primary,.secondary,.smallbtn{border:0;border-radius:13px;padding:13px 15px;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(135deg,#d9a34b,#f0c978);color:#211a17;width:100%}.secondary{background:#292b38;border:1px solid #514858;color:#f5e9d4;width:100%}
-.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #353442}.rowline:last-child{border-bottom:0}.rowline label{font-size:14px;font-weight:bold}.rowline small{display:block;color:#aaa6b2;font-size:11px;margin-top:4px}
-select{background:#292b38;color:#fff;border:1px solid #514858;border-radius:11px;padding:10px 12px;min-width:105px}
-.count{display:flex;align-items:center;gap:10px}.count button{width:34px;height:34px;border-radius:10px;border:1px solid #5b5260;background:#302c39;color:#f7d99d;font-size:20px}.count output{min-width:20px;text-align:center;font-weight:bold;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.role{background:#252633;border:1px solid #403b49;border-radius:14px;padding:12px}.rolehead{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px}.rolehead span{font-size:22px}.role .count{justify-content:space-between;margin-top:10px}.role .count button{width:30px;height:30px}
-.hint{background:#292b38;color:#e7d9c6;border-radius:12px;padding:11px;font-size:12px;line-height:1.8;margin-top:12px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #353442;font-size:13px}.switchrow:last-child{border:0}
-.result{display:none;margin-top:13px;background:#151822;border:1px solid #554653;border-radius:14px;padding:13px}.result.show{display:block}.result ul{margin:8px 0 0;padding-right:20px;line-height:1.9;font-size:13px;color:#eee}.warn{color:#ffcb8d;font-size:12px;line-height:1.7;margin-top:10px}
+.hero{padding:26px 16px 23px;text-align:center;background:radial-gradient(circle at 50% 0,#63313b,#25202c 55%,#171923);border-radius:0 0 28px 28px}
+.logo{font-size:20px;font-weight:bold;color:#f3b34c}.symbol{font-size:45px;margin:12px 0 4px}h1{font-size:27px;margin:6px 0 8px}.hero p{max-width:460px;margin:auto;color:#d5d0d8;line-height:1.8;font-size:13px}
+.wrap{width:min(100% - 26px,580px);margin:18px auto 35px}.panel{background:#1d202c;border:1px solid #393342;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 10px 28px #0003}
+h2{font-size:18px;margin:0 0 7px}.muted{color:#b7b4c0;font-size:13px;line-height:1.8;margin:0 0 13px}
+button,input,select{font:inherit}.primary,.secondary,.smallbtn{border:0;border-radius:13px;padding:13px 14px;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(135deg,#d9a34b,#f0c978);color:#211a17;width:100%}.secondary{background:#292b38;border:1px solid #514858;color:#f5e9d4;width:100%}.smallbtn{background:#302c39;border:1px solid #5b5260;color:#f7d99d;padding:9px 12px;font-size:12px}
+.actions{display:grid;gap:10px}.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #353442}.rowline:last-child{border:0}.rowline label{font-size:14px;font-weight:bold}.rowline small{display:block;color:#aaa6b2;font-size:11px;margin-top:4px}
+select,input[type=text],input[type=tel],input[type=password]{background:#292b38;color:#fff;border:1px solid #514858;border-radius:11px;padding:11px 12px;min-width:0;max-width:100%}
+select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.role{background:#252633;border:1px solid #403b49;border-radius:14px;padding:11px}.rolehead{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px}.rolehead span{font-size:21px}.count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}.count button{width:30px;height:30px;border-radius:9px;border:1px solid #5b5260;background:#302c39;color:#f7d99d;font-size:19px}.count output{font-weight:bold}
+.hint{background:#292b38;color:#e7d9c6;border-radius:12px;padding:10px;font-size:12px;line-height:1.8;margin-top:11px}
+.note{display:none;margin-top:11px;padding:11px;border-radius:12px;background:#292b38;color:#e7d9c6;font-size:13px;line-height:1.8}.note.show{display:block}
+.modalback{display:none;position:fixed;inset:0;background:#000b;z-index:20;padding:18px;align-items:center;justify-content:center}.modalback.show{display:flex}.modal{width:min(100%,440px);max-height:90vh;overflow:auto;background:#202330;border:1px solid #514858;border-radius:22px;padding:20px;box-shadow:0 18px 55px #0009}.modal label{display:block;font-size:13px;margin:12px 0 6px}.modal input{width:100%}.modal .notice{font-size:12px;color:#d8c8ad;line-height:1.8;background:#2b2c39;padding:10px;border-radius:10px;margin:12px 0}.close{float:left;background:none;border:0;color:#fff;font-size:25px;cursor:pointer}
+#accountPanel,#roomPanel,#gamePanel,#soloPanel{display:none}#accountPanel.show,#roomPanel.show,#gamePanel.show,#soloPanel.show{display:block}
+.codebig{font-size:28px;letter-spacing:5px;color:#f3c778;font-weight:bold;text-align:center;padding:10px}.playerslist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.playerchip{background:#292b38;border:1px solid #413d4b;border-radius:10px;padding:9px;font-size:12px}.playerchip.dead{opacity:.45;text-decoration:line-through}
+.rolecard{text-align:center;padding:17px;border-radius:16px;background:linear-gradient(135deg,#3b2937,#292b38);border:1px solid #8b6a70;margin:10px 0}.rolecard strong{display:block;font-size:25px;color:#f5ce88;margin-top:6px}
+.chatbox{height:220px;overflow:auto;background:#151822;border:1px solid #403b49;border-radius:12px;padding:10px;margin:10px 0}.chatmsg{font-size:12px;line-height:1.7;padding:7px 0;border-bottom:1px solid #333340}.chatmsg b{color:#f1c77d}.chatrow{display:flex;gap:7px}.chatrow input{flex:1;width:100%}.votegrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.statusline{font-size:12px;color:#d9c8aa;margin:7px 0}.warn{font-size:12px;color:#ffcb8d;line-height:1.8;margin-top:10px}
 .back{display:block;text-align:center;color:#d9b36c;text-decoration:none;margin:19px 0;font-size:14px}footer{text-align:center;color:#85818e;font-size:12px;padding:15px}
-@media(max-width:390px){.grid{grid-template-columns:1fr}.panel{padding:14px}}
+@media(max-width:390px){.grid,.playerslist{grid-template-columns:1fr}.panel{padding:14px}}
 </style>
 </head>
 <body>
-<header class="hero">
- <div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div>
- <h1>مافيا أونلاين</h1>
- <p>جهّز لعبتك بالطريقة اللي بتحبها. كل الإعدادات بالضغط، والضيف يقدر يلعب بدون تسجيل.</p>
-</header>
+<header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا أونلاين</h1><p>ضيف؟ العب مع بوتات فقط. عندك حساب خدمة؟ أنشئ غرفة واجمع أصحابك والعبوا معاً.</p></header>
 <main class="wrap">
-<section class="panel">
- <h2>1 ـ عدد اللاعبين</h2>
- <p class="muted">اختار أي عدد من 6 إلى 50 لاعباً، واحداً واحداً.</p>
- <div class="rowline"><div><label for="players">عدد اللاعبين</label><small>من 6 حتى 50 لاعب</small></div><select id="players"></select></div>
- <div class="rowline"><div><label for="mafia">عدد المافيا</label><small>أنت بتحدد العدد بنفسك</small></div><select id="mafia"></select></div>
+<section class="panel" id="entryPanel">
+ <h2>كيف بتحب تلعب؟</h2><p class="muted">الدخول كزائر مخصص للعب الفردي مع البوتات فقط. الغرف الجماعية تحتاج حساب خدمة.</p>
+ <div class="actions"><button class="primary" id="guestBtn">متابعة كزائر — لعب مع بوتات</button><button class="secondary" id="accountBtn">تسجيل الدخول / إنشاء حساب خدمة</button></div>
+ <div class="note" id="entryNote"></div>
 </section>
-<section class="panel">
- <h2>2 ـ اختار كروت اللعبة</h2>
- <p class="muted">الكروت الأساسية جاهزة أمامك. زيد أو نقص كل كرت من الأزرار، والباقي بيتعبّى مواطنين تلقائياً.</p>
- <div class="grid" id="roles">
-  <div class="role" data-role="الشيخ"><div class="rolehead"><span>🧓</span> الشيخ</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص الشيخ">−</button><output>1</output><button type="button" data-step="1" aria-label="زيادة الشيخ">+</button></div></div>
-  <div class="role" data-role="البنت"><div class="rolehead"><span>🛡️</span> البنت</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص البنت">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة البنت">+</button></div></div>
-  <div class="role" data-role="القناص"><div class="rolehead"><span>🎯</span> القناص</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص القناص">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة القناص">+</button></div></div>
-  <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص العمدة">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة العمدة">+</button></div></div>
-  <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><div class="count"><button type="button" data-step="-1" aria-label="إنقاص الولاد">−</button><output>0</output><button type="button" data-step="1" aria-label="زيادة الولاد">+</button></div></div>
+
+<section class="panel" id="setupPanel">
+ <h2>إعداد اللعبة</h2><p class="muted">اختار عدد اللاعبين من 6 إلى 50، وحدد كروتك بالضغط.</p>
+ <div class="rowline"><div><label for="players">عدد اللاعبين</label><small>كل رقم متاح بشكل مستقل</small></div><select id="players"></select></div>
+ <div class="rowline"><div><label for="mafia">عدد المافيا</label><small>تحديد يدوي</small></div><select id="mafia"></select></div>
+ <h2 style="margin-top:14px">الكروت الأساسية</h2><div class="grid" id="roles">
+ <div class="role" data-role="الشيخ"><div class="rolehead"><span>🧓</span> الشيخ</div><div class="count"><button type="button" data-step="-1">−</button><output>1</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="البنت"><div class="rolehead"><span>🛡️</span> البنت</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="القناص"><div class="rolehead"><span>🎯</span> القناص</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
  </div>
- <div class="hint">كرت الشيخ يبدأ مضافاً تلقائياً. فيك تلغيه أو تزيد عدد الكروت الأخرى. المافيا إلها عدد مستقل من الخيار الموجود فوق.</div>
+ <div class="rowline"><div><label for="sheikhMode">صلاحية الشيخ</label><small>متى يستطيع السؤال؟</small></div><select id="sheikhMode"><option>كل جولة</option><option>مرة واحدة باللعبة</option></select></div>
+ <div class="hint">المواطنون يُضافون تلقائياً لإكمال العدد. التوزيع الحقيقي للغرف يتم على الخادم حتى لا ينكشف دور أي لاعب.</div>
 </section>
-<section class="panel">
- <h2>3 ـ إعداد قدرة الشيخ</h2>
- <div class="switchrow"><label for="sheikhMode">متى يحق للشيخ يسأل؟</label><select id="sheikhMode"><option value="كل جولة">كل جولة</option><option value="مرة واحدة باللعبة">مرة واحدة باللعبة</option></select></div>
- <p class="muted" style="margin:10px 0 0">ثبتنا مبدئياً إن البنت بتحمي، والمافيا بتختار بالليل. تفاصيل القناص والعمدة والولاد وآلية السؤال رح نضبطها حسب شرحك.</p>
+
+<section class="panel" id="accountPanel">
+ <h2>حساب خدمة</h2><p class="muted" id="accountWelcome">أهلاً بك.</p>
+ <div class="actions"><button class="primary" id="createRoomBtn">إنشاء غرفة جديدة</button><button class="secondary" id="joinRoomBtn">الانضمام إلى غرفة برمز</button><button class="smallbtn" id="logoutBtn">تسجيل الخروج</button></div>
+ <div class="note" id="accountMessage"></div>
+ <div id="joinForm" style="display:none;margin-top:12px"><label>رمز الغرفة</label><input id="roomCode" type="text" maxlength="6" placeholder="مثلاً A1B2C3" style="width:100%;text-transform:uppercase"><button class="primary" id="confirmJoinBtn" style="margin-top:9px">دخول الغرفة</button></div>
 </section>
-<section class="panel">
- <h2>4 ـ مراجعة وتوزيع الكروت</h2>
- <p class="muted">التوزيع عشوائي بعد خلط الكروت. إذا بقيت أماكن فاضية، بتنضاف كروت مواطن تلقائياً.</p>
- <button class="primary" id="shuffleBtn" type="button">🎴 خلط الكروت وتجربة التوزيع</button>
- <div class="result" id="result" aria-live="polite"></div>
- <p class="warn">تنبيه: هذه حالياً شاشة إعداد وتجربة توزيع محلية فقط؛ لم يتم إنشاء غرفة أونلاين أو توزيع أدوار سرّي بين اللاعبين بعد. سنوصلها بالغرف المشتركة ومحرك اللعب الآمن في مرحلة الربط.</p>
+
+<section class="panel" id="roomPanel">
+ <h2>غرفتك</h2><div class="codebig" id="roomCodeDisplay">------</div><p class="muted">أرسل الرمز لأصدقائك حتى ينضموا إليك.</p>
+ <div class="rowline"><label>عدد البوتات</label><div style="display:flex;gap:8px;align-items:center"><select id="botCount"></select><button class="smallbtn" id="addBotsBtn">إضافة</button></div></div>
+ <div class="playerslist" id="lobbyPlayers"></div>
+ <button class="primary" id="startRoomBtn">بدء اللعبة وتوزيع الأدوار</button>
+ <div class="note" id="roomMessage"></div>
+</section>
+
+<section class="panel" id="gamePanel">
+ <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
+ <div class="playerslist" id="gamePlayers"></div>
+ <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
+ <h2 style="margin-top:15px">دردشة الغرفة</h2><div class="chatbox" id="chatBox"></div><div class="chatrow"><input id="chatInput" type="text" maxlength="700" placeholder="اكتب تبريرك أو اتهامك"><button class="smallbtn" id="sendMessageBtn">إرسال</button></div>
+ <h2 style="margin-top:15px">التصويت</h2><div class="votegrid" id="voteGrid"></div><div class="note" id="gameMessage"></div>
+</section>
+
+<section class="panel" id="soloPanel">
+ <h2>لعب فردي مع البوتات</h2><p class="muted">هذه تجربة محلية على جهازك، بدون غرفة جماعية أو تسجيل دخول.</p>
+ <div class="statusline" id="soloStatus"></div><div class="rolecard">كرتك السري<strong id="soloRole">—</strong><small id="soloTeam"></small></div>
+ <div class="playerslist" id="soloPlayers"></div><div class="chatbox" id="soloChat"></div>
+ <div class="chatrow"><input id="soloInput" type="text" maxlength="300" placeholder="اكتب دفاعك أو اتهامك"><button class="smallbtn" id="soloSend">إرسال</button></div>
+ <button class="primary" id="soloVote" style="margin-top:10px">انتقال إلى التصويت</button><div class="note" id="soloMessage"></div>
 </section>
 <a class="back" href="../index.html">‹ العودة إلى عالم الألعاب</a>
-</main>
-<footer>شركة خدمة | 5EDMA ❤️</footer>
+</main><footer>شركة خدمة | 5EDMA ❤️</footer>
+
+<div class="modalback" id="authModal"><form class="modal" id="authForm"><button type="button" class="close" id="closeAuth">×</button><div style="font-size:38px;text-align:center">🔐</div><h2 id="authTitle">تسجيل الدخول إلى خدمة</h2><p class="muted" id="authHint">أدخل رقم هاتفك وكلمة المرور.</p>
+<label for="authPhone">رقم الهاتف السوري</label><input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx" required>
+<label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل" required>
+<div class="note" id="authExtra"><label>تأكيد كلمة المرور</label><input id="authPassword2" type="password" minlength="6" placeholder="أعد كتابة كلمة المرور"></div>
+<div class="notice" id="authMessage">الدخول وإنشاء الحساب بنفس أسلوب خدمة المعتمد. لا توجد رسائل تحقق.</div>
+<button class="primary" type="submit" id="authSubmit">دخول إلى حسابي</button><button class="secondary" type="button" id="authToggle" style="margin-top:9px">إنشاء حساب جديد</button></form></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../brand-update.js" defer></script>
 <script>
 (function(){
- const players=document.getElementById('players'), mafia=document.getElementById('mafia');
- for(let n=6;n<=50;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' لاعب';players.appendChild(o)}
- players.value='6';
- function refreshMafia(){const old=Number(mafia.value)||1;mafia.innerHTML='';const max=Math.max(1,Number(players.value)-1);for(let n=1;n<=max;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' مافيا';mafia.appendChild(o)}mafia.value=String(Math.min(old,max))}
- players.addEventListener('change',refreshMafia);refreshMafia();
- document.querySelectorAll('.role').forEach(card=>{card.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{const out=card.querySelector('output');const next=Math.max(0,Math.min( Number(players.value),Number(out.textContent)+Number(btn.dataset.step)));out.textContent=next;document.getElementById('result').classList.remove('show')}))});
- function randomize(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
- document.getElementById('shuffleBtn').addEventListener('click',()=>{
-  const total=Number(players.value), mafiaCount=Number(mafia.value);
-  const cards=Array(mafiaCount).fill('مافيا');let special=0;
-  document.querySelectorAll('.role').forEach(card=>{const count=Number(card.querySelector('output').textContent);special+=count;for(let i=0;i<count;i++)cards.push(card.dataset.role)});
-  const box=document.getElementById('result');
-  if(cards.length>total){box.innerHTML='<strong>عدد الكروت أكبر من عدد اللاعبين!</strong><p class="muted">خفّف بعض الكروت أو زيد عدد اللاعبين.</p>';box.classList.add('show');return}
-  while(cards.length<total)cards.push('مواطن');
-  randomize(cards);
-  const counts={};cards.forEach(c=>counts[c]=(counts[c]||0)+1);
-  box.innerHTML='<strong>تم خلط '+total+' كرتاً عشوائياً في هذه التجربة</strong><ul>'+Object.entries(counts).map(([name,count])=>'<li>'+name+': '+count+'</li>').join('')+'</ul><p class="muted">صلاحية الشيخ: '+document.getElementById('sheikhMode').value+'.</p>';
-  box.classList.add('show');
- });
+const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
+const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null;
+const $=id=>document.getElementById(id);
+const show=(id,on=true)=>$(id).classList.toggle('show',on);
+function note(id,msg){$(id).textContent=msg;show(id,true)}
+function normalizePhone(v){const a='٠١٢٣٤٥٦٧٨٩',p='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(p.indexOf(d))).replace(/\D/g,'')}
+function phoneEmail(v){return 'u'+normalizePhone(v)+'@example.com'}
+function nickname(){const p=normalizePhone($('authPhone').value);return 'لاعب '+(p.slice(-4)||String(Math.floor(Math.random()*9000+1000)))}
+for(let n=6;n<=50;n++){let o=document.createElement('option');o.value=n;o.textContent=n+' لاعب';$('players').appendChild(o)}
+$('players').value='6';
+function refreshMafia(){let old=Number($('mafia').value)||1;$('mafia').innerHTML='';for(let n=1;n<Number($('players').value);n++){let o=document.createElement('option');o.value=n;o.textContent=n+' مافيا';$('mafia').appendChild(o)}$('mafia').value=String(Math.min(old,Number($('players').value)-1))}
+$('players').addEventListener('change',refreshMafia);refreshMafia();
+for(let n=1;n<=49;n++){let o=document.createElement('option');o.value=n;o.textContent=n+' بوت';$('botCount').appendChild(o)}
+document.querySelectorAll('.role').forEach(card=>card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{let out=card.querySelector('output');out.textContent=Math.max(0,Math.min(50,Number(out.textContent)+Number(b.dataset.step)))})));
+function settings(){let roles={};document.querySelectorAll('.role').forEach(c=>roles[c.dataset.role]=Number(c.querySelector('output').textContent));return {player_count:Number($('players').value),mafia_count:Number($('mafia').value),roles,sheikh_mode:$('sheikhMode').value}}
+function validateSettings(){let s=settings(),sum=s.mafia_count+Object.values(s.roles).reduce((a,b)=>a+b,0);if(sum>s.player_count){alert('مجموع كروت المافيا والكروت الخاصة أكبر من عدد اللاعبين.');return false}return true}
+function openAuth(){authMode='login';setAuthMode();show('authModal',true)}
+function setAuthMode(){const reg=authMode==='register';$('authTitle').textContent=reg?'إنشاء حساب خدمة':'تسجيل الدخول إلى خدمة';$('authHint').textContent=reg?'أنشئ حسابك برقم الهاتف وكلمة المرور.':'أدخل رقم الهاتف وكلمة المرور المسجل بهما.';$('authSubmit').textContent=reg?'إنشاء الحساب':'دخول إلى حسابي';$('authToggle').textContent=reg?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';show('authExtra',reg);$('authMessage').textContent='التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق.'}
+$('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';setAuthMode()};
+$('closeAuth').onclick=()=>show('authModal',false);
+$('accountBtn').onclick=openAuth;
+$('authForm').onsubmit=async e=>{e.preventDefault();let phone=normalizePhone($('authPhone').value),pass=$('authPassword').value;if(!/^09\d{8}$/.test(phone)){note('authMessage','رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.');return}if(pass.length<6){note('authMessage','كلمة المرور يجب أن تكون 6 أحرف على الأقل.');return}if(authMode==='register'&&pass!==$('authPassword2').value){note('authMessage','كلمتا المرور غير متطابقتين.');return}$('authSubmit').disabled=true;try{let r;if(authMode==='register'){r=await db.auth.signUp({email:phoneEmail(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('يجب تعطيل تأكيد البريد الإلكتروني من إعدادات Supabase Auth كما في قسم الزواج.')}else{r=await db.auth.signInWithPassword({email:phoneEmail(phone),password:pass});if(r.error)throw r.error}user=r.data.user;show('authModal',false);enterAccount()}catch(err){note('authMessage',err.message||'تعذر تسجيل الدخول.')}finally{$('authSubmit').disabled=false}};
+async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);$('accountWelcome').textContent='تم تسجيل الدخول. يمكنك الآن إنشاء غرفة أو الانضمام إلى غرفة برمز.'}
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;show('accountPanel',false);show('roomPanel',false);show('gamePanel',false);show('entryPanel',true)};
+$('guestBtn').onclick=()=>{show('entryPanel',false);show('accountPanel',false);show('setupPanel',true);startSolo()};
+function hideRoomPanels(){show('roomPanel',false);show('gamePanel',false)}
+async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+$('createRoomBtn').onclick=async()=>{if(!validateSettings())return;try{let r=await rpc('mafia_create_room',{p_display_name:nickname(),p_settings:settings()});roomId=r.room_id;roomHost=true;$('roomCodeDisplay').textContent=r.code;show('roomPanel',true);await refreshRoom();note('roomMessage','تم إنشاء الغرفة. أرسل الرمز لأصدقائك، وأضف البوتات إذا رغبت.')}catch(e){note('accountMessage',e.message)}};
+$('joinRoomBtn').onclick=()=>{$('joinForm').style.display=$('joinForm').style.display==='block'?'none':'block'};
+$('confirmJoinBtn').onclick=async()=>{try{let r=await rpc('mafia_join_room',{p_code:$('roomCode').value,p_display_name:nickname()});roomId=r.room_id;roomHost=false;$('roomCodeDisplay').textContent=r.code;show('roomPanel',true);await refreshRoom()}catch(e){note('accountMessage',e.message)}};
+$('addBotsBtn').onclick=async()=>{try{await rpc('mafia_add_bots',{p_room_id:roomId,p_count:Number($('botCount').value)});await refreshRoom();note('roomMessage','تمت إضافة البوتات إلى الغرفة.')}catch(e){note('roomMessage',e.message)}};
+async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage',error.message);return}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip">'+p.seat_no+'. '+esc(p.display_name)+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost}
+$('startRoomBtn').onclick=async()=>{try{await rpc('mafia_start_room',{p_room_id:roomId});await loadGame()}catch(e){note('roomMessage',e.message)}};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+snap.room.phase;document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost);await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
+function renderGamePlayers(ps){$('gamePlayers').innerHTML=ps.map(p=>'<div class="playerchip '+(p.alive?'':'dead')+'" data-player="'+p.id+'">'+p.seat+'. '+esc(p.name)+(p.is_bot?' 🤖':'')+'</div>').join('');$('voteGrid').innerHTML=ps.filter(p=>p.alive).map(p=>'<button class="smallbtn" data-vote="'+p.id+'">تصويت ضد '+esc(p.name)+'</button>').join('');document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_submit_vote',{p_room_id:roomId,p_target_player_id:b.dataset.vote});note('gameMessage','تم تسجيل صوتك.')}catch(e){note('gameMessage',e.message)}})}
+async function loadMessages(){let {data,error}=await db.from('mafia_room_messages').select('id,body,round_no,created_at,player_id').eq('room_id',roomId).order('id').limit(100);if(error){note('gameMessage',error.message);return}let names={};document.querySelectorAll('[data-player]').forEach(p=>names[p.dataset.player]=p.textContent);$('chatBox').innerHTML=data.map(m=>'<div class="chatmsg"><b>'+esc(names[m.player_id]||'لاعب')+'</b>: '+esc(m.body)+'</div>').join('');$('chatBox').scrollTop=$('chatBox').scrollHeight}
+$('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!body)return;try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:body});$('chatInput').value='';await loadMessages()}catch(e){note('gameMessage',e.message)}};
+document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
+async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
+restore();
+
+function startSolo(){if(!validateSettings())return;let s=settings(),cards=[];for(let i=0;i<s.mafia_count;i++)cards.push('مافيا');Object.entries(s.roles).forEach(([r,n])=>{for(let i=0;i<n;i++)cards.push(r)});while(cards.length<s.player_count)cards.push('مواطن');for(let i=cards.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}let names=['أبو العبد','سندوس','رامي','ليلى','أبو فهد','نور','جود','سامر','هبة','مازن','تالا','كريم','رنا','فراس','ميس'];let bots=[];for(let i=0;i<s.player_count-1;i++)bots.push({name:names[i%names.length]+(i>=names.length?' '+(i+1):''),role:cards[i+1],alive:true,style:i%5,history:[]});solo={role:cards[0],bots,round:1,phase:'day',votes:0};show('soloPanel',true);$('soloRole').textContent=solo.role;$('soloTeam').textContent=solo.role==='مافيا'?'فريق المافيا':'فريق البلدة';$('soloStatus').textContent='الجولة الأولى · مرحلة النقاش';renderSolo();soloSay('أهلاً! كل واحد رح يحكي رأيه. حاول تقنعنا أو اكشف التناقضات.')}
+function renderSolo(){$('soloPlayers').innerHTML=['أنت',...solo.bots.map(b=>b.name)].map((n,i)=>'<div class="playerchip">'+(i+1)+'. '+esc(n)+'</div>').join('')}
+function soloSay(msg,name='النظام'){$('soloChat').innerHTML+='<div class="chatmsg"><b>'+esc(name)+'</b>: '+esc(msg)+'</div>';$('soloChat').scrollTop=$('soloChat').scrollHeight}
+function botReply(text){let t=text.toLowerCase();let suspicious=/مافيا|كذاب|كذبت|شك|اتهام|ليش ساكت|دليل|تناقض/.test(t);let defending=/أنا مواطن|بريء|مو مافيا|ما عندي شي|دافع/.test(t);let phrases=suspicious?['ليش عم تستعجل بالحكم؟ خلينا نسمع الباقيين.','اتهامك لحاله مو دليل، عندك سبب واضح؟','أنا شايف إن في حدا عم يحاول يوجّه الشك.','ممكن كلامك صحيح، بس بدي أربطه بتصرفات الجولة.']:defending?['كل واحد فينا بيقدر يقول إنه بريء. شو الدليل؟','دفاعك مفهوم، بس لسه عندي علامة استفهام.','ما اقتنعت تماماً، خلينا نراقب التصويت.']:['أنا عم حاول أفهم مين عم يغيّر كلامه.','خلينا ما نستعجل، في تفاصيل لازم ننتبهلها.','أنا عندي شك بشخص بس بدي اسمع تبريره.','ممكن نكون عم نقرأ الموقف غلط.'];return phrases[Math.floor(Math.random()*phrases.length)]}
+$('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return;soloSay(t,'أنت');$('soloInput').value='';let selected=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5).slice(0,Math.min(3,solo.bots.length));selected.forEach((b,i)=>setTimeout(()=>soloSay(botReply(t),b.name),350+i*550))};
+$('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
-</script>
-</body>
-</html>
+</script></body></html>
