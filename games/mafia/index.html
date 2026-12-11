@@ -218,10 +218,11 @@ body.mafia-playing{overflow:hidden}
  <div class="playerslist" id="gamePlayers"></div>
  <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="botSpeechApproval" class="bot-approval"></div><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="brainSpeakBtn" hidden>🤖 خلّي البوت يحكي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
+ <h2 id="voteTitle" style="margin-top:15px">التصويت والاتهامات</h2><p id="voteDescription" class="muted">كل لاعب يختار شخصاً واحداً. عند إعلان النتيجة، إذا حصل لاعب على أغلبية الأصوات ينكشف كرتُه ويخرج من الجلسة.</p><div class="votegrid" id="voteGrid"></div><div id="voteTally" class="vote-tally"></div><button class="primary" id="resolveVotesBtn" hidden style="margin-top:10px">إعلان نتيجة التصويت وكشف الكرت</button>
  </div>
  <div class="game-chat">
  <h2 class="game-chat-title">دردشة الغرفة</h2><div class="chatbox" id="chatBox"></div><div class="chatrow"><input id="chatInput" type="text" maxlength="700" placeholder="اكتب تبريرك أو اتهامك"><button class="smallbtn" id="sendMessageBtn">إرسال</button></div>
- <h2 id="voteTitle" style="margin-top:15px">التصويت والاتهامات</h2><p id="voteDescription" class="muted">كل لاعب يختار شخصاً واحداً. عند إعلان النتيجة، إذا حصل لاعب على أغلبية الأصوات ينكشف كرتُه ويخرج من الجلسة.</p><div class="votegrid" id="voteGrid"></div><div id="voteTally" class="vote-tally"></div><button class="primary" id="resolveVotesBtn" hidden style="margin-top:10px">إعلان نتيجة التصويت وكشف الكرت</button>
+
 </section>
 
 <section class="panel" id="soloPanel">
