@@ -239,7 +239,7 @@ function renderTable(snap){
   approval.classList.add('show');
   const label=document.createElement('div');
   label.textContent='🤖 '+speaker.name+' يطلب الكلمة — الموافقة بالأغلبية ('+botRequest.yes+' موافق · '+botRequest.no+' رافض من '+botRequest.total+' لاعب حي).'; approval.appendChild(label);
-  if(botRequest.status==='pending'&&snap.me.alive){const actions=document.createElement('div');actions.className='bot-approval-actions';[['موافق — خليه يحكي',true],['لا — تخطّى طلبه',false]].forEach(([txt,val])=>{const b=document.createElement('button');b.className='smallbtn';b.textContent=txt;b.disabled=botRequest.my_vote!==null&&botRequest.my_vote!==undefined;b.onclick=async()=>{b.disabled=true;try{await rpc('mafia_bot_speech_vote',{p_room_id:roomId,p_bot_player_id:botRequest.bot_player_id,p_approve:val});await loadGame()}catch(e){b.disabled=false;note('gameMessage',e.message)}};actions.appendChild(b)});approval.appendChild(actions)}
+  if(botRequest.status==='pending'&&snap.me.alive){const actions=document.createElement('div');actions.className='bot-approval-actions';[['موافق — خليه يحكي',true],['لا — تخطّى طلبه',false]].forEach(([txt,val])=>{const b=document.createElement('button');b.className='smallbtn';b.textContent=txt;b.textContent=(botRequest.my_vote===val?'✓ ':'')+txt;b.onclick=async()=>{b.disabled=true;try{await rpc('mafia_bot_speech_vote',{p_room_id:roomId,p_bot_player_id:botRequest.bot_player_id,p_approve:val});await loadGame()}catch(e){b.disabled=false;note('gameMessage',e.message)}};actions.appendChild(b)});approval.appendChild(actions)}
   if(botRequest.status==='approved')label.textContent+=' تمت الموافقة — المضيف يشغّل مداخلة البوت.';
   if(botRequest.status==='rejected')label.textContent+=' لم توافق الأغلبية؛ يمكن تخطي الدور.';
  }
