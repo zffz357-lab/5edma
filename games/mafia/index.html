@@ -140,7 +140,7 @@ body.mafia-playing{overflow:hidden}
 #gamePanel.show .turn-actions{grid-template-columns:1fr 1fr}
 #gamePanel.show #phaseControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0}
 #gamePanel.show #phaseControls button{padding:8px 4px;font-size:10px;min-width:0}
-#gamePanel.show #nightPanel{margin:5px 0;padding:9px}
+#gamePanel.show #nightPanel{margin:5px 0;padding:8px;max-height:190px;overflow-y:auto;overscroll-behavior:contain}
 #gamePanel.show .night-title{font-size:18px;margin:3px 0}
 #gamePanel.show .night-copy{font-size:12px;line-height:1.6;margin:4px 0}
 #gamePanel.show #nightTargets{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -457,7 +457,7 @@ async function renderCinema3D(snap){
    const rim=new T.Mesh(new T.TorusGeometry(2.02,.07,10,48),new T.MeshStandardMaterial({color:0xc69b5c,metalness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=.97;scene.add(rim);
    const glow=new T.PointLight(0xffc56f,1.3,5);glow.position.set(0,1.7,0);scene.add(glow);
    cinema3DState={T,scene,camera,renderer,avatars:new Map(),raf:0};
-   const animate=()=>{if(!cinema3DState)return;cinema3DState.raf=requestAnimationFrame(animate);const now=performance.now()/1000;cinema3DState.avatars.forEach(a=>{a.group.position.y=.025*Math.sin(now*1.4+a.phase);a.arms.forEach((arm,k)=>{const cover=cinema3DState.coverEyes;arm.rotation.x+=(cover?-.92:0-arm.rotation.x)*.08;arm.rotation.z+=((cover?(k===0?-.35:.35):0)-arm.rotation.z)*.08;});});cinema3DState.renderer.render(cinema3DState.scene,cinema3DState.camera)};
+   const animate=()=>{if(!cinema3DState)return;cinema3DState.raf=requestAnimationFrame(animate);const now=performance.now()/1000;cinema3DState.avatars.forEach(a=>{a.group.position.y=.025*Math.sin(now*1.4+a.phase);a.arms.forEach((arm,k)=>{const cover=cinema3DState.coverEyes;arm.rotation.x+=((cover?-.92:0)-arm.rotation.x)*.08;arm.rotation.z+=((cover?(k===0?-.35:.35):0)-arm.rotation.z)*.08;});});cinema3DState.renderer.render(cinema3DState.scene,cinema3DState.camera)};
    animate();
    const resize=()=>{if(!cinema3DState)return;const w=Math.max(240,root.clientWidth),h=Math.max(180,root.clientHeight);cinema3DState.camera.aspect=w/h;cinema3DState.camera.updateProjectionMatrix();cinema3DState.renderer.setSize(w,h,false)};
    cinema3DState.resize=resize;resize();
@@ -473,7 +473,7 @@ async function renderCinema3D(snap){
    const sphere=(r,mat,x,y,z,scale)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);if(scale)m.scale.set(...scale);m.castShadow=true;group.add(m);return m};
    const body=new T.Mesh(new T.CapsuleGeometry(.38,.48,4,10),cloth);body.position.y=1.2;body.castShadow=true;group.add(body);
    sphere(.4,skin,0,1.9,0,[.85,1,.82]);sphere(.42,dark,0,2.18,-.03,[1,.4,.95]);
-   sphere(.07,white,-.15,1.94,.32);sphere(.07,white,.15,1.94,.32);sphere(.03,black,-.15,1.94,.38);sphere(.03,black,.15,1.94,.38);
+   sphere(.07,white,-.15,1.94,.32);sphere(.07,white,.15,1.94,.32);sphere(.03,black,-.15,1.94,.38);sphere(.03,black,.15,1.94,.38);const lids=[sphere(.078,skin,-.15,2.08,.355),sphere(.078,skin,.15,2.08,.355)];
    const arms=[];
    [-1,1].forEach(side=>{
     const pivot=new T.Group();pivot.position.set(side*.38,1.48,0);group.add(pivot);
@@ -485,9 +485,9 @@ async function renderCinema3D(snap){
    });
    const seat=new T.Mesh(new T.CylinderGeometry(.42,.48,.4,16),new T.MeshStandardMaterial({color:0x292d36}));seat.position.y=.25;group.add(seat);
    const angle=-Math.PI/2+(i/Math.max(1,players.length))*Math.PI*2,rad=3.25;group.position.set(Math.cos(angle)*rad,0,Math.sin(angle)*rad);group.rotation.y=-angle+Math.PI/2;scene.add(group);
-   st.avatars.set(p.id,{group,arms,phase:i*.7});
+   st.avatars.set(p.id,{group,arms,lids,phase:i*.7,coverEyes:true});
   });
-  st.coverEyes=snap.room?.phase==='night';
+  const stage=snap.room?.night_stage,role=snap.me?.role,openIds=new Set();if(snap.room?.phase==='night'){if(stage==='mafia'&&role==='مافيا'){openIds.add(snap.me.player_id);(snap.me.mafia_teammates||[]).forEach(x=>openIds.add(x.id))}else if((stage==='girl'&&role==='البنت')||(stage==='sheikh'&&role==='الشيخ'))openIds.add(snap.me.player_id)}st.avatars.forEach((a,id)=>{a.coverEyes=snap.room?.phase==='night'&&!openIds.has(id);a.lids?.forEach(l=>{l.position.y=a.coverEyes?1.94:2.08})});
   const names=$('cinemaNames');names.innerHTML='';
   players.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cinema-name'+(p.alive?'':' dead');b.textContent=p.name;b.onclick=()=>{const n=$('nightTargets').querySelector('[data-night-target="'+p.id+'"]');if(n)n.click();else{const v=$('voteGrid').querySelector('[data-vote="'+p.id+'"]');if(v)v.click();else note('gameMessage','هذا اللاعب غير متاح للاختيار الآن.')}};names.appendChild(b)});
  }catch(e){root.classList.add('cinema-fallback');$('cinemaCaption').textContent='تعذر تشغيل المشهد ثلاثي الأبعاد على هذا الجهاز. يمكنك متابعة اللعب العادي.';note('gameMessage','تعذر تحميل العرض السينمائي: '+(e.message||'المتصفح لا يدعم WebGL'))}
