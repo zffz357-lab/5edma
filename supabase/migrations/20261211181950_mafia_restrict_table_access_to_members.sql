@@ -1,0 +1,1 @@
+-- Table access is restricted to authenticated room members in the consolidated core migration.
