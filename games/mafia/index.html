@@ -428,6 +428,72 @@ async function autoSpectatorProgress(snap){
 function isLegendary(n){return ['دكتور المافيا','ديكتاتور المافيا','الأسطورة'].includes(String(n||''))}
 
 
+
+function cinemaCaptionFor(s){
+ const phase=s.room?.phase,stage=s.room?.night_stage;
+ let a='مجلس المافيا',b='اللاعبون حول الطاولة';
+ if(phase==='night'){
+  const captions={ready:['بداية الليل','الجميع يغمض عينيه'],mafia:['دور المافيا','الظلال تتحرك حول الطاولة'],girl:['دور الحماية','تبدأ لحظة الحماية'],sheikh:['دور التحقيق','يبدأ التحقيق بسرية']};
+  [a,b]=captions[stage]||captions.ready;
+ }else if(phase==='day'){a='النقاش مفتوح';b='اتهامات وتبريرات بين اللاعبين'}
+ else if(phase==='voting'){a='لحظة التصويت';b='كل لاعب يختار قراره'}
+ if(s.room?.status==='finished'){a='نهاية المباراة';b='انكشفت الحقيقة'}
+ $('cinemaPhase').textContent=a;$('cinemaCaption').textContent=b;
+}
+async function renderCinema3D(snap){
+ cinemaSnapshot=snap;
+ if(!cinemaMode)return;
+ const root=$('cinema3D');cinemaCaptionFor(snap);
+ try{
+  if(!cinema3DState){
+   const T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+   const scene=new T.Scene();scene.background=new T.Color(0x10151d);scene.fog=new T.Fog(0x10151d,12,25);
+   const camera=new T.PerspectiveCamera(40,1,.1,60);camera.position.set(0,7.3,10.8);camera.lookAt(0,1,0);
+   const renderer=new T.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;root.insertBefore(renderer.domElement,root.firstChild);
+   scene.add(new T.HemisphereLight(0xc4d8ec,0x302018,1.8));
+   const light=new T.DirectionalLight(0xffd7a5,2.2);light.position.set(4,9,6);light.castShadow=true;scene.add(light);
+   const floor=new T.Mesh(new T.CircleGeometry(7,48),new T.MeshStandardMaterial({color:0x1b2927,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+   const table=new T.Mesh(new T.CylinderGeometry(2,2.15,.3,48),new T.MeshStandardMaterial({color:0x70472b,roughness:.45}));table.position.y=.8;table.castShadow=true;scene.add(table);
+   const rim=new T.Mesh(new T.TorusGeometry(2.02,.07,10,48),new T.MeshStandardMaterial({color:0xc69b5c,metalness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=.97;scene.add(rim);
+   const glow=new T.PointLight(0xffc56f,1.3,5);glow.position.set(0,1.7,0);scene.add(glow);
+   cinema3DState={T,scene,camera,renderer,avatars:new Map(),raf:0};
+   const animate=()=>{if(!cinema3DState)return;cinema3DState.raf=requestAnimationFrame(animate);const now=performance.now()/1000;cinema3DState.avatars.forEach(a=>{a.group.position.y=.025*Math.sin(now*1.4+a.phase);a.arms.forEach((arm,k)=>{const cover=cinema3DState.coverEyes;arm.rotation.x+=(cover?-.92:0-arm.rotation.x)*.08;arm.rotation.z+=((cover?(k===0?-.35:.35):0)-arm.rotation.z)*.08;});});cinema3DState.renderer.render(cinema3DState.scene,cinema3DState.camera)};
+   animate();
+   const resize=()=>{if(!cinema3DState)return;const w=Math.max(240,root.clientWidth),h=Math.max(180,root.clientHeight);cinema3DState.camera.aspect=w/h;cinema3DState.camera.updateProjectionMatrix();cinema3DState.renderer.setSize(w,h,false)};
+   cinema3DState.resize=resize;resize();
+   if(window.ResizeObserver){cinema3DState.observer=new ResizeObserver(resize);cinema3DState.observer.observe(root)}
+  }
+  const st=cinema3DState,T=st.T,scene=st.scene,players=snap.players||[],keep=new Set(players.map(p=>p.id));
+  for(const [id,a] of st.avatars){if(!keep.has(id)){scene.remove(a.group);st.avatars.delete(id)}}
+  players.forEach((p,i)=>{
+   if(st.avatars.has(p.id))return;
+   const group=new T.Group(),skin=new T.MeshStandardMaterial({color:[0xc58d68,0x9f6b4e,0xe0b18b,0x704b3b][i%4],roughness:.85});
+   const cloth=new T.MeshStandardMaterial({color:[0x314b68,0x6a3940,0x3d594b,0x55496d,0x79603d][i%5],roughness:.85});
+   const dark=new T.MeshStandardMaterial({color:0x211d1c}),white=new T.MeshStandardMaterial({color:0xf1e9db}),black=new T.MeshStandardMaterial({color:0x151515});
+   const sphere=(r,mat,x,y,z,scale)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);if(scale)m.scale.set(...scale);m.castShadow=true;group.add(m);return m};
+   const body=new T.Mesh(new T.CapsuleGeometry(.38,.48,4,10),cloth);body.position.y=1.2;body.castShadow=true;group.add(body);
+   sphere(.4,skin,0,1.9,0,[.85,1,.82]);sphere(.42,dark,0,2.18,-.03,[1,.4,.95]);
+   sphere(.07,white,-.15,1.94,.32);sphere(.07,white,.15,1.94,.32);sphere(.03,black,-.15,1.94,.38);sphere(.03,black,.15,1.94,.38);
+   const arms=[];
+   [-1,1].forEach(side=>{
+    const pivot=new T.Group();pivot.position.set(side*.38,1.48,0);group.add(pivot);
+    const upper=new T.Mesh(new T.CapsuleGeometry(.1,.42,3,8),cloth);upper.position.set(side*.1,-.25,.04);upper.rotation.z=side*-.18;pivot.add(upper);
+    const lower=new T.Mesh(new T.CapsuleGeometry(.075,.34,3,8),skin);lower.position.set(side*.15,-.59,.12);pivot.add(lower);
+    const hand=new T.Mesh(new T.SphereGeometry(.11,12,10),skin);hand.position.set(side*.16,-.81,.16);hand.scale.set(.9,.7,1.2);pivot.add(hand);
+    for(let f=0;f<4;f++){const finger=new T.Mesh(new T.CapsuleGeometry(.022,.1,2,6),skin);finger.position.set(side*.16+(f-1.5)*.04,-.91,.19);pivot.add(finger)}
+    arms.push(pivot);
+   });
+   const seat=new T.Mesh(new T.CylinderGeometry(.42,.48,.4,16),new T.MeshStandardMaterial({color:0x292d36}));seat.position.y=.25;group.add(seat);
+   const angle=-Math.PI/2+(i/Math.max(1,players.length))*Math.PI*2,rad=3.25;group.position.set(Math.cos(angle)*rad,0,Math.sin(angle)*rad);group.rotation.y=-angle+Math.PI/2;scene.add(group);
+   st.avatars.set(p.id,{group,arms,phase:i*.7});
+  });
+  st.coverEyes=snap.room?.phase==='night';
+  const names=$('cinemaNames');names.innerHTML='';
+  players.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cinema-name'+(p.alive?'':' dead');b.textContent=p.name;b.onclick=()=>{const n=$('nightTargets').querySelector('[data-night-target="'+p.id+'"]');if(n)n.click();else{const v=$('voteGrid').querySelector('[data-vote="'+p.id+'"]');if(v)v.click();else note('gameMessage','هذا اللاعب غير متاح للاختيار الآن.')}};names.appendChild(b)});
+ }catch(e){root.classList.add('cinema-fallback');$('cinemaCaption').textContent='تعذر تشغيل المشهد ثلاثي الأبعاد على هذا الجهاز. يمكنك متابعة اللعب العادي.';note('gameMessage','تعذر تحميل العرض السينمائي: '+(e.message||'المتصفح لا يدعم WebGL'))}
+}
+$('gameViewToggle').onclick=()=>{cinemaMode=!cinemaMode;$('tableScene').hidden=cinemaMode;$('cinema3D').classList.toggle('active',cinemaMode);$('gameViewToggle').textContent=cinemaMode?'🪑 العرض العادي':'🎬 العرض السينمائي 3D';if(cinemaMode&&cinemaSnapshot)renderCinema3D(cinemaSnapshot)};
+
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox'),inspection=$('inspectionResult');
  inspection.hidden=!lastInspection; if(lastInspection)inspection.textContent=lastInspection;
