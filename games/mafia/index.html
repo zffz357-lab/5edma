@@ -171,11 +171,30 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;s
 $('guestBtn').onclick=()=>{show('entryPanel',false);show('accountPanel',false);show('setupPanel',true);startSolo()};
 function hideRoomPanels(){show('roomPanel',false);show('gamePanel',false)}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-$('createRoomBtn').onclick=async()=>{if(!validateSettings())return;try{let r=await rpc('mafia_create_room',{p_display_name:nickname(),p_settings:settings()});roomId=r.room_id;roomHost=true;$('roomCodeDisplay').textContent=r.code;show('roomPanel',true);await refreshRoom();note('roomMessage','تم إنشاء الغرفة. أرسل الرمز لأصدقائك، وأضف البوتات إذا رغبت.')}catch(e){note('accountMessage',e.message)}};
+$('createRoomBtn').onclick=async()=>{
+ const btn=$('createRoomBtn'),oldText=btn.textContent;
+ if(!validateSettings())return;
+ btn.disabled=true;btn.textContent='جارٍ إنشاء الغرفة...';
+ try{
+  const sessionResult=await db.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  if(!sessionResult.data.session)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم حاول.');
+  const result=await rpc('mafia_create_room',{p_display_name:nickname(),p_settings:settings()});
+  if(!result||!result.room_id||!result.code)throw new Error('الخادم لم يُرجع رقم الغرفة ورمزها. أعد المحاولة.');
+  roomId=result.room_id;roomHost=true;
+  $('roomCodeDisplay').textContent=result.code;
+  show('accountPanel',false);show('setupPanel',false);show('gamePanel',false);show('roomPanel',true);
+  note('roomMessage','تم إنشاء الغرفة بنجاح. أرسل الرمز لأصدقائك، وأضف البوتات إذا رغبت.');
+  await refreshRoom();
+ }catch(e){
+  show('accountPanel',true);
+  note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف')+(e.code?' ['+e.code+']':''));
+ }finally{btn.disabled=false;btn.textContent=oldText}
+};
 $('joinRoomBtn').onclick=()=>{$('joinForm').style.display=$('joinForm').style.display==='block'?'none':'block'};
 $('confirmJoinBtn').onclick=async()=>{try{let r=await rpc('mafia_join_room',{p_code:$('roomCode').value,p_display_name:nickname()});roomId=r.room_id;roomHost=false;$('roomCodeDisplay').textContent=r.code;show('roomPanel',true);await refreshRoom()}catch(e){note('accountMessage',e.message)}};
 $('addBotsBtn').onclick=async()=>{try{await rpc('mafia_add_bots',{p_room_id:roomId,p_count:Number($('botCount').value)});await refreshRoom();note('roomMessage','تمت إضافة البوتات إلى الغرفة.')}catch(e){note('roomMessage',e.message)}};
-async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage',error.message);return}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip '+(isLegendary(p.display_name)?'legendary':'')+'">'+p.seat_no+'. '+esc(p.display_name)+(isLegendary(p.display_name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost;if(!roomChannel){roomChannel=db.channel('mafia-lobby-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>refreshRoom()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},async()=>{const q=await db.from('mafia_rooms').select('status').eq('id',roomId).maybeSingle();if(q.data?.status==='playing')await loadGame()}).subscribe()}}
+async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage','تم إنشاء الغرفة، لكن تعذّر تحميل قائمة اللاعبين: '+error.message);throw error}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip '+(isLegendary(p.display_name)?'legendary':'')+'">'+p.seat_no+'. '+esc(p.display_name)+(isLegendary(p.display_name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost;if(!roomChannel){roomChannel=db.channel('mafia-lobby-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>refreshRoom()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},async()=>{const q=await db.from('mafia_rooms').select('status').eq('id',roomId).maybeSingle();if(q.data?.status==='playing')await loadGame()}).subscribe()}}
 $('startRoomBtn').onclick=async()=>{try{await rpc('mafia_start_room',{p_room_id:roomId});await loadGame()}catch(e){note('roomMessage',e.message)}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
