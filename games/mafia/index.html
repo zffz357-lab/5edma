@@ -67,7 +67,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .table-choice select{width:100%}
 .accuse-btn{font-size:10px!important;padding:5px 6px!important;margin-top:4px;width:100%}
 #mayorRevealBtn[hidden],#resolveVotesBtn[hidden],#nextTurnBtn[hidden]{display:none!important}
-.votegrid[hidden]{display:none!important}\n.vote-tally{font-size:12px;color:#e8d4b2;line-height:1.8;margin-top:9px}
+.votegrid[hidden]{display:none!important}\n.vote-tally{font-size:12px;color:#e8d4b2;line-height:1.8;margin-top:9px}.spectator-banner{display:none;background:linear-gradient(120deg,#23364a,#252b3b);border:1px solid #6687a7;border-radius:14px;padding:12px;margin:10px 0;color:#dcecff;line-height:1.8;font-size:13px}.spectator-banner.show{display:block}.spectator-roles{margin-top:8px;color:#f5dba9}
 @media(max-width:390px){.table-scene{height:360px}.round-table{width:128px;height:128px}.table-seat{width:60px;font-size:9px}}
 
 </style>
@@ -113,7 +113,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 </section>
 
 <section class="panel" id="gamePanel">
- <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><div id="tableScene" class="table-scene majlis"><div class="scene-caption">مجلس المافيا · كل لاعب في مقعده</div><div class="round-table"><div><span class="table-center-icon">☕</span><span class="table-center-label">مجلس خدمة</span></div></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
+ <h2>اللعبة بدأت</h2><div id="spectatorBanner" class="spectator-banner">👁️ أنت الآن مشاهد فقط. يمكنك قراءة الشات ومتابعة المباراة ومعرفة أدوار اللاعبين، لكن لا يمكنك الكتابة أو التصويت أو تنفيذ أدوار.<div id="spectatorRoles" class="spectator-roles"></div></div><div class="statusline" id="gameStatus"></div><div id="tableScene" class="table-scene majlis"><div class="scene-caption">مجلس المافيا · كل لاعب في مقعده</div><div class="round-table"><div><span class="table-center-icon">☕</span><span class="table-center-label">مجلس خدمة</span></div></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
  <div class="playerslist" id="gamePlayers"></div>
  <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="brainSpeakBtn" hidden>🤖 خلّي البوت يحكي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
@@ -224,7 +224,7 @@ function renderTable(snap){
  const me=ps.find(p=>p.id===snap.me.player_id);
  const myTurn=!!(me&&me.alive&&Number(me.seat)===active);
  $('speakerName').textContent=speaker?speaker.name:'—';
- $('turnHint').textContent=myTurn?'دورك الآن. اختر لاعباً لتوجيه اتهامك، ثم اضغط «انتهى كلامي».':('الدور الحالي: '+(speaker?.name||'—')+'. انتظر حتى يصل الدور إليك.');
+ const passLabel=Number(snap.room.round||1)===1?(Number(snap.room.settings?.discussion_pass||0)===0?'اللفة الأولى من جولتين':'اللفة الثانية من جولتين'):'جولة نقاش واحدة'; $('turnHint').textContent=snap.me.is_spectator?'أنت مشاهد فقط — '+passLabel+'. لا يمكنك المشاركة.':(myTurn?'دورك الآن. '+passLabel+'. اختر لاعباً لتوجيه اتهامك، ثم اضغط «انتهى كلامي».':('الدور الحالي: '+(speaker?.name||'—')+'. '+passLabel+'. انتظر حتى يصل الدور إليك.'));
  $('accusationTargets').innerHTML='';
  if(myTurn&&snap.room.phase==='day'){
   ps.filter(p=>p.alive&&p.id!==me.id).forEach(p=>{
@@ -233,9 +233,9 @@ function renderTable(snap){
    $('accusationTargets').appendChild(b);
   });
  }
- $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day';
+ $('nextTurnBtn').hidden=!!snap.me.is_spectator||!(myTurn||roomHost)||snap.room.phase!=='day';
  const brainBtn=$('brainSpeakBtn');
- brainBtn.hidden=!(roomHost&&speaker&&speaker.alive&&speaker.is_bot&&snap.room.phase==='day');
+ brainBtn.hidden=!!snap.me.is_spectator||!(roomHost&&speaker&&speaker.alive&&speaker.is_bot&&snap.room.phase==='day');
  brainBtn.onclick=async()=>{
   brainBtn.disabled=true;brainBtn.textContent='يفكر الآن…';
   try{
@@ -248,17 +248,18 @@ function renderTable(snap){
   }catch(e){note('gameMessage','تعذّر تشغيل عقل البوت: '+(e.message||'خطأ غير معروف'))}
   finally{brainBtn.disabled=false;brainBtn.textContent='🤖 خلّي البوت يحكي'}
  };
- $('mayorRevealBtn').hidden=!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
- $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting';
+ $('mayorRevealBtn').hidden=!!snap.me.is_spectator||!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
+ $('resolveVotesBtn').hidden=!!snap.me.is_spectator||!roomHost||snap.room.phase!=='voting';
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
 
-async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);renderTable(snap);$('voteGrid').hidden=snap.room.phase!=='voting';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
+async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator);renderTable(snap);$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
 
 function isLegendary(n){return ['دكتور المافيا','ديكتاتور المافيا','الأسطورة'].includes(String(n||''))}
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox');
  panel.hidden=s.room.phase!=='night';targets.innerHTML='';team.hidden=true;ready.hidden=true;result.hidden=true;
+ if(s.me.is_spectator){$('nightTitle').textContent='👁️ مشاهدة المرحلة الليلية';$('nightCopy').textContent='أنت تتابع من خارج اللعب. أدوار اللاعبين مكشوفة لك في قائمة المجلس، ولا يمكنك تنفيذ أي حركة.';return;}
  if(s.room.phase==='night'){
   const stage=s.room.night_stage,role=s.me.role;
   const stages={ready:['الكل يغمض عيونه','اضغط جاهز لما تكون مستعد. عندما يجهز كل اللاعبين تبدأ المافيا دورها.'],mafia:['المافيا تفتح عيونها','المافيا تتشاور سراً وتختار ضحيتها. بقية اللاعبين يغمضون أعينهم.'],girl:['البنت تفتح عيونها','اختاري لاعباً لتحميه هذه الليلة. لا أحد سيعرف من حميته.'],sheikh:['الشيخ يفتح عينيه','اختر لاعباً لتسأل عنه. النتيجة ستظهر لك وحدك ولن يعرف أحد أنك سألت.']};
@@ -293,7 +294,7 @@ function renderNight(s){
 }
 $('nightReadyBtn').onclick=async()=>{try{$('nightReadyBtn').disabled=true;const r=await rpc('mafia_mark_ready',{p_room_id:roomId});note('gameMessage',r.all_ready?'الجميع جاهز… المافيا تفتح عيونها الآن.':'تم تسجيل جاهزيتك. ننتظر بقية اللاعبين.');await loadGame()}catch(e){$('nightReadyBtn').disabled=false;note('gameMessage',e.message)}};
 
-function renderGamePlayers(ps){$('gamePlayers').innerHTML=ps.map(p=>'<div class="playerchip '+(p.alive?'':'dead')+' '+(isLegendary(p.name)?'legendary':'')+'" data-player="'+p.id+'">'+p.seat+'. '+esc(p.name)+(isLegendary(p.name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+(p.revealed_role?' · '+esc(p.revealed_role):'')+'</div>').join('');$('voteGrid').innerHTML=ps.filter(p=>p.alive).map(p=>'<button class="smallbtn" data-vote="'+p.id+'">تصويت ضد '+esc(p.name)+'</button>').join('');document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_submit_vote',{p_room_id:roomId,p_target_player_id:b.dataset.vote});note('gameMessage','تم تسجيل صوتك.')}catch(e){note('gameMessage',e.message)}})}
+function renderGamePlayers(ps,isSpectator=false){$('gamePlayers').innerHTML=ps.map(p=>'<div class="playerchip '+(p.alive?'':'dead')+' '+(isLegendary(p.name)?'legendary':'')+'" data-player="'+p.id+'">'+p.seat+'. '+esc(p.name)+(isLegendary(p.name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+(p.revealed_role?' · '+esc(p.revealed_role):'')+'</div>').join('');$('voteGrid').innerHTML=isSpectator?'':ps.filter(p=>p.alive).map(p=>'<button class="smallbtn" data-vote="'+p.id+'">تصويت ضد '+esc(p.name)+'</button>').join('');document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_submit_vote',{p_room_id:roomId,p_target_player_id:b.dataset.vote});note('gameMessage','تم تسجيل صوتك.')}catch(e){note('gameMessage',e.message)}})}
 async function loadMessages(){let {data,error}=await db.from('mafia_room_messages').select('id,body,round_no,created_at,player_id').eq('room_id',roomId).order('id').limit(100);if(error){note('gameMessage',error.message);return}let names={};document.querySelectorAll('[data-player]').forEach(p=>names[p.dataset.player]=p.textContent);$('chatBox').innerHTML=data.map(m=>'<div class="chatmsg"><b>'+esc(names[m.player_id]||'لاعب')+'</b>: '+esc(m.body)+'</div>').join('');$('chatBox').scrollTop=$('chatBox').scrollHeight}
 $('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!body)return;try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:body});$('chatInput').value='';await loadMessages()}catch(e){note('gameMessage',e.message)}};
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
