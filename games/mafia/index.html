@@ -145,7 +145,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null;
+let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false;
 const $=id=>document.getElementById(id);
 const show=(id,on=true)=>{const el=$(id);el.classList.toggle('show',on);if(id==='entryPanel'||id==='setupPanel')el.style.display=on?'block':'none'};
 function note(id,msg){$(id).textContent=msg;show(id,true)}
@@ -262,8 +262,45 @@ function renderTable(snap){
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
 
-async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator);renderTable(snap);$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||snap.room.status!=='playing'||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe()}
+async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator);renderTable(snap);$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||snap.room.status!=='playing'||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe();autoSpectatorProgress(snap)}
 
+async function autoSpectatorProgress(snap){
+ if(autoSpectatorBusy||!roomHost||!snap?.me?.is_spectator||snap.room.status!=='playing')return;
+ const livingHumans=(snap.players||[]).filter(p=>p.alive&&!p.is_bot&&!p.left).length;
+ if(livingHumans>0)return;
+ autoSpectatorBusy=true;
+ let changed=false;
+ try{
+  if(snap.room.phase==='night'&&snap.room.night_stage==='ready'&&Number(snap.ready_total||0)===0){
+   await rpc('mafia_mark_ready',{p_room_id:roomId});changed=true;
+  }else if(snap.room.phase==='day'){
+   if(snap.room.settings?.discussion_complete){
+    await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'voting'});changed=true;
+   }else{
+    const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
+    if(!speaker||!speaker.is_bot){
+     await rpc('mafia_advance_turn',{p_room_id:roomId});changed=true;
+    }else if(snap.bot_speech_request?.status==='rejected'){
+     await rpc('mafia_advance_turn',{p_room_id:roomId});changed=true;
+    }else{
+     const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id}});
+     if(error)throw error;
+     if(data?.error)throw new Error(data.error);
+     await rpc('mafia_advance_turn',{p_room_id:roomId});changed=true;
+    }
+   }
+  }else if(snap.room.phase==='voting'){
+   await rpc('mafia_resolve_votes',{p_room_id:roomId});
+   const fresh=await rpc('mafia_room_snapshot',{p_room_id:roomId});
+   if(fresh.room.status==='playing')await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});
+   changed=true;
+  }
+ }catch(e){note('gameMessage','تعذّر إكمال المتابعة التلقائية: '+(e.message||'خطأ غير معروف'))}
+ finally{
+  if(changed)setTimeout(()=>{autoSpectatorBusy=false;loadGame().catch(e=>note('gameMessage',e.message))},750);
+  else autoSpectatorBusy=false;
+ }
+}
 function isLegendary(n){return ['دكتور المافيا','ديكتاتور المافيا','الأسطورة'].includes(String(n||''))}
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox');
