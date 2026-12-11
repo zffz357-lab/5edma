@@ -359,27 +359,7 @@ footer {
 <script src="brand-update.js?v=20261207-10" defer></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function(){
- const $=id=>document.getElementById(id);
- if(!window.supabase||!$('fiveAccountTab'))return;
- const db=window.supabase.createClient('https://mankbdsgolwabyjlhgbq.supabase.co','sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q');
- let mode='login',user=null;
- function digits(v){const a='٠١٢٣٤٥٦٧٨٩',p='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(p.indexOf(d))).replace(/\D/g,'')}
- function email(v){return 'u'+digits(v)+'@example.com'}
- function message(t,bad=false){$('fiveAccountMessage').textContent=t;$('fiveAccountMessage').style.color=bad?'#a33':'#356b52'}
- function paint(){const reg=mode==='register';$('fiveAccountTitle').textContent=user?'أهلاً بك في خدمة':'حساب خدمة';$('fiveAccountHint').textContent=user?'حسابك الموحد جاهز للعب في مافيا أونلاين.':'سجّل دخولك أو أنشئ حسابك الموحد لخدمات خدمة وألعابها.';$('fiveAccountConfirmWrap').hidden=!reg;$('fiveAccountSubmit').textContent=user?'تم تسجيل الدخول':reg?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountSubmit').disabled=!!user;$('fiveAccountToggle').hidden=!!user;$('fiveAccountLogout').style.display=user?'block':'none';if(user)message('أنت مسجل الدخول. افتح عالم الألعاب ثم مافيا للمتابعة بنفس الحساب.')}
- function open(){ $('fiveAccountModal').classList.add('open');paint() }
- function close(){ $('fiveAccountModal').classList.remove('open') }
- $('fiveAccountTab').addEventListener('click',open);$('fiveAccountClose').addEventListener('click',close);
- $('fiveAccountModal').addEventListener('click',e=>{if(e.target===$('fiveAccountModal'))close()});
- $('fiveAccountToggle').addEventListener('click',()=>{mode=mode==='login'?'register':'login';$('fiveAccountPassword').value='';$('fiveAccountConfirm').value='';$('fiveAccountSubmit').textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountToggle').textContent=mode==='register'?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';$('fiveAccountConfirmWrap').hidden=mode!=='register';message(mode==='register'?'أدخل رقم هاتف جديداً وكلمة مرور.':'أدخل بيانات حسابك الحالي.')});
- $('fiveAccountCard').addEventListener('submit',async e=>{e.preventDefault();if(user)return;const phone=digits($('fiveAccountPhone').value),pass=$('fiveAccountPassword').value;if(!/^09\d{8}$/.test(phone))return message('رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.',true);if(pass.length<6)return message('كلمة المرور يجب أن تكون 6 أحرف على الأقل.',true);if(mode==='register'&&pass!==$('fiveAccountConfirm').value)return message('كلمتا المرور غير متطابقتين.',true);const b=$('fiveAccountSubmit');b.disabled=true;b.textContent='لحظة من فضلك...';try{let r;if(mode==='register'){r=await db.auth.signUp({email:email(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('تأكيد البريد الإلكتروني مفعّل. يجب تعطيله من إعدادات Supabase Auth مثل إعداد حساب خدمة.')}else{r=await db.auth.signInWithPassword({email:email(phone),password:pass});if(r.error)throw r.error}user=r.data.user;message(mode==='register'?'تم إنشاء حسابك بنجاح. يمكنك الآن دخول مافيا بنفس الحساب.':'تم تسجيل الدخول بنجاح.');paint()}catch(err){message(err.message||'تعذر إتمام العملية.',true)}finally{b.disabled=!!user;if(!user)b.textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول'}});
- $('fiveAccountLogout').addEventListener('click',async()=>{await db.auth.signOut();user=null;mode='login';paint();message('تم تسجيل الخروج من حساب خدمة.')});
- db.auth.getSession().then(({data})=>{user=data.session?.user||null;paint()});
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;paint()});
-})();
-</script>
+
 
 
 <script>
@@ -508,5 +488,26 @@ footer {
  </form>
 </div>
 
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ if(!window.supabase||!$('fiveAccountTab'))return;
+ const db=window.supabase.createClient('https://mankbdsgolwabyjlhgbq.supabase.co','sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q');
+ let mode='login',user=null;
+ function digits(v){const a='٠١٢٣٤٥٦٧٨٩',p='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(p.indexOf(d))).replace(/\D/g,'')}
+ function email(v){return 'u'+digits(v)+'@example.com'}
+ function message(t,bad=false){$('fiveAccountMessage').textContent=t;$('fiveAccountMessage').style.color=bad?'#a33':'#356b52'}
+ function paint(){const reg=mode==='register';$('fiveAccountTitle').textContent=user?'أهلاً بك في خدمة':'حساب خدمة';$('fiveAccountHint').textContent=user?'حسابك الموحد جاهز للعب في مافيا أونلاين.':'سجّل دخولك أو أنشئ حسابك الموحد لخدمات خدمة وألعابها.';$('fiveAccountConfirmWrap').hidden=!reg;$('fiveAccountSubmit').textContent=user?'تم تسجيل الدخول':reg?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountSubmit').disabled=!!user;$('fiveAccountToggle').hidden=!!user;$('fiveAccountToggle').textContent=mode==='register'?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';$('fiveAccountLogout').style.display=user?'block':'none';if(user)message('أنت مسجل الدخول. افتح عالم الألعاب ثم مافيا للمتابعة بنفس الحساب.')}
+ function open(){ $('fiveAccountModal').classList.add('open');paint() }
+ function close(){ $('fiveAccountModal').classList.remove('open') }
+ $('fiveAccountTab').addEventListener('click',open);$('fiveAccountClose').addEventListener('click',close);
+ $('fiveAccountModal').addEventListener('click',e=>{if(e.target===$('fiveAccountModal'))close()});
+ $('fiveAccountToggle').addEventListener('click',()=>{mode=mode==='login'?'register':'login';$('fiveAccountPassword').value='';$('fiveAccountConfirm').value='';$('fiveAccountSubmit').textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountToggle').textContent=mode==='register'?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';$('fiveAccountConfirmWrap').hidden=mode!=='register';message(mode==='register'?'أدخل رقم هاتف جديداً وكلمة مرور.':'أدخل بيانات حسابك الحالي.')});
+ $('fiveAccountCard').addEventListener('submit',async e=>{e.preventDefault();if(user)return;const phone=digits($('fiveAccountPhone').value),pass=$('fiveAccountPassword').value;if(!/^09\d{8}$/.test(phone))return message('رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.',true);if(pass.length<6)return message('كلمة المرور يجب أن تكون 6 أحرف على الأقل.',true);if(mode==='register'&&pass!==$('fiveAccountConfirm').value)return message('كلمتا المرور غير متطابقتين.',true);const b=$('fiveAccountSubmit');b.disabled=true;b.textContent='لحظة من فضلك...';try{let r;if(mode==='register'){r=await db.auth.signUp({email:email(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('تأكيد البريد الإلكتروني مفعّل. يجب تعطيله من إعدادات Supabase Auth مثل إعداد حساب خدمة.')}else{r=await db.auth.signInWithPassword({email:email(phone),password:pass});if(r.error)throw r.error}user=r.data.user;message(mode==='register'?'تم إنشاء حسابك بنجاح. يمكنك الآن دخول مافيا بنفس الحساب.':'تم تسجيل الدخول بنجاح.');paint()}catch(err){message(err.message||'تعذر إتمام العملية.',true)}finally{b.disabled=!!user;if(!user)b.textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول'}});
+ $('fiveAccountLogout').addEventListener('click',async()=>{await db.auth.signOut();user=null;mode='login';paint();message('تم تسجيل الخروج من حساب خدمة.')});
+ db.auth.getSession().then(({data})=>{user=data.session?.user||null;paint()});
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;paint()});
+})();
+</script>
 </body>
 </html>
