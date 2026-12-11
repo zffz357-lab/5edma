@@ -1,0 +1,1 @@
+-- The selected player-count limit is enforced in the consolidated core migration.
