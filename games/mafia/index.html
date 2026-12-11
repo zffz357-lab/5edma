@@ -67,7 +67,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .table-choice select{width:100%}
 .accuse-btn{font-size:10px!important;padding:5px 6px!important;margin-top:4px;width:100%}
 #mayorRevealBtn[hidden],#resolveVotesBtn[hidden],#nextTurnBtn[hidden]{display:none!important}
-.vote-tally{font-size:12px;color:#e8d4b2;line-height:1.8;margin-top:9px}
+.votegrid[hidden]{display:none!important}\n.vote-tally{font-size:12px;color:#e8d4b2;line-height:1.8;margin-top:9px}
 @media(max-width:390px){.table-scene{height:360px}.round-table{width:128px;height:128px}.table-seat{width:60px;font-size:9px}}
 
 </style>
@@ -115,6 +115,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 <section class="panel" id="gamePanel">
  <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><div id="tableScene" class="table-scene majlis"><div class="scene-caption">مجلس المافيا · كل لاعب في مقعده</div><div class="round-table"><div><span class="table-center-icon">☕</span><span class="table-center-label">مجلس خدمة</span></div></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
  <div class="playerslist" id="gamePlayers"></div>
+ <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
  <h2 style="margin-top:15px">دردشة الغرفة</h2><div class="chatbox" id="chatBox"></div><div class="chatrow"><input id="chatInput" type="text" maxlength="700" placeholder="اكتب تبريرك أو اتهامك"><button class="smallbtn" id="sendMessageBtn">إرسال</button></div>
  <h2 style="margin-top:15px">التصويت والاتهامات</h2><p class="muted">كل لاعب يختار شخصاً واحداً. عند إعلان النتيجة، إذا حصل لاعب على أغلبية الأصوات ينكشف كرتُه ويخرج من الجلسة.</p><div class="votegrid" id="voteGrid"></div><div id="voteTally" class="vote-tally"></div><button class="primary" id="resolveVotesBtn" hidden style="margin-top:10px">إعلان نتيجة التصويت وكشف الكرت</button><div class="note" id="gameMessage"></div>
