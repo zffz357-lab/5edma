@@ -1,0 +1,1 @@
+-- Anonymous function execution is revoked in the consolidated core migration.
