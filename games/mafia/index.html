@@ -632,8 +632,8 @@ function renderNight(s){
   }
   targets.querySelectorAll('[data-night-target]').forEach(b=>b.onclick=async()=>{
    const action=stage==='mafia'?'kill':stage==='girl'?'protect':'inspect';
-   b.disabled=true;
-   try{const out=await rpc('mafia_submit_night_action',{p_room_id:roomId,p_action:action,p_target_player_id:b.dataset.nightTarget});
+   b.disabled=true;b.textContent='تم الاختيار — انتظر لحظة…';
+   try{await new Promise(resolve=>setTimeout(resolve,4500));const out=await rpc('mafia_submit_night_action',{p_room_id:roomId,p_action:action,p_target_player_id:b.dataset.nightTarget});
     if(action==='inspect'){lastInspection=out.inspection_mafia?'نتيجة التحري: هذا اللاعب من المافيا. انتبه، صار عندك دليل مهم.':'نتيجة التحري: هذا اللاعب ليس من المافيا. هو من فريق البلدة، وقد يكون مواطناً أو صاحب دور خاص.';inspection.hidden=false;inspection.textContent=lastInspection;}
     else note('gameMessage',action==='kill'?'تم تسجيل اختيار المافيا سراً.':'تم تسجيل الحماية بسرية.');
     await loadGame();
@@ -647,7 +647,7 @@ function renderNight(s){
   else{result.innerHTML='<strong>مرّت الليلة بهدوء…</strong>لم تُسجّل عملية اغتيال.'}
  }
 }
-$('nightReadyBtn').onclick=async()=>{try{$('nightReadyBtn').disabled=true;const r=await rpc('mafia_mark_ready',{p_room_id:roomId});note('gameMessage',r.all_ready?'الجميع جاهز… المافيا تفتح عيونها الآن.':'تم تسجيل جاهزيتك. ننتظر بقية اللاعبين.');await loadGame()}catch(e){$('nightReadyBtn').disabled=false;note('gameMessage',e.message)}};
+$('nightReadyBtn').onclick=async()=>{try{$('nightReadyBtn').disabled=true;$('nightReadyBtn').textContent='تم إغماض العينين — ننتظر…';await new Promise(resolve=>setTimeout(resolve,3500));const r=await rpc('mafia_mark_ready',{p_room_id:roomId});note('gameMessage',r.all_ready?'الجميع جاهز… المافيا تفتح عيونها الآن.':'تم تسجيل جاهزيتك. ننتظر بقية اللاعبين.');await loadGame()}catch(e){$('nightReadyBtn').disabled=false;note('gameMessage',e.message)}};
 
 function renderActivity(events=[],nightResult=null){
  const phaseNames={night:'بدأ الليل',day:'بدأ النهار',voting:'بدأ التصويت',ended:'انتهت المباراة'};
