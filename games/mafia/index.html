@@ -70,7 +70,7 @@ select{background:#292b38;color:#fff;border:1px solid #514858;border-radius:11px
  const players=document.getElementById('players'), mafia=document.getElementById('mafia');
  for(let n=6;n<=50;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' لاعب';players.appendChild(o)}
  players.value='6';
- function refreshMafia(){const old=Number(mafia.value)||1;mafia.innerHTML='';const max=Math.max(1,Math.floor(Number(players.value)/2)-1);for(let n=1;n<=max;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' مافيا';mafia.appendChild(o)}mafia.value=String(Math.min(old,max))}
+ function refreshMafia(){const old=Number(mafia.value)||1;mafia.innerHTML='';const max=Math.max(1,Number(players.value)-1);for(let n=1;n<=max;n++){const o=document.createElement('option');o.value=n;o.textContent=n+' مافيا';mafia.appendChild(o)}mafia.value=String(Math.min(old,max))}
  players.addEventListener('change',refreshMafia);refreshMafia();
  document.querySelectorAll('.role').forEach(card=>{card.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{const out=card.querySelector('output');const next=Math.max(0,Math.min( Number(players.value),Number(out.textContent)+Number(btn.dataset.step)));out.textContent=next;document.getElementById('result').classList.remove('show')}))});
  function randomize(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
