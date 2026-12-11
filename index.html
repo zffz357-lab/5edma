@@ -142,6 +142,25 @@ footer {
     font-size: 14px;
 }
 
+
+/* حساب خدمة الموحد */
+#fiveAccountTab{position:fixed;left:0;top:42%;z-index:9998;border:0;border-radius:0 16px 16px 0;padding:13px 10px;background:linear-gradient(160deg,#f5b84e,#d98a22);color:#172b46;font-weight:800;box-shadow:0 7px 22px #102b4633;cursor:pointer;writing-mode:vertical-rl;display:flex;align-items:center;gap:7px}
+#fiveAccountTab span{font-size:18px}
+#fiveAccountModal{display:none;position:fixed;inset:0;z-index:9999;background:#071629aa;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+#fiveAccountModal.open{display:flex}
+#fiveAccountCard{width:min(420px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 20px 60px #0004;position:relative;text-align:right;color:#17324f}
+#fiveAccountCard h2{margin:8px 0;color:#17324f}
+#fiveAccountCard .fa-sub{color:#738196;font-size:13px;margin:0 0 16px}
+#fiveAccountCard label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+#fiveAccountCard input{width:100%;padding:13px;border:1px solid #d8e0e9;border-radius:12px;font:inherit;box-sizing:border-box}
+#fiveAccountCard button{font:inherit;cursor:pointer}
+#fiveAccountClose{position:absolute;left:13px;top:10px;border:0;background:#edf1f5;border-radius:50%;width:34px;height:34px;font-size:22px}
+#fiveAccountSubmit{width:100%;border:0;border-radius:13px;background:#173b60;color:white;padding:13px;font-weight:800;margin-top:15px}
+#fiveAccountToggle{width:100%;border:0;background:transparent;color:#b87919;padding:12px;font-weight:700}
+#fiveAccountMessage{font-size:12px;line-height:1.7;color:#5e6d7e;background:#f2f5f8;border-radius:11px;padding:10px;margin-top:10px}
+#fiveAccountLogout{display:none;width:100%;margin-top:9px;border:1px solid #e4b5b5;background:#fff5f5;color:#a33;border-radius:11px;padding:10px}
+@media(max-width:480px){#fiveAccountTab{top:38%;padding:12px 8px;font-size:12px}}
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="brand.css?v=20261207-10">
@@ -339,6 +358,30 @@ footer {
 
 <script src="brand-update.js?v=20261207-10" defer></script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ if(!window.supabase||!$('fiveAccountTab'))return;
+ const db=window.supabase.createClient('https://mankbdsgolwabyjlhgbq.supabase.co','sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q');
+ let mode='login',user=null;
+ function digits(v){const a='٠١٢٣٤٥٦٧٨٩',p='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(p.indexOf(d))).replace(/\D/g,'')}
+ function email(v){return 'u'+digits(v)+'@example.com'}
+ function message(t,bad=false){$('fiveAccountMessage').textContent=t;$('fiveAccountMessage').style.color=bad?'#a33':'#356b52'}
+ function paint(){const reg=mode==='register';$('fiveAccountTitle').textContent=user?'أهلاً بك في خدمة':'حساب خدمة';$('fiveAccountHint').textContent=user?'حسابك الموحد جاهز للعب في مافيا أونلاين.':'سجّل دخولك أو أنشئ حسابك الموحد لخدمات خدمة وألعابها.';$('fiveAccountConfirmWrap').hidden=!reg;$('fiveAccountSubmit').textContent=user?'تم تسجيل الدخول':reg?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountSubmit').disabled=!!user;$('fiveAccountToggle').hidden=!!user;$('fiveAccountLogout').style.display=user?'block':'none';if(user)message('أنت مسجل الدخول. افتح عالم الألعاب ثم مافيا للمتابعة بنفس الحساب.')}
+ function open(){ $('fiveAccountModal').classList.add('open');paint() }
+ function close(){ $('fiveAccountModal').classList.remove('open') }
+ $('fiveAccountTab').addEventListener('click',open);$('fiveAccountClose').addEventListener('click',close);
+ $('fiveAccountModal').addEventListener('click',e=>{if(e.target===$('fiveAccountModal'))close()});
+ $('fiveAccountToggle').addEventListener('click',()=>{mode=mode==='login'?'register':'login';$('fiveAccountPassword').value='';$('fiveAccountConfirm').value='';$('fiveAccountSubmit').textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول';$('fiveAccountToggle').textContent=mode==='register'?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';$('fiveAccountConfirmWrap').hidden=mode!=='register';message(mode==='register'?'أدخل رقم هاتف جديداً وكلمة مرور.':'أدخل بيانات حسابك الحالي.')});
+ $('fiveAccountCard').addEventListener('submit',async e=>{e.preventDefault();if(user)return;const phone=digits($('fiveAccountPhone').value),pass=$('fiveAccountPassword').value;if(!/^09\d{8}$/.test(phone))return message('رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.',true);if(pass.length<6)return message('كلمة المرور يجب أن تكون 6 أحرف على الأقل.',true);if(mode==='register'&&pass!==$('fiveAccountConfirm').value)return message('كلمتا المرور غير متطابقتين.',true);const b=$('fiveAccountSubmit');b.disabled=true;b.textContent='لحظة من فضلك...';try{let r;if(mode==='register'){r=await db.auth.signUp({email:email(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('تأكيد البريد الإلكتروني مفعّل. يجب تعطيله من إعدادات Supabase Auth مثل إعداد حساب خدمة.')}else{r=await db.auth.signInWithPassword({email:email(phone),password:pass});if(r.error)throw r.error}user=r.data.user;message(mode==='register'?'تم إنشاء حسابك بنجاح. يمكنك الآن دخول مافيا بنفس الحساب.':'تم تسجيل الدخول بنجاح.');paint()}catch(err){message(err.message||'تعذر إتمام العملية.',true)}finally{b.disabled=!!user;if(!user)b.textContent=mode==='register'?'إنشاء الحساب':'تسجيل الدخول'}});
+ $('fiveAccountLogout').addEventListener('click',async()=>{await db.auth.signOut();user=null;mode='login';paint();message('تم تسجيل الخروج من حساب خدمة.')});
+ db.auth.getSession().then(({data})=>{user=data.session?.user||null;paint()});
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;paint()});
+})();
+</script>
+
+
 <script>
 (function(){
   const box = document.getElementById("appRatingBox");
@@ -448,5 +491,22 @@ footer {
 </script>
 
 <div class="made-in-lattakia" dir="ltr">MADE IN LATTAKIA</div>
+
+<button id="fiveAccountTab" type="button" aria-label="حساب خدمة"><span>👤</span>حسابي</button>
+<div id="fiveAccountModal" role="dialog" aria-modal="true" aria-labelledby="fiveAccountTitle">
+ <form id="fiveAccountCard">
+  <button id="fiveAccountClose" type="button" aria-label="إغلاق">×</button>
+  <div style="font-size:30px">✨</div><h2 id="fiveAccountTitle">حساب خدمة</h2>
+  <p class="fa-sub" id="fiveAccountHint">سجّل دخولك أو أنشئ حسابك الموحد لخدمات خدمة وألعابها.</p>
+  <label for="fiveAccountPhone">رقم الهاتف السوري</label><input id="fiveAccountPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="09xxxxxxxx" required>
+  <label for="fiveAccountPassword">كلمة المرور</label><input id="fiveAccountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل" required>
+  <div id="fiveAccountConfirmWrap" hidden><label for="fiveAccountConfirm">تأكيد كلمة المرور</label><input id="fiveAccountConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
+  <button id="fiveAccountSubmit" type="submit">تسجيل الدخول</button>
+  <button id="fiveAccountToggle" type="button">إنشاء حساب جديد</button>
+  <div id="fiveAccountMessage" role="status">نفس رقم الهاتف وكلمة المرور المعتمدين في حساب خدمة.</div>
+  <button id="fiveAccountLogout" type="button">تسجيل الخروج من حساب خدمة</button>
+ </form>
+</div>
+
 </body>
 </html>
