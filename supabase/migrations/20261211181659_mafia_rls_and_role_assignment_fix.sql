@@ -1,0 +1,1 @@
+-- RLS and role assignment hardening is included in the consolidated core migration.
