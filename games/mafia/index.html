@@ -17,7 +17,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .hint{background:#292b38;color:#e7d9c6;border-radius:12px;padding:10px;font-size:12px;line-height:1.8;margin-top:11px}
 .note{display:none;margin-top:11px;padding:11px;border-radius:12px;background:#292b38;color:#e7d9c6;font-size:13px;line-height:1.8}.note.show{display:block}
 .modalback{display:none;position:fixed;inset:0;background:#000b;z-index:20;padding:18px;align-items:center;justify-content:center}.modalback.show{display:flex}.modal{width:min(100%,440px);max-height:90vh;overflow:auto;background:#202330;border:1px solid #514858;border-radius:22px;padding:20px;box-shadow:0 18px 55px #0009}.modal label{display:block;font-size:13px;margin:12px 0 6px}.modal input{width:100%}.modal .notice{font-size:12px;color:#d8c8ad;line-height:1.8;background:#2b2c39;padding:10px;border-radius:10px;margin:12px 0}.close{float:left;background:none;border:0;color:#fff;font-size:25px;cursor:pointer}
-#accountPanel,#roomPanel,#gamePanel,#soloPanel{display:none}#accountPanel.show,#roomPanel.show,#gamePanel.show,#soloPanel.show{display:block}
+#setupPanel{display:none}#setupPanel.show{display:block}#accountPanel,#roomPanel,#gamePanel,#soloPanel{display:none}#accountPanel.show,#roomPanel.show,#gamePanel.show,#soloPanel.show{display:block}
 .codebig{font-size:28px;letter-spacing:5px;color:#f3c778;font-weight:bold;text-align:center;padding:10px}.playerslist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.playerchip{background:#292b38;border:1px solid #413d4b;border-radius:10px;padding:9px;font-size:12px}.playerchip.dead{opacity:.45;text-decoration:line-through}
 .rolecard{text-align:center;padding:17px;border-radius:16px;background:linear-gradient(135deg,#3b2937,#292b38);border:1px solid #8b6a70;margin:10px 0}.rolecard strong{display:block;font-size:25px;color:#f5ce88;margin-top:6px}
 .chatbox{height:220px;overflow:auto;background:#151822;border:1px solid #403b49;border-radius:12px;padding:10px;margin:10px 0}.chatmsg{font-size:12px;line-height:1.7;padding:7px 0;border-bottom:1px solid #333340}.chatmsg b{color:#f1c77d}.chatrow{display:flex;gap:7px}.chatrow input{flex:1;width:100%}.votegrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
@@ -35,7 +35,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
  <div class="note" id="entryNote"></div>
 </section>
 
-<section class="panel" id="setupPanel">
+<section class="panel" id="setupPanel" style="display:none">
  <h2>إعداد اللعبة</h2><p class="muted">اختار عدد اللاعبين من 6 إلى 50، وحدد كروتك بالضغط.</p>
  <div class="rowline"><div><label for="players">عدد اللاعبين</label><small>كل رقم متاح بشكل مستقل</small></div><select id="players"></select></div>
  <div class="rowline"><div><label for="mafia">عدد المافيا</label><small>تحديد يدوي</small></div><select id="mafia"></select></div>
@@ -99,7 +99,7 @@ const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null;
 const $=id=>document.getElementById(id);
-const show=(id,on=true)=>$(id).classList.toggle('show',on);
+const show=(id,on=true)=>{const el=$(id);el.classList.toggle('show',on);if(id==='entryPanel'||id==='setupPanel')el.style.display=on?'block':'none'};
 function note(id,msg){$(id).textContent=msg;show(id,true)}
 function normalizePhone(v){const a='٠١٢٣٤٥٦٧٨٩',p='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(p.indexOf(d))).replace(/\D/g,'')}
 function phoneEmail(v){return 'u'+normalizePhone(v)+'@example.com'}
