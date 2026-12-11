@@ -270,6 +270,9 @@ body.mafia-playing{overflow:hidden!important}
 #gamePanel.show .table-seat{width:64px!important;min-height:44px!important;padding:5px 3px!important;font-size:10px!important}
 #gamePanel.show .game-stage{overflow-y:auto!important}
 @media(max-height:700px){#gamePanel.show #tableScene{height:230px!important;min-height:220px!important}#gamePanel.show .round-table{width:112px!important;height:112px!important}}
+
+/* إخفاء موافقات كلام البوتات: الحديث أصبح تلقائياً بدور المضيف */
+#botSpeechApproval,.bot-approval,#brainSpeakBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -490,7 +493,7 @@ async function autoBotDiscussion(snap){
  if(autoBotBusy||!roomHost||!snap||snap.me?.is_spectator||snap.room?.status!=='playing'||snap.room?.phase!=='day')return;
  const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
  if(!speaker?.is_bot)return;
- const key=[roomId,snap.room.round,speaker.id,snap.room.current_turn_seat].join(':');
+ const key=[roomId,snap.room.round,snap.room.settings?.discussion_pass||0,speaker.id,snap.room.current_turn_seat].join(':');
  if(autoBotKey===key)return;
  autoBotBusy=true;autoBotKey=key;
  try{
