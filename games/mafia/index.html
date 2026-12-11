@@ -39,6 +39,37 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .playerchip.legendary{background:linear-gradient(130deg,#55421f,#2e2a29)!important;border:1px solid #e6bd58!important;color:#ffe5a0!important;box-shadow:0 0 13px #e5b94c22}
 .legendary-tag{color:#ffdb73;font-size:10px;margin-right:4px}
 
+
+/* مشهد المجلس الدائري */
+.table-scene{position:relative;width:100%;max-width:430px;height:390px;margin:14px auto 18px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at center,#27332f 0,#17221f 55%,#10151a 100%);border:1px solid #65513a;box-shadow:inset 0 0 50px #0009,0 16px 34px #0005}
+.table-scene.wood{background:radial-gradient(ellipse at center,#493326 0,#211a19 62%,#11151b 100%)}
+.table-scene.majlis{background:radial-gradient(ellipse at center,#34443a 0,#1e2c28 58%,#10151a 100%)}
+.table-scene.night{background:radial-gradient(ellipse at center,#25223e 0,#171727 60%,#0d1019 100%)}
+.scene-caption{position:absolute;top:10px;left:0;right:0;text-align:center;color:#e7c88d;font-size:10px;letter-spacing:.5px;z-index:4}
+.round-table{position:absolute;width:148px;height:148px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 35% 30%,#9a7047,#523724 58%,#261b17);border:7px solid #b58a55;box-shadow:0 0 0 5px #241a17,0 10px 24px #0009,inset 0 0 20px #1c100b;color:#ffe5b0;z-index:1}
+.table-scene.wood .round-table{background:radial-gradient(circle at 35% 30%,#bb8950,#704426 60%,#321e15);border-color:#d2a66a}
+.table-scene.night .round-table{background:radial-gradient(circle at 35% 30%,#62577d,#302942 60%,#171522);border-color:#9888b5}
+.table-center-icon{font-size:32px;display:block}.table-center-label{font-size:11px;font-weight:bold;display:block;margin-top:4px}
+.table-seat{position:absolute;z-index:3;width:68px;min-height:48px;transform:translate(-50%,-50%);border-radius:13px;padding:5px 3px;text-align:center;background:linear-gradient(145deg,#34313a,#20222b);border:1px solid #74634f;box-shadow:0 5px 12px #0008;color:#f8eee0;font-size:10px;line-height:1.35}
+.table-seat .seat-no{display:block;color:#d8b879;font-size:9px}
+.table-seat .seat-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
+.table-seat .seat-state{display:block;color:#aaa;font-size:9px}
+.table-seat.speaking{border:2px solid #f2ca72;box-shadow:0 0 0 3px #e5b94c33,0 0 22px #f2c45c88;animation:speakingPulse 1.4s infinite}
+.table-seat.dead{opacity:.38;filter:grayscale(1)}
+.table-seat.mafia-reveal{border-color:#e59b82}
+.table-seat.mayor-reveal{border-color:#f2d16f;background:linear-gradient(145deg,#594727,#29231d)}
+@keyframes speakingPulse{50%{box-shadow:0 0 0 5px #e5b94c22,0 0 25px #f2c45c99}}
+.discussion-panel{background:linear-gradient(145deg,#292a37,#1c202b);border:1px solid #5b4d3e;border-radius:17px;padding:13px;margin:12px 0}
+.speaker-line{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#f3d59d;font-size:13px;margin-bottom:9px}
+.turn-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.turn-actions button{font-size:12px}
+.table-choice{margin-top:10px}
+.table-choice select{width:100%}
+.accuse-btn{font-size:10px!important;padding:5px 6px!important;margin-top:4px;width:100%}
+#mayorRevealBtn[hidden],#resolveVotesBtn[hidden],#nextTurnBtn[hidden]{display:none!important}
+.vote-tally{font-size:12px;color:#e8d4b2;line-height:1.8;margin-top:9px}
+@media(max-width:390px){.table-scene{height:360px}.round-table{width:128px;height:128px}.table-seat{width:60px;font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -61,6 +92,7 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
  <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
  <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
  </div>
+ <div class="rowline table-choice"><div><label for="tableStyle">شكل الطاولة</label><small>اختار ديكور المجلس الذي تفضله</small></div><select id="tableStyle"><option value="majlis">مجلس عربي</option><option value="wood">خشب فاخر</option><option value="night">جلسة ليلية</option></select></div>
  <div class="rowline"><div><label for="sheikhMode">صلاحية الشيخ</label><small>متى يستطيع السؤال؟</small></div><select id="sheikhMode"><option>كل جولة</option><option>مرة واحدة باللعبة</option></select></div>
  <div class="hint">المواطنون يُضافون تلقائياً لإكمال العدد. التوزيع الحقيقي للغرف يتم على الخادم حتى لا ينكشف دور أي لاعب.</div>
 </section>
@@ -81,11 +113,11 @@ select{min-width:105px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 </section>
 
 <section class="panel" id="gamePanel">
- <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
+ <h2>اللعبة بدأت</h2><div class="statusline" id="gameStatus"></div><div id="tableScene" class="table-scene majlis"><div class="scene-caption">مجلس المافيا · كل لاعب في مقعده</div><div class="round-table"><div><span class="table-center-icon">☕</span><span class="table-center-label">مجلس خدمة</span></div></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small></div>
  <div class="playerslist" id="gamePlayers"></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
  <h2 style="margin-top:15px">دردشة الغرفة</h2><div class="chatbox" id="chatBox"></div><div class="chatrow"><input id="chatInput" type="text" maxlength="700" placeholder="اكتب تبريرك أو اتهامك"><button class="smallbtn" id="sendMessageBtn">إرسال</button></div>
- <h2 style="margin-top:15px">التصويت</h2><div class="votegrid" id="voteGrid"></div><div class="note" id="gameMessage"></div>
+ <h2 style="margin-top:15px">التصويت والاتهامات</h2><p class="muted">كل لاعب يختار شخصاً واحداً. عند إعلان النتيجة، إذا حصل لاعب على أغلبية الأصوات ينكشف كرتُه ويخرج من الجلسة.</p><div class="votegrid" id="voteGrid"></div><div id="voteTally" class="vote-tally"></div><button class="primary" id="resolveVotesBtn" hidden style="margin-top:10px">إعلان نتيجة التصويت وكشف الكرت</button><div class="note" id="gameMessage"></div>
 </section>
 
 <section class="panel" id="soloPanel">
@@ -125,7 +157,7 @@ function refreshMafia(){let old=Number($('mafia').value)||1;$('mafia').innerHTML
 $('players').addEventListener('change',refreshMafia);refreshMafia();
 for(let n=1;n<=49;n++){let o=document.createElement('option');o.value=n;o.textContent=n+' بوت';$('botCount').appendChild(o)}
 document.querySelectorAll('.role').forEach(card=>card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{let out=card.querySelector('output');out.textContent=Math.max(0,Math.min(50,Number(out.textContent)+Number(b.dataset.step)))})));
-function settings(){let roles={};document.querySelectorAll('.role').forEach(c=>roles[c.dataset.role]=Number(c.querySelector('output').textContent));return {player_count:Number($('players').value),mafia_count:Number($('mafia').value),roles,sheikh_mode:$('sheikhMode').value}}
+function settings(){let roles={};document.querySelectorAll('.role').forEach(c=>roles[c.dataset.role]=Number(c.querySelector('output').textContent));return {player_count:Number($('players').value),mafia_count:Number($('mafia').value),roles,sheikh_mode:$('sheikhMode').value,table_style:$('tableStyle').value}}
 function validateSettings(){let s=settings(),sum=s.mafia_count+Object.values(s.roles).reduce((a,b)=>a+b,0);if(sum>s.player_count){alert('مجموع كروت المافيا والكروت الخاصة أكبر من عدد اللاعبين.');return false}return true}
 function openAuth(){authMode='login';setAuthMode();show('authModal',true)}
 function setAuthMode(){const reg=authMode==='register';$('authTitle').textContent=reg?'إنشاء حساب خدمة':'تسجيل الدخول إلى خدمة';$('authHint').textContent=reg?'أنشئ حسابك برقم الهاتف وكلمة المرور.':'أدخل رقم الهاتف وكلمة المرور المسجل بهما.';$('authSubmit').textContent=reg?'إنشاء الحساب':'دخول إلى حسابي';$('authToggle').textContent=reg?'لدي حساب سابق — تسجيل الدخول':'إنشاء حساب جديد';show('authExtra',reg);$('authMessage').textContent='التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق.'}
@@ -145,7 +177,43 @@ $('addBotsBtn').onclick=async()=>{try{await rpc('mafia_add_bots',{p_room_id:room
 async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage',error.message);return}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip '+(isLegendary(p.display_name)?'legendary':'')+'">'+p.seat_no+'. '+esc(p.display_name)+(isLegendary(p.display_name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost;if(!roomChannel){roomChannel=db.channel('mafia-lobby-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>refreshRoom()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},async()=>{const q=await db.from('mafia_rooms').select('status').eq('id',roomId).maybeSingle();if(q.data?.status==='playing')await loadGame()}).subscribe()}}
 $('startRoomBtn').onclick=async()=>{try{await rpc('mafia_start_room',{p_room_id:roomId});await loadGame()}catch(e){note('roomMessage',e.message)}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
+
+function renderTable(snap){
+ const scene=$('tableScene'),seatRoot=$('tableSeats'),style=snap.room.settings?.table_style||'majlis';
+ scene.className='table-scene '+(style==='wood'?'wood':style==='night'?'night':'majlis');
+ seatRoot.innerHTML='';
+ const ps=snap.players||[],active=Number(snap.room.current_turn_seat||2),mayor=snap.mayor_revealed_player||snap.room.settings?.mayor_revealed_player;
+ const w=scene.clientWidth||390,h=scene.clientHeight||390,cx=w/2,cy=h/2;
+ const outer=ps.length>14?Math.min(w,h)*.39:Math.min(w,h)*.40;
+ const inner=ps.length>14?Math.min(w,h)*.29:outer;
+ ps.forEach((p,i)=>{
+  const ring=ps.length>14&&i>=Math.ceil(ps.length/2)?1:0;
+  const ringIndex=ring?i-Math.ceil(ps.length/2):i;
+  const ringCount=ring?ps.length-Math.ceil(ps.length/2):Math.min(ps.length,Math.ceil(ps.length/2));
+  const angle=(-Math.PI/2)+(ringIndex/ringCount)*Math.PI*2;
+  const radius=ring?inner:outer;
+  const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+  const isMayor=String(mayor||'')===String(p.id);
+  const seat=document.createElement('div');
+  seat.className='table-seat'+(!p.alive?' dead':'')+(p.alive&&Number(p.seat)===active?' speaking':'')+(isMayor?' mayor-reveal':'');
+  seat.style.left=x+'px';seat.style.top=y+'px';
+  seat.innerHTML='<span class="seat-no">مقعد '+p.seat+'</span><span class="seat-name">'+esc(p.name)+'</span><span class="seat-state">'+(!p.alive?'خرج · '+esc(p.revealed_role||''):isMayor?'العمدة مكشوف':'🪑 حاضر')+'</span>';
+  if(p.alive&&snap.room.phase==='day'&&Number(p.seat)===active){
+   const accuse=document.createElement('button');accuse.className='smallbtn accuse-btn';accuse.textContent='اتهام هذا اللاعب';accuse.onclick=async()=>{try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:'أوجّه اتهامي إلى '+p.name+' وأطلب منه تبرير موقفه.'});note('gameMessage','تم إرسال الاتهام إلى دردشة المجلس.')}catch(e){note('gameMessage',e.message)}};
+   seat.appendChild(accuse);
+  }
+  seatRoot.appendChild(seat);
+ });
+ const speaker=ps.find(p=>p.alive&&Number(p.seat)===active);
+ $('speakerName').textContent=speaker?speaker.name:'—';
+ $('turnHint').textContent='الدور يمشي من المقعد التالي للمضيف باتجاه عقارب الساعة. اللاعب الحالي يستطيع توجيه اتهام، والمضيف يمرر الدور.';
+ $('nextTurnBtn').hidden=!roomHost||snap.room.phase!=='day';
+ $('mayorRevealBtn').hidden=!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
+ $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting';
+ $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
+}
+
+async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);renderTable(snap);$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
 
 function isLegendary(n){return ['دكتور المافيا','ديكتاتور المافيا','الأسطورة'].includes(String(n||''))}
 function renderNight(s){
@@ -189,6 +257,10 @@ function renderGamePlayers(ps){$('gamePlayers').innerHTML=ps.map(p=>'<div class=
 async function loadMessages(){let {data,error}=await db.from('mafia_room_messages').select('id,body,round_no,created_at,player_id').eq('room_id',roomId).order('id').limit(100);if(error){note('gameMessage',error.message);return}let names={};document.querySelectorAll('[data-player]').forEach(p=>names[p.dataset.player]=p.textContent);$('chatBox').innerHTML=data.map(m=>'<div class="chatmsg"><b>'+esc(names[m.player_id]||'لاعب')+'</b>: '+esc(m.body)+'</div>').join('');$('chatBox').scrollTop=$('chatBox').scrollHeight}
 $('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!body)return;try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:body});$('chatInput').value='';await loadMessages()}catch(e){note('gameMessage',e.message)}};
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
+
+$('nextTurnBtn').onclick=async()=>{try{await rpc('mafia_advance_turn',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
+$('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal',{p_room_id:roomId});note('gameMessage','كشف العمدة كرتَه أمام الجميع.');await loadGame()}catch(e){note('gameMessage',e.message)}};
+$('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',r.reason+' — لم يخرج أحد.');await loadGame()}catch(e){note('gameMessage',e.message)}};
 async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
 restore();
 
