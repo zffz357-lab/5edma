@@ -233,7 +233,7 @@ function renderTable(snap){
    $('accusationTargets').appendChild(b);
   });
  }
- const botRequest=snap.bot_speech_request; const botPending=!!(speaker?.is_bot&&botRequest?.status==='pending'); $('nextTurnBtn').hidden=!!snap.me.is_spectator||!(myTurn||roomHost)||snap.room.phase!=='day'||botPending; $('nextTurnBtn').textContent=(speaker?.is_bot&&botRequest?.status==='rejected')?'تخطي طلب البوت':'انتهى كلامي — التالي';
+ const botRequest=snap.bot_speech_request; const botPending=!!(speaker?.is_bot&&botRequest?.status==='pending'); $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day'||botPending; $('nextTurnBtn').textContent=(speaker?.is_bot&&botRequest?.status==='rejected')?'تخطي طلب البوت':'انتهى كلامي — التالي';
  const approval=$('botSpeechApproval'); approval.classList.remove('show'); approval.innerHTML='';
  if(botRequest&&speaker?.is_bot&&snap.room.phase==='day'&&!snap.me.is_spectator){
   approval.classList.add('show');
@@ -244,7 +244,7 @@ function renderTable(snap){
   if(botRequest.status==='rejected')label.textContent+=' لم توافق الأغلبية؛ يمكن تخطي الدور.';
  }
  const brainBtn=$('brainSpeakBtn');
- brainBtn.hidden=!!snap.me.is_spectator||!(roomHost&&speaker&&speaker.alive&&speaker.is_bot&&snap.room.phase==='day'&&botRequest?.status==='approved'); brainBtn.textContent='🤖 اسمع مداخلة '+(speaker?.name||'البوت');
+ brainBtn.hidden=!(roomHost&&speaker&&speaker.alive&&speaker.is_bot&&snap.room.phase==='day'&&botRequest?.status==='approved'); brainBtn.textContent='🤖 اسمع مداخلة '+(speaker?.name||'البوت');
  brainBtn.onclick=async()=>{
   brainBtn.disabled=true;brainBtn.textContent='يفكر الآن…';
   try{
@@ -258,7 +258,7 @@ function renderTable(snap){
   finally{brainBtn.disabled=false;brainBtn.textContent='🤖 اسمع مداخلة البوت'}
  };
  $('mayorRevealBtn').hidden=!!snap.me.is_spectator||!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
- $('resolveVotesBtn').hidden=!!snap.me.is_spectator||!roomHost||snap.room.phase!=='voting';
+ $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting';
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
 
