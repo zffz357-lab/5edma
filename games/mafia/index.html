@@ -189,7 +189,7 @@ function renderTable(snap){
  ps.forEach((p,i)=>{
   const ring=ps.length>14&&i>=Math.ceil(ps.length/2)?1:0;
   const ringIndex=ring?i-Math.ceil(ps.length/2):i;
-  const ringCount=ring?ps.length-Math.ceil(ps.length/2):Math.min(ps.length,Math.ceil(ps.length/2));
+  const ringCount=ps.length<=14?ps.length:(ring?ps.length-Math.ceil(ps.length/2):Math.ceil(ps.length/2));
   const angle=(-Math.PI/2)+(ringIndex/ringCount)*Math.PI*2;
   const radius=ring?inner:outer;
   const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
@@ -198,22 +198,28 @@ function renderTable(snap){
   seat.className='table-seat'+(!p.alive?' dead':'')+(p.alive&&Number(p.seat)===active?' speaking':'')+(isMayor?' mayor-reveal':'');
   seat.style.left=x+'px';seat.style.top=y+'px';
   seat.innerHTML='<span class="seat-no">مقعد '+p.seat+'</span><span class="seat-name">'+esc(p.name)+'</span><span class="seat-state">'+(!p.alive?'خرج · '+esc(p.revealed_role||''):isMayor?'العمدة مكشوف':'🪑 حاضر')+'</span>';
-  if(p.alive&&snap.room.phase==='day'&&Number(p.seat)===active){
-   const accuse=document.createElement('button');accuse.className='smallbtn accuse-btn';accuse.textContent='اتهام هذا اللاعب';accuse.onclick=async()=>{try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:'أوجّه اتهامي إلى '+p.name+' وأطلب منه تبرير موقفه.'});note('gameMessage','تم إرسال الاتهام إلى دردشة المجلس.')}catch(e){note('gameMessage',e.message)}};
-   seat.appendChild(accuse);
-  }
   seatRoot.appendChild(seat);
  });
  const speaker=ps.find(p=>p.alive&&Number(p.seat)===active);
+ const me=ps.find(p=>p.id===snap.me.player_id);
+ const myTurn=!!(me&&me.alive&&Number(me.seat)===active);
  $('speakerName').textContent=speaker?speaker.name:'—';
- $('turnHint').textContent='الدور يمشي من المقعد التالي للمضيف باتجاه عقارب الساعة. اللاعب الحالي يستطيع توجيه اتهام، والمضيف يمرر الدور.';
- $('nextTurnBtn').hidden=!roomHost||snap.room.phase!=='day';
+ $('turnHint').textContent=myTurn?'دورك الآن. اختر لاعباً لتوجيه اتهامك، ثم اضغط «انتهى كلامي».':('الدور الحالي: '+(speaker?.name||'—')+'. انتظر حتى يصل الدور إليك.');
+ $('accusationTargets').innerHTML='';
+ if(myTurn&&snap.room.phase==='day'){
+  ps.filter(p=>p.alive&&p.id!==me.id).forEach(p=>{
+   const b=document.createElement('button');b.className='smallbtn';b.textContent='اتهام '+p.name;
+   b.onclick=async()=>{try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:'أوجّه اتهامي إلى '+p.name+' وأطلب منه تبرير موقفه.'});note('gameMessage','تم إرسال اتهامك إلى دردشة المجلس.')}catch(e){note('gameMessage',e.message)}};
+   $('accusationTargets').appendChild(b);
+  });
+ }
+ $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day';
  $('mayorRevealBtn').hidden=!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&!mayor);
  $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting';
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
 
-async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);renderTable(snap);$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
+async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});show('roomPanel',false);show('gamePanel',true);$('myRole').textContent=snap.me.role||'بانتظار توزيع الدور';$('myTeam').textContent=snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'';renderGamePlayers(snap.players);renderTable(snap);$('voteGrid').hidden=snap.room.phase!=='voting';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت');renderNight(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));await loadMessages();if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).subscribe()}
 
 function isLegendary(n){return ['دكتور المافيا','ديكتاتور المافيا','الأسطورة'].includes(String(n||''))}
 function renderNight(s){
