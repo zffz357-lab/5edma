@@ -239,15 +239,29 @@
 </main>
 <footer><b>خدمة 5EDMA</b> · زواج بالحلال<small>نسعى لتجربة جادة ومحترمة</small></footer>
 
-<div class="modal-backdrop" id="loginModal"><form class="modal">
-<button type="button" class="close" onclick="closeModal('loginModal')">×</button><div class="modal-symbol">💍</div><h2>إنشاء حساب / تسجيل الدخول</h2><p>حساب خاص بقسم الزواج فقط.</p>
-<label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="09[0-9]{8}" autocomplete="tel" required placeholder="09xxxxxxxx">
-<label>كلمة المرور</label><input id="password" type="password" minlength="6" required placeholder="كلمة المرور — 6 أحرف على الأقل">
-<label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ♂ ذكر</label><label><input type="radio" name="gender" value="female" required> ♀ أنثى</label></div>
+<div class="modal-backdrop" id="loginModal">
+<form class="modal auth-card" id="loginForm" novalidate>
+<button type="button" class="close" onclick="closeModal('loginModal')">×</button>
+<div class="modal-symbol">↗</div><span class="auth-kicker">زواج بالحلال · خدمة</span>
+<h2>أهلاً بعودتك</h2><p>سجّل الدخول إلى حسابك</p>
+<label for="loginPhone">رقم الهاتف</label><input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" minlength="10" autocomplete="tel" required placeholder="09xxxxxxxx">
+<label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="كلمة المرور">
+<button class="primary-btn full" type="submit">تسجيل الدخول</button>
+<div class="auth-switch">ليس لديك حساب؟ <button type="button" onclick="openModal('registerModal')">إنشاء حساب</button></div>
+</form></div>
+<div class="modal-backdrop" id="registerModal">
+<form class="modal auth-card" id="registerForm" novalidate>
+<button type="button" class="close" onclick="closeModal('registerModal')">×</button>
+<div class="modal-symbol">♡</div><span class="auth-kicker">خطوة أولى نحو بداية جديدة</span>
+<h2>إنشاء حساب جديد</h2><p>أدخل بياناتك لإنشاء حسابك</p>
+<label for="registerPhone">رقم الهاتف</label><input id="registerPhone" type="tel" inputmode="numeric" maxlength="10" minlength="10" autocomplete="tel" required placeholder="09xxxxxxxx">
+<label for="registerPassword">كلمة المرور</label><input id="registerPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="6 أحرف على الأقل">
+<label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ذكر</label><label><input type="radio" name="gender" value="female" required> أنثى</label></div>
 <label class="check-line"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
-<div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>
-<button class="primary-btn full" type="submit">متابعة</button></form></div>
-
+<div class="notice">يُفعّل الحساب بعد مراجعة الإدارة وموافقتها.</div>
+<button class="primary-btn full" type="submit">إنشاء الحساب</button>
+<div class="auth-switch">لديك حساب بالفعل؟ <button type="button" onclick="openModal('loginModal')">تسجيل الدخول</button></div>
+</form></div>
 
 <div class="modal-backdrop" id="marriageProfileModal">
   <form class="modal marriage-profile-modal" id="marriageProfileForm">
