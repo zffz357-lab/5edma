@@ -39,6 +39,36 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDeck();closeIntro()}});
   const heroContent=document.querySelector('.hero-content');
   if(heroContent){const b=document.createElement('button');b.type='button';b.className='mx-presentation-trigger';b.innerHTML='<span>✧</span> اكتشف حكاية الموقع';b.addEventListener('click',openDeck);heroContent.append(b)}
+
+  // Replace the legacy post-login button behavior with a dedicated account surface.
+  const loginButton=document.querySelector('.login-btn');
+  if(loginButton){
+    loginButton.removeAttribute('onclick');
+    loginButton.addEventListener('click',()=>{
+      if(window.marriageMember || document.querySelector('.login-btn')?.textContent.trim()==='حالة العضوية') openAccountHub();
+      else if(document.querySelector('.login-btn')?.textContent.trim()==='حسابي') openAccountHub();
+      else if(typeof window.openModal==='function') window.openModal('loginModal');
+    });
+  }
+  const hub=document.createElement('section');
+  hub.className='mx-account-overlay';
+  hub.id='mxAccountHub';
+  hub.innerHTML='<div class="mx-account-panel" role="dialog" aria-modal="true" aria-label="مساحة حسابي"><button class="mx-account-close" type="button" aria-label="إغلاق">×</button><div class="mx-account-mark">✧</div><span class="mx-account-kicker">مساحتك الخاصة</span><h2>أهلاً بعودتك</h2><p class="mx-account-sub">كل ما يخص رحلتك في مكان واحد.</p><div class="mx-account-status" id="mxAccountStatus">حسابك الشخصي</div><div class="mx-account-actions"><button type="button" data-action="profile"><b>◈</b><span><strong>الملف الشخصي</strong><small>الاسم المستعار والرمز الشخصي</small></span><i>←</i></button><button type="button" data-action="requests"><b>◇</b><span><strong>طلباتي</strong><small>متابعة طلبات الزواج</small></span><i>←</i></button><button type="button" data-action="membership"><b>♛</b><span><strong>حالة العضوية</strong><small>حالة التفعيل والاشتراك</small></span><i>←</i></button></div><button class="mx-account-logout" type="button">تسجيل الخروج</button></div>';
+  document.body.append(hub);
+  const openAccountHub=()=>{
+    const status=document.getElementById('mxAccountStatus');
+    status.textContent=document.querySelector('.login-btn')?.textContent.trim()==='حالة العضوية'?'عضويتك بانتظار المراجعة':'حسابك متصل';
+    hub.classList.add('open');document.body.style.overflow='hidden';
+  };
+  const closeAccountHub=()=>{hub.classList.remove('open');document.body.style.overflow=''};
+  hub.querySelector('.mx-account-close').addEventListener('click',closeAccountHub);
+  hub.addEventListener('click',e=>{if(e.target===hub)closeAccountHub()});
+  hub.querySelector('[data-action="profile"]').addEventListener('click',()=>{closeAccountHub();document.getElementById('marriageProfileBtn')?.click()});
+  hub.querySelector('[data-action="requests"]').addEventListener('click',()=>{closeAccountHub();document.getElementById('listSection')?.scrollIntoView({behavior:'smooth'})});
+  hub.querySelector('[data-action="membership"]').addEventListener('click',()=>{const s=document.getElementById('mxAccountStatus');s.textContent='حالة العضوية: راجع إشعار حسابك أو تواصل مع الإدارة';});
+  hub.querySelector('.mx-account-logout').addEventListener('click',()=>{closeAccountHub();document.getElementById('marriageLogoutBtn')?.click()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountHub()});
+
   // Scroll reveals for major sections.
   const revealTargets=document.querySelectorAll('.section,.category,.direct-marriage-contact,.vip-showcase-card,.trust-strip>div,.how .steps article');
   revealTargets.forEach(el=>el.classList.add('mx-reveal'));
