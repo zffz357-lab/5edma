@@ -7,7 +7,7 @@ let marriageUser = null;
 let marriageMember = null;
 let currentCategory = 'free';
 let currentRequests = [];
-let authMode = 'register';
+let authMode = 'login';
 
 function normalizePhone(phone) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
@@ -24,12 +24,14 @@ function phoneEmail(phone) {
 }
 
 function authMessage(message, error = false) {
-  let box = document.getElementById('marriageAuthMessage');
+  const modalId = authMode === 'register' ? 'registerModal' : 'loginModal';
+  const form = document.querySelector('#' + modalId + ' form');
+  if (!form) return;
+  let box = form.querySelector('.auth-message');
   if (!box) {
     box = document.createElement('div');
-    box.id = 'marriageAuthMessage';
-    box.className = 'notice';
-    document.querySelector('#loginModal > form').appendChild(box);
+    box.className = 'notice auth-message';
+    form.appendChild(box);
   }
   box.textContent = message;
   box.style.display = 'block';
@@ -37,45 +39,7 @@ function authMessage(message, error = false) {
 }
 
 function setAuthMode(mode) {
-  authMode = mode;
-  const form = document.querySelector('#loginModal > form');
-  const submit = form.querySelector('[type="submit"]');
-  const radios = form.querySelectorAll('input[name="gender"]');
-  const ageCheck = form.querySelector('input[type="checkbox"]');
-
-  submit.textContent = mode === 'register' ? 'إنشاء الحساب' : 'دخول إلى حسابي';
-  radios.forEach(x => {
-    x.required = mode === 'register';
-    x.disabled = mode !== 'register';
-  });
-  ageCheck.required = mode === 'register';
-  ageCheck.disabled = mode !== 'register';
-
-  const genderTitle = form.querySelector('.gender-options')?.previousElementSibling;
-  if (genderTitle) genderTitle.hidden = mode !== 'register';
-  const genderOptions = form.querySelector('.gender-options');
-  if (genderOptions) genderOptions.hidden = mode !== 'register';
-  const ageLine = ageCheck.closest('.check-line');
-  if (ageLine) ageLine.hidden = mode !== 'register';
-
-  let toggle = document.getElementById('authModeToggle');
-  if (!toggle) {
-    toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.id = 'authModeToggle';
-    toggle.className = 'ghost-btn';
-    submit.after(toggle);
-    toggle.addEventListener('click', () =>
-      setAuthMode(authMode === 'register' ? 'login' : 'register'));
-  }
-  toggle.textContent = mode === 'register'
-    ? 'لدي حساب سابق — تسجيل الدخول'
-    : 'إنشاء حساب جديد';
-
-  const notice = form.querySelector('.notice');
-  if (notice) notice.textContent = mode === 'register'
-    ? 'التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.'
-    : 'أدخل رقم الهاتف وكلمة المرور اللذين سجلت بهما.';
+  authMode = mode === 'register' ? 'register' : 'login';
 }
 
 function marriageDeviceId() {
@@ -100,20 +64,22 @@ async function submitAuth(event) {
   event.preventDefault();
   if (!marriageDB) return authMessage('تعذر الاتصال بقاعدة البيانات.', true);
 
-  const phone = normalizePhone(document.getElementById('phone').value);
-  const password = document.getElementById('password').value;
+  const prefix = authMode === 'register' ? 'register' : 'login';
+  const phone = normalizePhone(document.getElementById(prefix + 'Phone').value);
+  const password = document.getElementById(prefix + 'Password').value;
   if (!/^09\d{8}$/.test(phone))
     return authMessage('رقم الهاتف يجب أن يتكون من 10 أرقام ويبدأ بـ 09.', true);
   if (password.length < 6)
     return authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.', true);
 
-  const submit = document.querySelector('#loginModal [type="submit"]');
+  const activeModal = authMode === 'register' ? 'registerModal' : 'loginModal';
+  const submit = document.querySelector('#' + activeModal + ' [type="submit"]');
   submit.disabled = true;
 
   try {
     if (authMode === 'register') {
-      const gender = document.querySelector('input[name="gender"]:checked')?.value;
-      const adult = document.querySelector('#loginModal input[type="checkbox"]').checked;
+      const gender = document.querySelector('#registerModal input[name="gender"]:checked')?.value;
+      const adult = document.querySelector('#registerModal input[type="checkbox"]').checked;
       if (!gender || !adult)
         throw new Error('حدد الجنس وأكد أن عمرك 18 عاماً أو أكثر.');
 
@@ -341,8 +307,11 @@ async function logoutMarriageAccount() {
 }
 
 function openModal(id) {
+  if (id === 'loginModal' || id === 'registerModal') {
+    setAuthMode(id === 'registerModal' ? 'register' : 'login');
+    document.getElementById(id === 'registerModal' ? 'loginModal' : 'registerModal')?.classList.remove('show');
+  }
   if (id === 'loginModal') {
-    setAuthMode('login');
     if (marriageMember) {
       const messages = {
         approved: 'أنت مسجل الدخول بالفعل.',
@@ -355,7 +324,7 @@ function openModal(id) {
   }
   if ((id === 'requestModal' || id === 'vipModal') &&
       (!marriageMember || marriageMember.status !== 'approved')) {
-    document.getElementById('loginModal').classList.add('show');
+    openModal('loginModal');
     authMessage('هذا الخيار متاح بعد التسجيل وموافقة الإدارة.');
     return;
   }
@@ -847,8 +816,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   }
 
   marriageDB = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const form = document.querySelector('#loginModal > form');
-  form.addEventListener('submit',submitAuth);
+  document.getElementById('loginForm')?.addEventListener('submit', event => { setAuthMode('login'); submitAuth(event); });
+  document.getElementById('registerForm')?.addEventListener('submit', event => { setAuthMode('register'); submitAuth(event); });
   document.getElementById('marriageProfileForm')
     ?.addEventListener('submit',saveMarriageProfile);
   setAuthMode('login');
