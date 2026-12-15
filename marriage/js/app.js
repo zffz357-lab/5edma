@@ -7,7 +7,7 @@ let marriageUser = null;
 let marriageMember = null;
 let currentCategory = 'free';
 let currentRequests = [];
-let authMode = 'register';
+let authMode = 'login';
 
 function normalizePhone(phone) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
@@ -324,7 +324,7 @@ function openModal(id) {
   }
   if ((id === 'requestModal' || id === 'vipModal') &&
       (!marriageMember || marriageMember.status !== 'approved')) {
-    document.getElementById('loginModal').classList.add('show');
+    openModal('loginModal');
     authMessage('هذا الخيار متاح بعد التسجيل وموافقة الإدارة.');
     return;
   }
