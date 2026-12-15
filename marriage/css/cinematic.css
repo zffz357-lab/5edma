@@ -182,3 +182,57 @@ button,a,.category{ -webkit-tap-highlight-color:transparent}
 .mx-account-logout{margin-top:18px;width:100%;padding:13px;border:1px solid #b96c7355;border-radius:14px;background:#8b30351c;color:#efb9b9;font:inherit;cursor:pointer}
 @keyframes mx-modal-in{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:520px){#loginModal .modal,.mx-account-panel{padding:27px 21px!important}.mx-account-panel h2{font-size:26px}}
+
+
+/* v2: measured mobile-first layout corrections */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+.hero{width:min(calc(100% - 40px),1160px)!important;min-height:clamp(390px,44vw,520px)!important;height:auto!important;padding:clamp(26px,5vw,64px)!important;gap:clamp(18px,4vw,48px)!important}
+.mx-ring-stage{flex:0 1 420px!important;width:min(42%,420px)!important;height:360px!important;min-width:260px!important;min-height:260px!important;max-width:420px!important}
+.mx-rings-svg{display:block;width:100%;height:100%;max-height:360px}
+.hero-content{min-width:0!important}
+.hero h1{font-size:clamp(32px,4.7vw,58px)!important;overflow-wrap:anywhere}
+.hero p{font-size:clamp(14px,1.3vw,17px)!important}
+.section,.category-grid,.trust-strip{width:min(calc(100% - 40px),1160px)!important}
+.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.category{min-width:0!important}
+#loginModal{overflow-y:auto!important;align-items:flex-start!important;padding:clamp(12px,4vh,36px) 14px!important}
+#loginModal .modal{width:min(100%,440px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;padding:clamp(22px,5vw,34px)!important;margin:auto!important;display:flex!important;flex-direction:column!important;gap:7px!important}
+#loginModal .modal h2{font-size:clamp(21px,5vw,27px)!important;line-height:1.45!important;margin:5px 0}
+#loginModal .modal>label{margin:8px 0 2px!important}
+#loginModal .modal>input{height:48px!important;min-height:48px!important;font-size:16px!important}
+#loginModal .gender-options{gap:9px!important}
+#loginModal .gender-options label{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:48px!important;margin:0!important}
+#loginModal .gender-options input{width:auto!important;margin:0!important;accent-color:#d8b574}
+#loginModal .check-line{display:flex!important;align-items:flex-start!important;gap:9px!important;line-height:1.7!important}
+#loginModal .check-line input{width:18px!important;min-width:18px!important;margin:3px 0 0!important}
+#loginModal .notice{line-height:1.8!important;margin:8px 0!important}
+#loginModal .primary-btn{min-height:49px!important;margin-top:5px!important}
+.mx-intro-stage{width:min(92vw,560px)!important;height:min(70dvh,520px)!important}
+.mx-intro-rings{width:min(72vw,330px)!important;height:min(50vw,230px)!important;max-height:230px!important}
+.mx-intro-ring{width:clamp(92px,22vw,132px)!important;height:clamp(128px,31vw,178px)!important;border-width:clamp(10px,2.7vw,16px)!important}
+.mx-intro-skip{bottom:max(18px,env(safe-area-inset-bottom))!important}
+.mx-account-panel{width:min(100%,430px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;padding:28px 22px!important}
+.mx-account-actions button{min-height:64px!important}
+@media(max-width:760px){
+.hero{width:calc(100% - 24px)!important;min-height:0!important;padding:25px 18px 30px!important;flex-direction:column-reverse!important;justify-content:center!important;align-items:center!important;gap:10px!important;text-align:center!important}
+.mx-ring-stage{flex:none!important;width:min(78vw,290px)!important;height:230px!important;min-width:0!important;min-height:0!important;margin:0 auto!important}
+.mx-ring-stage .art-caption{bottom:-2px!important;font-size:10px!important;letter-spacing:1px!important}
+.hero-content{width:100%!important;max-width:100%!important}
+.hero h1{font-size:clamp(30px,8vw,42px)!important;line-height:1.35!important;margin:8px 0!important}
+.hero p{font-size:14px!important;line-height:1.9!important}
+.hero .primary-btn{min-width:0!important}
+.category-grid{grid-template-columns:minmax(0,1fr)!important}
+.section,.category-grid,.trust-strip{width:calc(100% - 24px)!important}
+.welcome{gap:10px!important}
+.mx-presentation{padding:10px!important}
+.mx-deck{width:100%!important;min-height:0!important;max-height:calc(100dvh - 20px)!important}
+.mx-deck-art{min-height:145px!important}
+.mx-deck-copy{padding:20px!important}
+}
+@media(max-width:380px){
+.topbar{padding-inline:10px!important}.top-actions{gap:4px!important}.top-actions button{font-size:10px!important;padding:7px 9px!important}
+.brand b{font-size:16px!important}.brand small{font-size:9px!important}.hero{padding-inline:14px!important}
+.mx-intro-ring{width:88px!important;height:122px!important;border-width:10px!important}
+#loginModal .modal{padding:21px 17px!important}
+}
