@@ -236,3 +236,92 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .mx-intro-ring{width:88px!important;height:122px!important;border-width:10px!important}
 #loginModal .modal{padding:21px 17px!important}
 }
+
+
+/* v3 — first-screen clarity, compact mobile hero and refined sign-in */
+@media(max-width:760px){
+  .topbar{height:58px!important;min-height:58px!important;padding:0 12px!important}
+  .hero{
+    width:calc(100% - 20px)!important;
+    min-height:calc(100svh - 72px)!important;
+    min-height:calc(100dvh - 72px)!important;
+    height:auto!important;
+    margin:10px auto 0!important;
+    padding:16px 16px 20px!important;
+    display:flex!important;
+    flex-direction:column-reverse!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:2px!important;
+    border-radius:22px!important;
+    text-align:center!important;
+  }
+  .mx-ring-stage{
+    width:min(52vw,190px)!important;height:145px!important;
+    min-width:0!important;min-height:0!important;flex:none!important;
+    margin:0 auto 5px!important;opacity:1!important;
+  }
+  .mx-rings-svg{width:100%!important;height:100%!important}
+  .mx-ring-stage .art-caption{display:none!important}
+  .hero-content{width:100%!important;max-width:100%!important}
+  .hero-content .eyebrow{font-size:10px!important;padding:5px 10px!important;letter-spacing:1px!important}
+  .hero h1{font-size:clamp(27px,7.2vw,35px)!important;line-height:1.28!important;margin:7px 0!important;letter-spacing:0!important}
+  .hero p{font-size:12px!important;line-height:1.7!important;margin:5px auto 8px!important;max-width:320px!important}
+  .hero .primary-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:210px!important;min-height:48px!important;margin:7px auto 0!important;padding:10px 24px!important;font-size:15px!important}
+  .hero-content .mx-presentation-trigger{display:none!important}
+}
+@media(min-width:761px){
+  .hero{min-height:clamp(430px,calc(100svh - 110px),560px)!important}
+}
+#loginModal{
+  z-index:100100!important;align-items:center!important;justify-content:center!important;
+  padding:14px!important;background:rgba(8,5,8,.82)!important;
+  backdrop-filter:blur(16px)!important;
+}
+#loginModal .modal{
+  width:min(100%,420px)!important;max-height:calc(100dvh - 28px)!important;
+  overflow:auto!important;margin:auto!important;padding:clamp(22px,5vw,32px)!important;
+  display:block!important;border-radius:26px!important;
+  background:linear-gradient(155deg,#512637 0%,#2b1721 58%,#1b1118 100%)!important;
+  border:1px solid rgba(232,198,139,.55)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#loginModal .close{top:12px!important;left:14px!important;color:#e8d2ac!important}
+#loginModal .modal-symbol{
+  width:66px!important;height:66px!important;margin:0 auto 12px!important;
+  display:grid!important;place-items:center!important;border-radius:21px!important;
+  background:linear-gradient(145deg,#fff0c8,#c3944e)!important;
+  box-shadow:0 12px 32px #d8b57435!important;font-size:30px!important;
+}
+#loginModal .modal h2{font-size:clamp(20px,5.5vw,25px)!important;line-height:1.5!important;margin:4px 0 5px!important;color:#fff0d6!important}
+#loginModal .modal>p{font-size:12px!important;margin:0 0 16px!important;color:#d9c6b8!important}
+#loginModal .modal>label:not(.check-line){
+  display:block!important;margin:11px 0 5px!important;color:#f2dfc3!important;
+  font-size:12px!important;font-weight:700!important;
+}
+#loginModal .modal>input{
+  display:block!important;width:100%!important;height:48px!important;
+  padding:0 14px!important;border-radius:13px!important;
+  background:#160e13!important;border:1px solid #d8b57455!important;
+  color:#fff!important;font-size:16px!important;outline:none!important;
+}
+#loginModal .modal>input:focus{border-color:#f1d69b!important;box-shadow:0 0 0 3px #d8b57420!important}
+#loginModal .gender-options{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+#loginModal .gender-options label{
+  min-height:46px!important;margin:0!important;padding:9px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  border-radius:13px!important;border:1px solid #d8b57455!important;
+  background:rgba(255,255,255,.045)!important;color:#f4e5cf!important;font-size:13px!important;
+}
+#loginModal .gender-options input{accent-color:#e4c181!important}
+#loginModal .check-line{display:flex!important;align-items:flex-start!important;gap:8px!important;margin:13px 0!important;color:#ddcbbb!important;font-size:11px!important;line-height:1.7!important}
+#loginModal .check-line input{flex:0 0 17px!important;width:17px!important;height:17px!important;margin:3px 0 0!important;accent-color:#d8b574!important}
+#loginModal .notice{padding:10px 12px!important;margin:10px 0!important;border-radius:12px!important;font-size:11px!important;line-height:1.8!important}
+#loginModal .primary-btn{width:100%!important;min-height:49px!important;margin:8px 0 0!important;font-size:15px!important}
+@media(max-height:700px){
+ #loginModal .modal{padding:18px 20px!important}
+ #loginModal .modal-symbol{width:52px!important;height:52px!important;margin-bottom:7px!important}
+ #loginModal .modal>label:not(.check-line){margin:7px 0 3px!important}
+ #loginModal .modal>input{height:43px!important}
+ #loginModal .notice{margin:7px 0!important;padding:8px 10px!important}
+}
