@@ -377,7 +377,7 @@ async function loadFeed(category) {
 
   const fields = [
     'id','member_id','gender','age','job','city','religion',
-    'preferred_religion','age_from','age_to','about','partner',
+    'preferred_religion','age_from','age_to','weight_kg','weight_mode','height_cm','height_mode','about','partner',
     'contact_method','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
     'banner_until','starts_at','ends_at','created_at'
@@ -553,6 +553,10 @@ async function renderRequestCard(r) {
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
   const displayAvatar = publicProfile?.avatar ||
     (r.gender === 'female' ? '♀' : '♂');
+  const physicalDetails = [
+    r.weight_kg ? `الوزن: ${escapeHTML(String(r.weight_kg))} كغ (${r.weight_mode === 'approximate' ? 'تقريبي' : 'دقيق'})` : '',
+    r.height_cm ? `الطول: ${escapeHTML(String(r.height_cm))} سم (${r.height_mode === 'approximate' ? 'تقريبي' : 'دقيق'})` : ''
+  ].filter(Boolean).join(' · ');
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
@@ -567,6 +571,7 @@ async function renderRequestCard(r) {
     </div>
     <div class="offer-details offer-preview">
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
+      ${physicalDetails ? `<p class="physical-meta">${physicalDetails}</p>` : ''}
     </div>
     <div class="offer-footer">
       <button class="details-button" onclick="openRequestDetails('${r.id}')">عرض التفاصيل كاملة ←</button>
@@ -625,6 +630,8 @@ function openRequestDetails(id) {
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
+        ${row('الوزن', r.weight_kg ? `${r.weight_kg} كغ — ${r.weight_mode === 'approximate' ? 'تقريبي' : 'دقيق'}` : '')}
+        ${row('الطول', r.height_cm ? `${r.height_cm} سم — ${r.height_mode === 'approximate' ? 'تقريبي' : 'دقيق'}` : '')}
         ${row('الوضع المادي', r.financial_level)}
         ${row('الطائفة', r.religion)}
       </div>
@@ -787,10 +794,24 @@ async function submitDemo(event,type) {
 
   const form = event.target;
   const values = Object.fromEntries(new FormData(form).entries());
+  if ((values.weight_kg && !values.weight_mode) || (values.height_cm && !values.height_mode)) {
+    alert('حدد إن كان الوزن والطول دقيقين أم تقريبيين.');
+    return;
+  }
+  if (values.weight_kg && (Number(values.weight_kg) < 25 || Number(values.weight_kg) > 350)) {
+    alert('الوزن يجب أن يكون بين 25 و350 كغ.');
+    return;
+  }
+  if (values.height_cm && (Number(values.height_cm) < 100 || Number(values.height_cm) > 250)) {
+    alert('الطول يجب أن يكون بين 100 و250 سم.');
+    return;
+  }
   const message = [
     'مرحباً، أنا عضو في برنامج زواج بالحلال وأرغب بتثبيت طلب زواج',
     'الجنس: '+values.gender,
     'العمر: '+values.age,
+    'الوزن: '+(values.weight_kg ? values.weight_kg+' كغ ('+(values.weight_mode==='approximate'?'تقريبي':'دقيق')+')' : 'غير محدد'),
+    'الطول: '+(values.height_cm ? values.height_cm+' سم ('+(values.height_mode==='approximate'?'تقريبي':'دقيق')+')' : 'غير محدد'),
     'المهنة: '+values.job,
     'المدينة: '+values.city,
     'الطائفة: '+values.religion,
