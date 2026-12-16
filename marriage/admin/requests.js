@@ -74,6 +74,10 @@
           <label>صاحب الطلب<select id="raOwner" required></select></label>
           <label>الجنس<select id="raGender"><option value="male">رجل</option><option value="female">امرأة</option></select></label>
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
+          <label>الوزن (كغ)<input id="raWeight" type="number" min="25" max="350" step="0.1"></label>
+          <label>دقة الوزن<select id="raWeightMode"><option value="">غير محدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
+          <label>الطول (سم)<input id="raHeight" type="number" min="100" max="250" step="0.5"></label>
+          <label>دقة الطول<select id="raHeightMode"><option value="">غير محدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
           <label>نوع الطلب<select id="raType"><option value="عادي">عادي — إضافة يدوية</option><option value="VIP">VIP</option></select></label>
@@ -81,7 +85,7 @@
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
           <label>العمر المطلوب من<input id="raFrom" type="number" min="18"></label>
           <label>العمر المطلوب إلى<input id="raTo" type="number" min="18"></label>
-          <label>طريقة التواصل<select id="raContact"><option>عن طريق إدارة خدمة</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+          <label>طريقة التواصل<select id="raContact"><option value="الاتصال المباشر">الاتصال المباشر</option><option value="عن طريق ولي الأمر">عن طريق ولي الأمر</option><option value="عن طريق إدارة خدمة">عن طريق إدارة خدمة</option></select></label>
           <label>المستوى المادي<select id="raFinancial"><option>متوسط</option><option>فقير</option><option>غني</option></select></label>
           <div style="grid-column:1/-1">
             <label>الشارات الإدارية — يمكنك اختيار أكثر من شارة، وتغيير لون كل واحدة</label>
@@ -195,6 +199,8 @@
         '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'متوقف')+'</p>'+
         '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
         '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
+        (x.weight_kg?'<p>الوزن: '+esc(x.weight_kg)+' كغ — '+(x.weight_mode==='approximate'?'تقريبي':'دقيق')+'</p>':'')+
+        (x.height_cm?'<p>الطول: '+esc(x.height_cm)+' سم — '+(x.height_mode==='approximate'?'تقريبي':'دقيق')+'</p>':'')+
         '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
         '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
@@ -293,7 +299,7 @@
     const x=requests.find(r=>r.id===id); if(!x)return;
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
-    set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raAge',x.age);set('raWeight',x.weight_kg);set('raWeightMode',x.weight_mode);set('raHeight',x.height_cm);set('raHeightMode',x.height_mode);set('raJob',x.job);set('raCity',x.city);
     set('raType',x.request_type);set('raReligion',x.religion);
     set('raPreferred',x.preferred_religion);set('raFrom',x.age_from);
     set('raTo',x.age_to);set('raContact',x.contact_method);
@@ -316,8 +322,14 @@
     e.preventDefault();
     const iso=id=>el(id).value?new Date(el(id).value).toISOString():null;
     const selectedBadges = readSelectedBadges();
+    const weightValue=el('raWeight').value;
+    const heightValue=el('raHeight').value;
+    if(weightValue && !el('raWeightMode').value)return el('raMessage').textContent='حدد إن كان الوزن دقيقاً أم تقريبياً.';
+    if(heightValue && !el('raHeightMode').value)return el('raMessage').textContent='حدد إن كان الطول دقيقاً أم تقريبياً.';
     const payload={
       member_id:el('raOwner').value,gender:el('raGender').value,
+      weight_kg:weightValue?Number(weightValue):null,weight_mode:weightValue?el('raWeightMode').value:null,
+      height_cm:heightValue?Number(heightValue):null,height_mode:heightValue?el('raHeightMode').value:null,
       age:Number(el('raAge').value),job:el('raJob').value.trim(),
       city:el('raCity').value.trim(),request_type:el('raType').value,
       religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
