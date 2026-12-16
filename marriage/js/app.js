@@ -405,13 +405,10 @@ async function loadFeed(category) {
   );
 
   if (!currentRequests.length) {
-    currentRequests = getMarriageDemoRequests(category);
-    box.innerHTML = currentRequests.map(renderMarriageDemoCard).join('');
-    document.getElementById('emptyMessage').hidden = true;
-    document.getElementById('resultCount').textContent =
-      currentRequests.length + ' بطاقات تجريبية';
+    box.innerHTML = '';
+    document.getElementById('emptyMessage').hidden = false;
+    document.getElementById('resultCount').textContent = '0 طلب';
     await renderBanners([],marriageMember.gender);
-    applyFilters();
     return;
   }
 
