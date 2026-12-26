@@ -36,10 +36,10 @@ function createPeer(remote){
 }
 async function flushIce(remote,pc){const list=pendingIce.get(remote)||[];pendingIce.delete(remote);for(const c of list){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}}}
 async function onSignal(payload){
- if(!payload||payload.from===uid||payload.to!==uid)return;
+ if(!payload||payload.from===uid||(payload.to!=='*'&&payload.to!==uid))return;
  const remote=payload.from;
  if(payload.type==='hello'){
-  if(String(uid).localeCompare(String(remote))>0){
+  if(String(uid).localeCompare(String(remote))<0){
    const pc=createPeer(remote);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal(remote,'offer',{sdp:pc.localDescription});
   }
   return;
@@ -116,7 +116,7 @@ function speakBot(name,text){
  const female=/ليان|تالا|جنى|رؤى|هبة|لمى|رنا|ديما|نور|سندس/i.test(lastBotName);
  const elder=/أبو|الحاج|كبير/i.test(lastBotName);
  const calm=/مازن|نديم|سليم/i.test(lastBotName);
- utter.pitch=female?1.18:elder?.78:calm?.88:1.02;utter.rate=elder?.86:calm?.91:1.02;utter.volume=1;
+ utter.pitch=female ? 1.18 : elder ? 0.78 : calm ? 0.88 : 1.02;utter.rate=elder ? 0.86 : calm ? 0.91 : 1.02;utter.volume=1;
  speechSynthesis.cancel();speechSynthesis.speak(utter);
  setStatus('البوت '+lastBotName+' عم يحكي');
 }
