@@ -935,4 +935,26 @@ document.addEventListener('change',event=>{if(event.target.matches('select,input
 @keyframes mafiaArtFade{from{opacity:.2;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
 @keyframes mafiaSeatPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
 @media(max-width:430px){#gamePanel.show #tableScene{height:clamp(295px,40vh,350px)!important;min-height:295px!important}#gamePanel.show .mafia-featured-speaker img{width:51px;height:59px}#gamePanel.show .mafia-featured-speaker{max-width:76%;padding:4px 7px 4px 4px}#gamePanel.show #tableSeats{gap:3px}#gamePanel.show .table-seat{min-height:33px!important;padding:2px 5px 2px 2px!important}#gamePanel.show .mafia-seat-avatar{width:25px;height:28px}}
+
+/* Final mobile layout override: separate scene artwork from player portraits */
+#gamePanel.show .mafia-cinema-art{height:58%!important}
+#gamePanel.show #tableSeats{
+ inset:59% 6px 5px!important;
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ align-content:center!important;
+ justify-content:stretch!important;
+ gap:4px!important;
+ overflow:auto!important;
+ padding:4px!important;
+}
+#gamePanel.show .table-seat{
+ width:100%!important;min-width:0!important;height:32px!important;min-height:30px!important;
+ padding:2px 4px!important;gap:4px!important;justify-content:flex-start!important;overflow:hidden!important;
+}
+#gamePanel.show .mafia-seat-avatar{width:21px!important;height:24px!important;flex:0 0 21px!important}
+#gamePanel.show .table-seat .seat-name{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important}
+#gamePanel.show .mafia-featured-speaker{max-width:66%!important;bottom:4px!important}
+#gamePanel.show .mafia-featured-speaker img{width:40px!important;height:46px!important}
+@media(max-width:430px){#gamePanel.show #tableSeats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></body></html>
