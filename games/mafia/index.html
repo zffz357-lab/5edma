@@ -533,7 +533,7 @@ function renderTable(snap){
   if(remaining>0)mafiaTurnClockTimer=setTimeout(()=>{if(mafiaTurnClockKey===key){$('nextTurnBtn').disabled=false;$('nextTurnBtn').textContent='انتهى كلامي — التالي'}},remaining);
  }else if(mafiaTurnClockTimer){clearTimeout(mafiaTurnClockTimer);mafiaTurnClockTimer=null;mafiaTurnClockKey='';}
  const approval=$('botSpeechApproval'); approval.classList.remove('show'); approval.innerHTML='';
- if(botRequest&&speaker?.is_bot&&snap.room.phase==='day'&&snap.room.status==='playing'&&!snap.me.is_spectator){
+ if(botRequest?.status==='pending'&&speaker?.is_bot&&snap.room.phase==='day'&&snap.room.status==='playing'&&!snap.me.is_spectator){
   approval.classList.add('show');
   const label=document.createElement('div');
   label.textContent='🤖 '+speaker.name+' يطلب الكلمة — الموافقة بالأغلبية ('+botRequest.yes+' موافق · '+botRequest.no+' رافض من '+botRequest.total+' لاعب حي).'; approval.appendChild(label);
