@@ -125,7 +125,7 @@ function speakBot(name,text){
  const persona=personaFor(lastBotName),voices=speechSynthesis.getVoices(),utter=new SpeechSynthesisUtterance(text);
  utter.lang='ar-SY';const voice=chooseVoice(persona,voices);if(voice)utter.voice=voice;
  utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
- utter.rate=persona==='elder'?0.84:persona==='calm'?0.91:persona==='female'?1.02:1.05;utter.volume=1;
+ utter.rate=persona==='elder'?0.78:persona==='calm'?0.84:persona==='female'?0.92:persona==='rough'?0.88:0.9;utter.volume=1;
  utter.onend=()=>setStatus('صوت البوت جاهز');utter.onerror=()=>setStatus('تعذر تشغيل صوت البوت على هذا الجهاز');
  speechSynthesis.cancel();speechSynthesis.speak(utter);
  setStatus('البوت '+lastBotName+' عم يحكي');
