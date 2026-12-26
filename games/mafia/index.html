@@ -418,6 +418,7 @@ const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false,autoBotBusy=false,autoBotKey='',nightPresentationBusy=false,nightPresentationDone='',lastInspection=null,cinemaMode=false,cinema3DState=null,cinemaSnapshot=null;
+let mafiaTurnClockKey='',mafiaTurnClockUntil=0,mafiaTurnClockTimer=null,mafiaVoteClockKey='',mafiaVoteClockUntil=0,mafiaVoteClockTimer=null;
 const $=id=>document.getElementById(id);
 const show=(id,on=true)=>{const el=$(id);el.classList.toggle('show',on);if(id==='entryPanel'||id==='setupPanel')el.style.display=on?'block':'none'};
 function note(id,msg){$(id).textContent=msg;show(id,true)}
@@ -522,6 +523,15 @@ function renderTable(snap){
   });
  }
  const botRequest=snap.bot_speech_request; const botPending=!!(speaker?.is_bot&&botRequest?.status==='pending'); $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day'||snap.room.status!=='playing'||speaker?.is_bot; $('nextTurnBtn').textContent=(speaker?.is_bot&&botRequest?.status==='rejected')?'تخطي طلب البوت':'انتهى كلامي — التالي';
+ if(snap.room.phase==='day'&&snap.room.status==='playing'&&speaker&&!speaker.is_bot&&(myTurn||roomHost)){
+  const key=[roomId,snap.room.round,snap.room.settings?.discussion_pass||0,speaker.id].join(':');
+  if(mafiaTurnClockKey!==key){mafiaTurnClockKey=key;mafiaTurnClockUntil=Date.now()+12000;}
+  const remaining=Math.max(0,mafiaTurnClockUntil-Date.now());
+  $('nextTurnBtn').disabled=remaining>0;
+  $('nextTurnBtn').textContent=remaining>0?'خذ وقتك — '+Math.ceil(remaining/1000)+' ث':'انتهى كلامي — التالي';
+  if(mafiaTurnClockTimer)clearTimeout(mafiaTurnClockTimer);
+  if(remaining>0)mafiaTurnClockTimer=setTimeout(()=>{if(mafiaTurnClockKey===key){$('nextTurnBtn').disabled=false;$('nextTurnBtn').textContent='انتهى كلامي — التالي'}},remaining);
+ }else if(mafiaTurnClockTimer){clearTimeout(mafiaTurnClockTimer);mafiaTurnClockTimer=null;mafiaTurnClockKey='';}
  const approval=$('botSpeechApproval'); approval.classList.remove('show'); approval.innerHTML='';
  if(botRequest&&speaker?.is_bot&&snap.room.phase==='day'&&snap.room.status==='playing'&&!snap.me.is_spectator){
   approval.classList.add('show');
@@ -549,6 +559,15 @@ function renderTable(snap){
  };
  $('mayorRevealBtn').hidden=!!snap.me.is_spectator||!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&snap.room.status==='playing'&&!mayor);
  $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting'||snap.room.status!=='playing';
+ if(snap.room.phase==='voting'&&snap.room.status==='playing'&&roomHost){
+  const key=[roomId,snap.room.round,'vote'].join(':');
+  if(mafiaVoteClockKey!==key){mafiaVoteClockKey=key;mafiaVoteClockUntil=Date.now()+22000;}
+  const remaining=Math.max(0,mafiaVoteClockUntil-Date.now());
+  $('resolveVotesBtn').disabled=remaining>0;
+  $('resolveVotesBtn').textContent=remaining>0?'اتركوا وقتاً للتصويت — '+Math.ceil(remaining/1000)+' ث':'حسم التصويت وإعلان النتيجة';
+  if(mafiaVoteClockTimer)clearTimeout(mafiaVoteClockTimer);
+  if(remaining>0)mafiaVoteClockTimer=setTimeout(()=>{if(mafiaVoteClockKey===key){$('resolveVotesBtn').disabled=false;$('resolveVotesBtn').textContent='حسم التصويت وإعلان النتيجة'}},remaining);
+ }else if(mafiaVoteClockTimer){clearTimeout(mafiaVoteClockTimer);mafiaVoteClockTimer=null;mafiaVoteClockKey='';}
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
 
@@ -844,7 +863,7 @@ function initDirectorSettings(){
  voice.onchange=e=>{directorPrefs.voice=e.target.checked;saveDirectorPrefs()};
  sfx.onchange=e=>{directorPrefs.sfx=e.target.checked;saveDirectorPrefs()};
  rate.onchange=e=>{directorPrefs.rate=Number(e.target.value);saveDirectorPrefs()};
- const style=document.createElement('style');style.textContent='.mafia-director-settings{position:relative;align-self:center;color:#f1d5a4;font-size:12px}.mafia-director-settings summary{list-style:none;cursor:pointer;border:1px solid #8b714e;border-radius:10px;padding:7px 9px;background:#1b2736}.mafia-director-settings summary::-webkit-details-marker{display:none}.director-settings-pop{position:absolute;z-index:20;top:38px;left:0;min-width:190px;display:grid;gap:10px;padding:12px;border:1px solid #9c7a4d;border-radius:13px;background:#172333;box-shadow:0 12px 25px #000b}.director-settings-pop label{display:flex;align-items:center;gap:7px}.director-settings-pop input{accent-color:#d5a85e}.director-settings-pop select{padding:6px;background:#202c3b;color:#f7e8d0;border:1px solid #826b4b;border-radius:8px}';document.head.appendChild(style);
+ const style=document.createElement('style');style.textContent='button:not(:disabled){transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;touch-action:manipulation}button:not(:disabled):active{transform:scale(.965);filter:brightness(1.13)}button:focus-visible{outline:2px solid #f0c978;outline-offset:3px}.mafia-director-settings{position:relative;align-self:center;color:#f1d5a4;font-size:12px}.mafia-director-settings summary{list-style:none;cursor:pointer;border:1px solid #8b714e;border-radius:10px;padding:7px 9px;background:#1b2736}.mafia-director-settings summary::-webkit-details-marker{display:none}.director-settings-pop{position:absolute;z-index:20;top:38px;left:0;min-width:190px;display:grid;gap:10px;padding:12px;border:1px solid #9c7a4d;border-radius:13px;background:#172333;box-shadow:0 12px 25px #000b}.director-settings-pop label{display:flex;align-items:center;gap:7px}.director-settings-pop input{accent-color:#d5a85e}.director-settings-pop select{padding:6px;background:#202c3b;color:#f7e8d0;border:1px solid #826b4b;border-radius:8px}';document.head.appendChild(style);
 }
 loadDirectorPrefs();
 initDirectorSettings();
