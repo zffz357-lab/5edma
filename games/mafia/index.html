@@ -838,15 +838,19 @@ async function resumeRoomById(id){
 }
 async function restore(){
  const {data}=await db.auth.getSession();if(!data.session)return;user=data.session.user;
- let savedRoom=localStorage.getItem('mafia_last_room_id');
- if(savedRoom){try{if(await resumeRoomById(savedRoom))return;}catch(e){}localStorage.removeItem('mafia_last_room_id');savedRoom='';}
- if(!savedRoom){
-  try{
-   const {data:mine,error}=await db.from('mafia_rooms').select('id,updated_at').eq('host_user_id',user.id).in('status',['playing','lobby']).order('updated_at',{ascending:false}).limit(10);
-   if(error)throw error;
-   for(const row of mine||[]){try{if(await resumeRoomById(row.id))return;}catch(e){}}
-  }catch(e){}
- }
+ // لا نرجع إلى غرفة قديمة محفوظة محلياً قبل فحص الغرف الأحدث؛ هذا كان يعيد اللاعب إلى ليلة اختبار متوقفة.
+ try{
+  const {data:latest,error}=await db.from('mafia_rooms').select('id,updated_at').eq('host_user_id',user.id).in('status',['playing','lobby']).order('updated_at',{ascending:false}).limit(10);
+  if(error)throw error;
+  for(const row of latest||[]){try{if(await resumeRoomById(row.id))return;}catch(e){}}
+ }catch(e){console.warn('latest room restore',e)}
+ const savedRoom=localStorage.getItem('mafia_last_room_id');
+ if(savedRoom){try{if(await resumeRoomById(savedRoom))return;}catch(e){}localStorage.removeItem('mafia_last_room_id');}
+ try{
+  const {data:mine,error}=await db.from('mafia_room_players').select('room_id,joined_at').eq('user_id',user.id).is('left_at',null).order('joined_at',{ascending:false}).limit(10);
+  if(error)throw error;
+  for(const row of mine||[]){try{if(await resumeRoomById(row.room_id))return;}catch(e){}}
+ }catch(e){}
  await enterAccount();
 }
 restore();
