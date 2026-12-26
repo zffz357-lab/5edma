@@ -342,8 +342,10 @@ h2{color:#f4d49c}
 #gamePanel button:active,#roomPanel button:active,#lobbyPanel button:active{transform:translateY(1px) scale(.975);filter:brightness(1.18)}
 
 .boy-clue{margin:8px 0;padding:10px 12px;border:1px solid #7c9bc1;border-radius:12px;background:linear-gradient(135deg,#1e3449,#282b3b);color:#d9ebff;font-size:13px;line-height:1.8;box-shadow:0 5px 18px #0005}
+
+.role-help{margin:5px 0 8px;color:#c9c5d2;font-size:10px;line-height:1.55;min-height:32px}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261226-9">
+<link rel="stylesheet" href="./voice.css?v=20261226-10">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -360,11 +362,11 @@ h2{color:#f4d49c}
  <div class="rowline"><div><label for="players">عدد اللاعبين</label><small>كل رقم متاح بشكل مستقل</small></div><select id="players"></select></div>
  <div class="rowline"><div><label for="mafia">عدد المافيا</label><small>تحديد يدوي</small></div><select id="mafia"></select></div>
  <h2 style="margin-top:14px">الكروت الأساسية</h2><div class="grid" id="roles">
- <div class="role" data-role="الشيخ"><div class="rolehead"><span>🧓</span> الشيخ</div><div class="count"><button type="button" data-step="-1">−</button><output>1</output><button type="button" data-step="1">+</button></div></div>
- <div class="role" data-role="البنت"><div class="rolehead"><span>🛡️</span> البنت</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
- <div class="role" data-role="القناص"><div class="rolehead"><span>🎯</span> القناص</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
- <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
- <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="الشيخ"><div class="rolehead"><span>🧓</span> الشيخ</div><p class="role-help">يتحرّى عن لاعب كل ليلة، وتبقى النتيجة سرّية له؛ يستطيع كشفها أو المراوغة بالكلام.</p><div class="count"><button type="button" data-step="-1">−</button><output>1</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="البنت"><div class="rolehead"><span>🛡️</span> البنت</div><p class="role-help">تحمي لاعباً كل ليلة. لا يمكنها حماية نفسها أو تكرار حماية الشخص نفسه ليلتين متتاليتين.</p><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="القناص"><div class="rolehead"><span>🎯</span> القناص</div><p class="role-help">طلقة واحدة طوال المباراة؛ يطلقها عندما يقتنع أو يحتفظ بها لجولة لاحقة.</p><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="العمدة"><div class="rolehead"><span>⚖️</span> العمدة</div><p class="role-help">يكشف كرت العمدة علناً؛ بعدها يصبح صوته بثلاثة أصوات في التصويت.</p><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
+ <div class="role" data-role="الولد"><div class="rolehead"><span>🧒</span> الولاد</div><p class="role-help">يحصل سراً على إشارة بمن نال أكبر قدر من الاتهامات العلنية في الجولة.</p><div class="count"><button type="button" data-step="-1">−</button><output>0</output><button type="button" data-step="1">+</button></div></div>
  </div>
  <div class="rowline table-choice"><div><label for="tableStyle">شكل الطاولة</label><small>اختار ديكور المجلس الذي تفضله</small></div><select id="tableStyle"><option value="majlis">مجلس عربي</option><option value="wood">خشب فاخر</option><option value="night">جلسة ليلية</option></select></div>
  <div class="rowline"><div><label for="sheikhMode">صلاحية الشيخ</label><small>متى يستطيع السؤال؟</small></div><select id="sheikhMode"><option>كل جولة</option><option>مرة واحدة باللعبة</option></select></div>
@@ -751,7 +753,7 @@ function renderNight(s){
    team.hidden=false;team.textContent='فريقك السري: '+(s.me.mafia_teammates||[]).map(x=>x.name).join('، ');
    targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id&&!s.me.mafia_teammates.some(x=>x.id===p.id)).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">اختيار '+esc(p.name)+'</button>').join('');
   }else if(stage==='girl'&&role==='البنت'){
-   targets.innerHTML=s.players.filter(p=>p.alive).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">حماية '+esc(p.name)+'</button>').join('');
+   targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">حماية '+esc(p.name)+'</button>').join('');
   }else if(stage==='sniper'&&role==='القناص'){
    const used=!!s.me.sniper_used;
    if(used){$('nightCopy').textContent='لقد استخدمت طلقتك الوحيدة في هذه المباراة. انتظر حتى ينتهي الليل.';}
@@ -828,7 +830,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-9" defer></script>
+<script src="./voice-room.js?v=20261226-10" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
