@@ -220,3 +220,14 @@ footer{color:#a49aa0!important}
  #gamePanel.show #tableScene{height:clamp(220px,33vh,270px)!important;min-height:210px!important}
  #gamePanel.show #tableSeats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* Keep voice controls inside the chat dock, never as a third flex column of the game screen */
+#gamePanel.show .game-chat .mafia-voice-dock{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;margin:5px 0 0!important;padding:6px 7px!important;position:relative!important;z-index:50!important;flex:0 0 auto!important;max-height:105px!important;overflow:auto!important}
+#gamePanel.show .game-chat .mafia-voice-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;font-size:10px!important}
+#gamePanel.show .game-chat .mafia-voice-heading strong{font-size:10px!important}
+#gamePanel.show .game-chat .mafia-voice-status{font-size:10px!important;line-height:1.4!important}
+#gamePanel.show .game-chat .mafia-voice-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+#gamePanel.show .game-chat .mafia-voice-actions button{display:flex!important;min-height:30px!important;padding:5px 3px!important;font-size:9px!important;white-space:normal!important}
+#gamePanel.show .game-chat .mafia-voice-hint{display:none!important}
+#gamePanel.show .game-chat .mafia-voice-audio{display:none!important}
+#roomPanel .mafia-voice-dock{margin-top:10px!important}
