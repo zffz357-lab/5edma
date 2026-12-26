@@ -187,6 +187,9 @@ Deno.serve(async (req: Request) => {
         - (recentTargets.has(p.display_name)?1.15:0);
       return {...p,score};
     }).sort((a:any,b:any)=>b.score-a.score);
+    const boyTopAccused = [...accusationHits.entries()]
+      .filter(([name])=>candidates.some((p:any)=>p.display_name===name&&p.id!==bot.id))
+      .sort((a,b)=>b[1]-a[1])[0] || null;
     const humanMessages = messages.filter((ev:any)=>{const author=(roster || []).find((p:any)=>p.display_name===ev.actor);return !!author && !author.is_bot && Number(ev.round)===Number(room.round_no);});
     const rememberedStyleFor = (name:string) => opponentStyleContext.find((x:any)=>x.player===name) || null;
     const rememberedTarget = target ? rememberedStyleFor(target.display_name) : null;
@@ -259,6 +262,9 @@ Deno.serve(async (req: Request) => {
     }
     if (role?.team==="mafia" && teammateSet.size && !speech.includes("زميلي")) {
       speech += " وبالنسبة إلي الأفضل ما نستعجل، لأن توجيه الشك بشكل جماعي ممكن يخلينا نغفل عن التناقضات الحقيقية.";
+    }
+    if (role?.role_name==="الولد" && boyTopAccused && Math.abs(styleSeed*31)%100<55) {
+      speech += " وعندي إشارة خاصة من دوري: "+boyTopAccused[0]+" هو الأكثر تعرضاً للاتهام بهالجولة، بس كثرة الاتهام مو إثبات إنه مافيا؛ ممكن يكون بريئاً والكل ماشي وراء بعضه.";
     }
     const learned = profile?.learned_patterns || {successful_moves:[],failed_moves:[],human_tactics:[],style_notes:[]};
     const recentPatterns = messages.slice(-12).map((e:any)=>String(e.text).slice(0,180));
@@ -345,7 +351,7 @@ Deno.serve(async (req: Request) => {
       { role: "user", content: JSON.stringify({
         round: room.round_no, public_players: (roster || []).map((p: any) => ({ name: p.display_name, alive: p.alive, seat: p.seat_no })),
         known_events: history, known_mafia_teammates: mafiaTeammates, persistent_memory: memory?.memory || {},
-        private_investigations: memory?.memory?.investigations || [], opponent_long_term_style: opponentStyleContext, previous_suspicion: memory?.suspicion || {}, previous_strategy: memory?.strategy || {}, long_term_learning: learningContext,
+        private_investigations: memory?.memory?.investigations || [], boy_role_clue: role?.role_name==="الولد"&&boyTopAccused?{name:boyTopAccused[0],accusations:boyTopAccused[1]}:null, opponent_long_term_style: opponentStyleContext, previous_suspicion: memory?.suspicion || {}, previous_strategy: memory?.strategy || {}, long_term_learning: learningContext,
         task: "اقرأ آخر ثلاث مداخلات بترتيبها، واربط ردك بنقطة محددة منها. راجع أيضاً سجل الاتهامات والدفاع والتصويت وخروج اللاعبين إن وجد. قل مداخلة علنية واحدة فقط، ولا تخترع أحداثاً غير موجودة."
       }) }
     ]
@@ -369,8 +375,11 @@ Deno.serve(async (req: Request) => {
     const raw = result.choices?.[0]?.message?.content || "{}";
     answer = JSON.parse(raw);
   } catch { return reply({ error: "النموذج لم يرجع صيغة مفهومة." }, 502); }
-  const speech = String(answer.speech || "").trim().slice(0, 1200);
+  let speech = String(answer.speech || "").trim().slice(0, 1200);
   if (!speech) return reply({ error: "النموذج لم ينتج مداخلة." }, 502);
+  if (role?.role_name==="الولد" && boyTopAccused && Math.abs(styleSeed*31)%100<55) {
+    speech = (speech+" وعندي إشارة خاصة من دوري: "+boyTopAccused[0]+" هو الأكثر تعرضاً للاتهام بهالجولة، بس كثرة الاتهام مو إثبات إنه مافيا؛ ممكن يكون بريئاً والكل ماشي وراء بعضه.").slice(0,1200);
+  }
 
   const latestId = chronologicalEvents.length ? Number((chronologicalEvents[chronologicalEvents.length - 1] as any).id) : 0;
   const nextMemory = {
