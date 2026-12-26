@@ -754,7 +754,6 @@ $('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal'
 $('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',r.reason+' — لم يخرج أحد.');await loadGame()}catch(e){note('gameMessage',e.message)}};
 async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
 restore();
-initDirectorSettings();
 
 function startSolo(){if(!validateSettings())return;let s=settings(),cards=[];for(let i=0;i<s.mafia_count;i++)cards.push('مافيا');Object.entries(s.roles).forEach(([r,n])=>{for(let i=0;i<n;i++)cards.push(r)});while(cards.length<s.player_count)cards.push('مواطن');for(let i=cards.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}let names=['سامر','رامي','يزن','مازن','لؤي','جاد','نديم','وسيم','قصي','سليم','مروان','باسل','كريم','ليث','فراس','نور','ليان','تالا','جنى','رؤى','هبة','لمى','رنا','ديما','آدم','أيهم','حمزة','عمر','طارق','نادر'];names.sort(()=>Math.random()-.5);let bots=[];for(let i=0;i<s.player_count-1;i++)bots.push({name:names[i%names.length]+(i>=names.length?' '+(i+1):''),role:cards[i+1],alive:true,style:i%5,history:[]});solo={role:cards[0],bots,round:1,phase:'day',votes:0};show('soloPanel',true);$('soloRole').textContent=solo.role;$('soloTeam').textContent=solo.role==='مافيا'?'فريق المافيا':'فريق البلدة';$('soloStatus').textContent='الجولة الأولى · مرحلة النقاش';renderSolo();soloSay('أهلاً! كل واحد رح يحكي رأيه. حاول تقنعنا أو اكشف التناقضات.')}
 function renderSolo(){$('soloPlayers').innerHTML=['أنت',...solo.bots.map(b=>b.name)].map((n,i)=>'<div class="playerchip '+(isLegendary(n)?'legendary':'')+'">'+(i+1)+'. '+esc(n)+(isLegendary(n)?'<span class="legendary-tag">✦ أسطوري</span>':'')+'</div>').join('')}
@@ -764,7 +763,8 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-4" defer>
+<script src="./voice-room.js?v=20261226-4" defer></script>
+<script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
 function loadDirectorPrefs(){try{directorPrefs=Object.assign(directorPrefs,JSON.parse(localStorage.getItem('mafia_director_prefs')||'{}'))}catch(e){}}
@@ -779,11 +779,11 @@ function directorSound(kind='soft'){
 }
 function directorVoice(text){
  if(!directorPrefs.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||!text)return Promise.resolve();
- return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SY';u.rate=directorPrefs.rate||1;u.pitch=.88;u.volume=1;const voices=speechSynthesis.getVoices(),ar=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar[0])u.voice=ar[0];u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u);setTimeout(resolve,Math.max(500,text.length*95));}catch(e){resolve()}});
+ return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SY';u.rate=Math.min(1.05,Math.max(.78,Number(directorPrefs.rate)||.88));u.pitch=.88;u.volume=1;const voices=speechSynthesis.getVoices(),ar=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar[0])u.voice=ar[0];let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(fallback);resolve()};u.onend=finish;u.onerror=finish;const fallback=setTimeout(finish,Math.max(1800,text.length*145));speechSynthesis.speak(u);}catch(e){resolve()}});
 }
 function directorCountdown(label,seconds=3){
  const box=$('mafiaCountdown'),num=$('mafiaCountdownNumber'),cap=$('mafiaCountdownCaption');box.classList.add('show');cap.textContent=label;
- return new Promise(resolve=>{let n=seconds;num.textContent=String(n);directorSound('bell');const timer=setInterval(()=>{n--;if(n<=0){clearInterval(timer);num.textContent='';box.classList.remove('show');resolve()}else{num.textContent=String(n);directorSound('bell')}},900)});
+ return new Promise(resolve=>{let n=seconds;num.textContent=String(n);directorSound('bell');const timer=setInterval(()=>{n--;if(n<=0){clearInterval(timer);num.textContent='';box.classList.remove('show');resolve()}else{num.textContent=String(n);directorSound('bell')}},1450)});
 }
 function focusCurrentSeat(snap){
  const scene=$('tableScene');if(!scene)return;
@@ -804,7 +804,7 @@ async function directNightSequence(snap){
  const x=lines[stage]||lines.ready;directorSet(x[0],x[1],x[2]);
  $('mafiaNightVignette').classList.toggle('active',stage!=='ready');
  if(stage==='ready')directorSound('soft');else if(stage==='mafia')directorSound('heartbeat');else directorSound('bell');
- if(directorPrefs.voice&&directorLastSpoken!==x[0]+snap.room.round){directorLastSpoken=x[0]+snap.room.round;await directorVoice(x[1])}
+ if(directorPrefs.voice&&directorLastSpoken!==x[0]+snap.room.round){directorLastSpoken=x[0]+snap.room.round;await directorVoice(x[1]);await new Promise(r=>setTimeout(r,1400))}
 }
 async function directNightResult(snap){
  const r=snap.room.night_result||{},name=r.killed_name||'أحد أهل المجلس',role=r.killed_role||'';
@@ -822,7 +822,7 @@ async function runDirector(snap){
  if(snap.room.phase==='night'){const k=[roomId,snap.room.round,'night',snap.room.night_stage].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightSequence(snap)}finally{directorBusy=false}}return}
  if(snap.room.phase==='day'&&snap.room.night_result){const k=[roomId,snap.room.round,'result'].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightResult(snap)}finally{directorBusy=false}return}}
  const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
- if(snap.room.phase==='day'&&speaker){const k=[roomId,snap.room.round,'speaker',speaker.id,snap.room.settings?.discussion_pass||0].join(':');if(k!==directorEventKey){directorEventKey=k;directorSet('الكاميرا على '+speaker.name,'الدور الآن مع '+speaker.name+'. اسمعوا دفاعه، وراقبوا كلماته جيداً.',speaker.is_bot?'دور الذكاء الاصطناعي':'دور اللاعب');directorSound('soft')}}
+ if(snap.room.phase==='day'&&speaker){const k=[roomId,snap.room.round,'speaker',speaker.id,snap.room.settings?.discussion_pass||0].join(':');if(k!==directorEventKey){directorEventKey=k;const line='الدور الآن مع '+speaker.name+'. خذ وقتك بالكلام، واسمعوا حجته كاملة. انتبهوا للتفاصيل، فقد نعود إليها في جولة لاحقة.';directorSet('الكاميرا على '+speaker.name,line,speaker.is_bot?'دور الذكاء الاصطناعي':'دور اللاعب');directorSound('soft');if(directorPrefs.voice)await directorVoice(line)}}
  else if(snap.room.phase==='voting'){const k=[roomId,snap.room.round,'vote'].join(':');if(k!==directorEventKey){directorEventKey=k;directorSet('لحظة الحقيقة — التصويت','كل صوت محسوب. اختاروا بعناية، فالقرار قد يغيّر مصير المجلس.','التصويت مفتوح');directorSound('heartbeat')}}
  else if(snap.room.status==='finished'){directorSet('انتهت الحكاية','انكشفت الأدوار، وعُرفت هوية الفريق الفائز.','نهاية المباراة');directorSound('bell')}
 }
@@ -838,6 +838,10 @@ function initDirectorSettings(){
 }
 loadDirectorPrefs();
 initDirectorSettings();
+
+/* مؤثر لمس موحّد: كل زر في اللعبة يعطي استجابة صوتية خفيفة، والأزرار الحاسمة لها نغمة أوضح. */
+document.addEventListener('click',event=>{const target=event.target.closest('button,[role="button"]');if(!target||target.disabled||target.hidden)return;const strong=target.classList.contains('primary')||/تصويت|ابدأ|اختيار|اغتيال|حماية|تحقيق|كشف|إنهاء/.test(target.textContent||'');directorSound(strong?'bell':'soft')},true);
+document.addEventListener('change',event=>{if(event.target.matches('select,input[type="checkbox"],input[type="range"]'))directorSound('soft')},true);
 
 </script>
 </body></html>
