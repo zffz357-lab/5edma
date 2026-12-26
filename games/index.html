@@ -140,6 +140,28 @@ footer {
     font-size: 13px;
 }
 
+
+/* Premium games hub refresh */
+body{background:radial-gradient(ellipse at 50% -10%,#344a66,#101927 55%,#090f18)!important;color:#f6eee3!important}
+header{background:radial-gradient(ellipse at 50% 0,#5a3b43,#17283d 75%)!important;border-bottom:1px solid #c39b62;box-shadow:0 15px 40px #0006}
+header .logo{color:#f2c777!important;text-shadow:0 0 18px #e8bd7244}
+header p{color:#d7dce4!important;line-height:1.8}
+.container{max-width:760px!important}
+.section-title h2{color:#f4d39b}
+.section-title p{color:#bfc8d4!important}
+.game-card{background:linear-gradient(145deg,#202e40,#152131)!important;color:#f6eee3!important;border:1px solid #51637a!important;box-shadow:0 12px 30px #0005!important;border-radius:22px!important}
+.game-info p{color:#c4cbd5!important}
+.game-icon{background:linear-gradient(145deg,#3d4c60,#26364a)!important;color:#f5d49a;border:1px solid #718098}
+.arrow{color:#f0c579!important}
+.game-card.mafia-featured{position:relative;overflow:hidden;border:1px solid #d9ae6c!important;background:radial-gradient(ellipse at 100% 0,#55313b,#263244 65%,#172232)!important;box-shadow:0 0 0 1px #e5bd7640,0 18px 38px #0008!important}
+.game-card.mafia-featured:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#fff1 48%,transparent 65%);transform:translateX(-110%);animation:mafiaShine 5s ease-in-out infinite}
+.game-card.mafia-featured .game-icon{background:linear-gradient(145deg,#70434a,#3b2630)!important;font-size:43px}
+.game-card.mafia-featured h3{color:#ffe0a6}
+.game-card.mafia-featured .badge{background:linear-gradient(120deg,#b9823e,#f3d18e)!important;color:#211a16!important}
+@keyframes mafiaShine{0%,55%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+.game-card.coming{opacity:.55;background:#1b2430!important;border:1px dashed #627185!important}
+.game-card.coming .game-icon{background:#283342!important}
+footer{color:#aeb7c4!important}
 </style>
 <link rel="stylesheet" href="../brand.css">
 </head>
@@ -185,12 +207,12 @@ footer {
         <div class="arrow">‹</div>
 
     </a>
-    <a class="game-card" href="./mafia/index.html" style="border-color:#d7a34b;background:linear-gradient(135deg,#fff 0%,#fff8ed 100%)">
+    <a class="game-card mafia-featured" href="./mafia/index.html">
         <div class="game-icon" style="background:#f6e7df">🕵️</div>
         <div class="game-info">
-            <h3>مافيا أونلاين</h3>
-            <p>اجمع أصحابك بغرفة واحدة والعبوا المافيا عبر الإنترنت. الدخول كزائر متاح والحساب اختياري.</p>
-            <span class="badge" style="background:#7b3544">ابدأ الاستكشاف</span>
+            <h3>مافيا صوتية — مجلس الأسرار</h3>
+            <p>طاولة سينمائية وأدوار سرية وبوتات تتناقش معك، مع صوت مباشر بينك وبين أصحابك.</p>
+            <span class="badge">ادخل المجلس والعب</span>
         </div>
         <div class="arrow">‹</div>
     </a>
