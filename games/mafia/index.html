@@ -344,6 +344,25 @@ h2{color:#f4d49c}
 .boy-clue{margin:8px 0;padding:10px 12px;border:1px solid #7c9bc1;border-radius:12px;background:linear-gradient(135deg,#1e3449,#282b3b);color:#d9ebff;font-size:13px;line-height:1.8;box-shadow:0 5px 18px #0005}
 
 .role-help{margin:5px 0 8px;color:#c9c5d2;font-size:10px;line-height:1.55;min-height:32px}
+
+/* واجهة مرافعة وتصويت متدرّج — تبقى أدوات القرار ظاهرة ضمن شاشة اللعب */
+#gamePanel.show>.game-stage{overflow:hidden!important}
+#gamePanel.show #tableScene{height:158px!important;min-height:145px!important;margin:3px auto!important}
+#gamePanel.show .round-table{width:78px!important;height:78px!important}
+#gamePanel.show .table-seat{width:54px;min-height:34px;font-size:9px;padding:3px}
+#gamePanel.show .playerslist{display:none!important}
+#gamePanel.show .mafia-director{padding:6px 9px;margin:3px 0;min-height:38px}
+#gamePanel.show .mafia-director-line{font-size:11px}
+#gamePanel.show #voteTitle{font-size:14px;margin:3px 0}
+#gamePanel.show #voteDescription{display:none!important}
+#gamePanel.show #voteGrid{display:flex;flex-wrap:wrap;gap:5px;max-height:88px;overflow:auto}
+#gamePanel.show #voteGrid button{flex:1 1 30%;min-width:92px;padding:8px 5px;font-size:11px}
+#gamePanel.show .discussion-panel{padding:6px;margin:3px 0}
+#gamePanel.show .discussion-panel .muted{font-size:11px;line-height:1.45}
+#gamePanel.show .turn-actions button{min-height:36px}
+#gamePanel.show .rolecard{padding:5px 9px;margin:3px 0}
+#gamePanel.show .rolecard strong{font-size:17px}
+#gamePanel.show #gameMessage{font-size:12px;line-height:1.5;max-height:74px;overflow:auto;margin:2px 0}
 </style>
 <link rel="stylesheet" href="./voice.css?v=20261226-10">
 </head>
@@ -517,11 +536,13 @@ function renderTable(snap){
   seatRoot.appendChild(seat);
  });
  focusCurrentSeat(snap);
- const speaker=ps.find(p=>p.alive&&Number(p.seat)===active);
+ const defenseStage=snap.room.phase==='voting'&&snap.room.settings?.ballot_stage==='defense';
+ const defenseId=snap.room.settings?.defense_player_id;
+ const speaker=defenseStage?ps.find(p=>p.id===defenseId&&p.alive):ps.find(p=>p.alive&&Number(p.seat)===active);
  const me=ps.find(p=>p.id===snap.me.player_id);
  const myTurn=!!(me&&me.alive&&Number(me.seat)===active);
  $('speakerName').textContent=speaker?speaker.name:'—';
- const passLabel=Number(snap.room.round||1)===1?(Number(snap.room.settings?.discussion_pass||0)===0?'اللفة الأولى من جولتين':'اللفة الثانية من جولتين'):'جولة نقاش واحدة'; $('turnHint').textContent=snap.me.is_spectator?'أنت مشاهد فقط — '+passLabel+'. لا يمكنك المشاركة.':(myTurn?'دورك الآن. '+passLabel+'. اختر لاعباً لتوجيه اتهامك، ثم اضغط «انتهى كلامي».':('الدور الحالي: '+(speaker?.name||'—')+'. '+passLabel+'. انتظر حتى يصل الدور إليك.'));
+ const passLabel=Number(snap.room.round||1)===1?(Number(snap.room.settings?.discussion_pass||0)===0?'اللفة الأولى من جولتين':'اللفة الثانية من جولتين'):'جولة نقاش واحدة'; $('turnHint').textContent=defenseStage?'⚖️ '+(speaker?.name||'المرشح')+' أمامه وقت مفتوح للدفاع. اسمعوا كلامه وراجعوا الأدلة قبل التصويت النهائي.':snap.me.is_spectator?'أنت مشاهد فقط — '+passLabel+'. لا يمكنك المشاركة.':(myTurn?'دورك الآن. خذ وقتك، اربط الأحداث، ثم اضغط «انتهى كلامي».':('الدور الحالي: '+(speaker?.name||'—')+'. '+passLabel+'. انتظر حتى يصل الدور إليك.'));
  $('accusationTargets').innerHTML='';
  if(myTurn&&snap.room.phase==='day'){
   ps.filter(p=>p.alive&&p.id!==me.id).forEach(p=>{
@@ -530,10 +551,10 @@ function renderTable(snap){
    $('accusationTargets').appendChild(b);
   });
  }
- const botRequest=snap.bot_speech_request; const botPending=!!(speaker?.is_bot&&botRequest?.status==='pending'); $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.phase!=='day'||snap.room.status!=='playing'||speaker?.is_bot; $('nextTurnBtn').textContent=(speaker?.is_bot&&botRequest?.status==='rejected')?'تخطي طلب البوت':'انتهى كلامي — التالي';
+ const botRequest=snap.bot_speech_request; const botPending=!!(speaker?.is_bot&&botRequest?.status==='pending'); $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.status!=='playing'||(!defenseStage&&snap.room.phase!=='day')||speaker?.is_bot; $('nextTurnBtn').textContent=defenseStage?'انتهى دفاعي — افتحوا التصويت النهائي':'انتهى كلامي — التالي';
  if(snap.room.phase==='day'&&snap.room.status==='playing'&&speaker&&!speaker.is_bot&&(myTurn||roomHost)){
   const key=[roomId,snap.room.round,snap.room.settings?.discussion_pass||0,speaker.id].join(':');
-  if(mafiaTurnClockKey!==key){mafiaTurnClockKey=key;mafiaTurnClockUntil=Date.now()+12000;}
+  if(mafiaTurnClockKey!==key){mafiaTurnClockKey=key;mafiaTurnClockUntil=Date.now()+30000;}
   const remaining=Math.max(0,mafiaTurnClockUntil-Date.now());
   $('nextTurnBtn').disabled=remaining>0;
   $('nextTurnBtn').textContent=remaining>0?'خذ وقتك — '+Math.ceil(remaining/1000)+' ث':'انتهى كلامي — التالي';
@@ -598,35 +619,35 @@ async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:ro
   panel.hidden=true;nightPresentationBusy=false;if(roomId!==presentationRoomId)return;nightPresentationDone=nightKey;
   await loadGame();return;
  }
- document.body.classList.add('mafia-playing');roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator);$('boyClueBox').hidden=!(snap.me.role==='الولد'&&snap.me.alive&&snap.boy_clue);$('boyClueBox').textContent=snap.boy_clue?'🧒 إشارة سرية للولد: '+snap.boy_clue.name+' هو الأكثر تعرّضاً للاتهام العلني هذه الجولة ('+snap.boy_clue.accusations+' إشارات). هذا دليل على اتجاه النقاش، وليس دليلاً على كرت اللاعب.':'';renderActivity(snap.activity||[],snap.room.night_result);renderTable(snap);if(cinemaMode)renderCinema3D(snap);$('voteTitle').hidden=snap.room.phase!=='voting';$('voteDescription').hidden=snap.room.phase!=='voting';$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);runDirector(snap).catch(e=>console.warn('director',e));autoBotDiscussion(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||snap.room.status!=='playing'||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));$('phaseControls').hidden=!roomHost||snap.room.status!=='playing';if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe();autoSpectatorProgress(snap)}
+ document.body.classList.add('mafia-playing');roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator);$('boyClueBox').hidden=!(snap.me.role==='الولد'&&snap.me.alive&&snap.boy_clue);$('boyClueBox').textContent=snap.boy_clue?'🧒 إشارة سرية للولد: '+snap.boy_clue.name+' هو الأكثر تعرّضاً للاتهام العلني هذه الجولة ('+snap.boy_clue.accusations+' إشارات). هذا دليل على اتجاه النقاش، وليس دليلاً على كرت اللاعب.':'';renderActivity(snap.activity||[],snap.room.night_result);renderTable(snap);if(cinemaMode)renderCinema3D(snap);const ballotStage=snap.room.settings?.ballot_stage||'nomination';
+ renderGamePlayers(snap.players,!!snap.me.is_spectator,ballotStage);
+ $('voteTitle').textContent=ballotStage==='defense'?'⚖️ مرافعة الدفاع — اسمعوا قبل القرار':ballotStage==='final'?'🗳️ التصويت النهائي بعد الدفاع':'🗳️ الترشيح الأول — من يحتاج أن يبرر؟';
+ $('voteDescription').textContent=ballotStage==='defense'?'لا تصوّتوا الآن. اللاعب المرشح يأخذ وقته لشرح موقفه، وبعد انتهاء دفاعه نعيد التصويت من الصفر.':ballotStage==='final'?'أعيد التصويت بعد سماع الدفاع. يمكنك تغيير اختيارك حتى يحسم المضيف النتيجة.':'اختاروا الشخص الأكثر إثارة للشك. الترشيح لا يخرجه من اللعبة؛ سيحصل أولاً على فرصة دفاع كاملة.';
+ $('voteTitle').hidden=snap.room.phase!=='voting';$('voteDescription').hidden=snap.room.phase!=='voting';$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting'||ballotStage==='defense';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);runDirector(snap).catch(e=>console.warn('director',e));autoBotDiscussion(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||snap.room.status!=='playing'||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));$('phaseControls').hidden=!roomHost||snap.room.status!=='playing';if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe();autoSpectatorProgress(snap)}
 
 async function autoBotDiscussion(snap){
- if(autoBotBusy||!roomHost||!snap||snap.room?.status!=='playing'||snap.room?.phase!=='day')return;
- const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
+ const defenseStage=snap?.room?.phase==='voting'&&snap.room.settings?.ballot_stage==='defense';
+ if(autoBotBusy||!roomHost||!snap||snap.room?.status!=='playing'||(snap.room?.phase!=='day'&&!defenseStage))return;
+ const speaker=defenseStage?(snap.players||[]).find(p=>p.alive&&p.id===snap.room.settings?.defense_player_id):(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
  if(!speaker?.is_bot)return;
- const key=[roomId,snap.room.round,snap.room.settings?.discussion_pass||0,speaker.id,snap.room.current_turn_seat].join(':');
+ const key=[roomId,snap.room.round,defenseStage?'defense':(snap.room.settings?.discussion_pass||0),speaker.id,snap.room.current_turn_seat].join(':');
  if(autoBotKey===key)return;
  autoBotBusy=true;autoBotKey=key;
  try{
-  note('gameMessage','🤖 '+speaker.name+' عم يراجع مداخلات الجولة السابقة، ويفكر قبل ما يرد…');
-  /* انتظر انتهاء الراوي أولاً حتى لا يتداخل صوت المخرج مع صوت اللاعب. */
-  await new Promise(resolve=>setTimeout(resolve,700));
-  if(window.speechSynthesis){
-   const voiceDeadline=Date.now()+30000;
-   while((speechSynthesis.speaking||speechSynthesis.pending)&&Date.now()<voiceDeadline)
-    await new Promise(resolve=>setTimeout(resolve,250));
-  }
-  await new Promise(resolve=>setTimeout(resolve,5200));
-  const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id}});
+  note('gameMessage',defenseStage?'⚖️ '+speaker.name+' يجمع أفكاره ويراجع كل الاتهامات قبل مرافعته…':'🤖 '+speaker.name+' عم يراجع مداخلات الجولة السابقة، ويفكر قبل ما يرد…');
+  await new Promise(resolve=>setTimeout(resolve,1800));
+  if(window.speechSynthesis){const voiceDeadline=Date.now()+45000;while((speechSynthesis.speaking||speechSynthesis.pending)&&Date.now()<voiceDeadline)await new Promise(resolve=>setTimeout(resolve,300));}
+  await new Promise(resolve=>setTimeout(resolve,Math.min(18000,5000+Math.random()*13000)));
+  const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id,mode:defenseStage?'defense':'speech'}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const speech=String(data.speech||'').trim();
   note('gameMessage','🤖 '+(data.player||speaker.name)+': '+speech);
-  /* لا ننتقل للاعب التالي قبل أن يأخذ البوت وقته في الكلام. */
-  const minimumHoldUntil=Date.now()+Math.min(24000,Math.max(7000,speech.length*110));
-  const speechDeadline=Date.now()+35000;
-  while(Date.now()<speechDeadline && (Date.now()<minimumHoldUntil || (window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))))
-   await new Promise(resolve=>setTimeout(resolve,250));
-  await rpc('mafia_advance_turn',{p_room_id:roomId});
+  /* المداخلة الطويلة تأخذ وقتها الحقيقي؛ قد تصل إلى أربع دقائق حسب طولها والصوت. */
+  const holdMs=Math.min(240000,Math.max(18000,speech.length*105));
+  const minimumHoldUntil=Date.now()+holdMs,speechDeadline=Date.now()+240000;
+  while(Date.now()<speechDeadline&&(Date.now()<minimumHoldUntil||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))))await new Promise(resolve=>setTimeout(resolve,300));
+  if(defenseStage)await rpc('mafia_finish_defense',{p_room_id:roomId});
+  else await rpc('mafia_advance_turn',{p_room_id:roomId});
  }catch(e){
   note('gameMessage','تعذّر تشغيل دور البوت تلقائياً: '+(e.message||'خطأ غير معروف')+' — سأعيد المحاولة بعد قليل.');
   setTimeout(()=>{if(roomId&&autoBotKey===key){autoBotKey='';loadGame().catch(x=>note('gameMessage',x.message))}},12000);
@@ -658,10 +679,18 @@ async function autoSpectatorProgress(snap){
      await rpc('mafia_advance_turn',{p_room_id:roomId});changed=true;
     }
    }
+  }else if(snap.room.phase==='voting'&&snap.room.settings?.ballot_stage==='defense'){
+   const nominee=(snap.players||[]).find(p=>p.id===snap.room.settings?.defense_player_id&&p.alive);
+   if(nominee?.is_bot){
+    const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:nominee.id,mode:'defense'}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);
+    note('gameMessage','🤖 '+nominee.name+': '+data.speech);
+    await new Promise(resolve=>setTimeout(resolve,Math.min(240000,Math.max(18000,String(data.speech||'').length*105))));
+    await rpc('mafia_finish_defense',{p_room_id:roomId});changed=true;
+   }
   }else if(snap.room.phase==='voting'){
-   await rpc('mafia_resolve_votes',{p_room_id:roomId});
-   const fresh=await rpc('mafia_room_snapshot',{p_room_id:roomId});
-   if(fresh.room.status==='playing')await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});
+   const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});
+   if(!r.defense_pending&&!r.tie){const fresh=await rpc('mafia_room_snapshot',{p_room_id:roomId});if(fresh.room.status==='playing')await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});}
    changed=true;
   }
  }catch(e){note('gameMessage','تعذّر إكمال المتابعة التلقائية: '+(e.message||'خطأ غير معروف'))}
@@ -810,15 +839,15 @@ function renderActivity(events=[],nightResult=null){
  $('chatBox').innerHTML=html||'<div class="chatmsg">لسه ما صار أي حدث. أول ما يبدأ الكلام رح يظهر كل شيء هون بالترتيب.</div>';
  $('chatBox').scrollTop=$('chatBox').scrollHeight;
 }
-function renderGamePlayers(ps,isSpectator=false){$('gamePlayers').innerHTML=ps.map(p=>'<div class="playerchip '+(p.alive?'':'dead')+' '+(isLegendary(p.name)?'legendary':'')+'" data-player="'+p.id+'">'+p.seat+'. '+esc(p.name)+(isLegendary(p.name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+(p.revealed_role?' · '+esc(p.revealed_role):'')+'</div>').join('');$('voteGrid').innerHTML=isSpectator?'':ps.filter(p=>p.alive).map(p=>'<button class="smallbtn" data-vote="'+p.id+'">تصويت ضد '+esc(p.name)+'</button>').join('');document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_submit_vote',{p_room_id:roomId,p_target_player_id:b.dataset.vote});note('gameMessage','تم تسجيل صوتك.')}catch(e){note('gameMessage',e.message)}})}
+function renderGamePlayers(ps,isSpectator=false,ballotStage='nomination'){ $('gamePlayers').innerHTML=ps.map(p=>'<div class="playerchip '+(p.alive?'':'dead')+' '+(isLegendary(p.name)?'legendary':'')+'" data-player="'+p.id+'">'+p.seat+'. '+esc(p.name)+(isLegendary(p.name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+(p.revealed_role?' · '+esc(p.revealed_role):'')+'</div>').join(''); $('voteGrid').innerHTML=isSpectator?'':ps.filter(p=>p.alive).map(p=>'<button class="smallbtn" data-vote="'+p.id+'">'+(ballotStage==='final'?'تصويت نهائي ضد ':'ترشيح للدفاع ضد ')+esc(p.name)+'</button>').join(''); document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_submit_vote',{p_room_id:roomId,p_target_player_id:b.dataset.vote});note('gameMessage','تم تسجيل صوتك. يمكنك تغيير صوتك قبل الحسم.')}catch(e){note('gameMessage',e.message)}})}
 async function loadMessages(){let {data,error}=await db.from('mafia_room_messages').select('id,body,round_no,created_at,player_id').eq('room_id',roomId).order('id',{ascending:false}).limit(500);if(error){note('gameMessage',error.message);return}data.reverse();let names={};document.querySelectorAll('[data-player]').forEach(p=>names[p.dataset.player]=p.textContent);$('chatBox').innerHTML=data.map(m=>'<div class="chatmsg"><b>'+esc(names[m.player_id]||'لاعب')+'</b>: '+esc(m.body)+'</div>').join('');$('chatBox').scrollTop=$('chatBox').scrollHeight}
 $('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!body)return;try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:body});$('chatInput').value='';await loadGame()}catch(e){note('gameMessage',e.message)}};
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
 
-$('nextTurnBtn').onclick=async()=>{try{await rpc('mafia_advance_turn',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
+$('nextTurnBtn').onclick=async()=>{try{const s=await rpc('mafia_room_snapshot',{p_room_id:roomId});if(s.room.phase==='voting'&&s.room.settings?.ballot_stage==='defense')await rpc('mafia_finish_defense',{p_room_id:roomId});else await rpc('mafia_advance_turn',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
 $('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
 $('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal',{p_room_id:roomId});note('gameMessage','كشف العمدة كرتَه أمام الجميع.');await loadGame()}catch(e){note('gameMessage',e.message)}};
-$('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',r.reason+' — لم يخرج أحد.');await loadGame()}catch(e){note('gameMessage',e.message)}};
+$('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.defense_pending){note('gameMessage','⚖️ تم ترشيح '+r.name+' للدفاع. الآن اسمعوا روايته قبل التصويت النهائي.');}else if(r.tie){note('gameMessage',r.reason||'تعادل؛ أعيدوا الترشيح.');}else{if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',(r.reason||'لم يخرج أحد.')+' — ننتقل إلى الليل.');await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});}await loadGame()}catch(e){note('gameMessage',e.message)}};
 async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
 restore();
 
@@ -830,7 +859,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-11" defer></script>
+<script src="./voice-room.js?v=20261226-12" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
