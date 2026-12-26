@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,lastBotLine='',lastBotName='';
-const peers=new Map(),pendingIce=new Map();
+const peers=new Map(),pendingIce=new Map(),spokenSolo=new Set();
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 function setStatus(text){const el=$('mafiaVoiceStatus');if(el)el.textContent=text}
@@ -94,6 +94,7 @@ async function leaveVoice(){
 }
 function toggleRecognition(){
  const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!$('gamePanel')?.classList.contains('show')){setStatus('التحدث للبوتات متاح بعد بدء المباراة؛ يمكنك فتح المايك المباشر في الغرفة الآن');return}
  if(!API){setStatus('التعرف الصوتي غير مدعوم في هذا المتصفح؛ استخدم الكتابة أو الصوت المباشر');return}
  if(recognition){recognition.stop();recognition=null;$('mafiaSpeechInput').textContent='🗣️ احكي للبوتات';return}
  recognition=new API();recognition.lang='ar-SY';recognition.interimResults=false;recognition.continuous=false;
@@ -134,7 +135,7 @@ function watchBotMessages(){
   const text=String(target.textContent||'').trim();const m=text.match(/^🤖\s*([^:：]+)[:：]\s*([\s\S]+)$/);
   if(m&&text!==lastBotLine){const name=m[1].trim(),line=m[2].trim();if(line&&line!==lastBotLine)speakBot(name,line)}
  });observer.observe(target,{childList:true,characterData:true,subtree:true})}
- const solo=$('soloChat');if(solo){const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1||!node.classList.contains('chatmsg'))return;const name=node.querySelector('b')?.textContent?.trim()||'';const line=String(node.textContent||'').replace(name,'').replace(/^\s*[:：]\s*/, '').trim();if(name&&name!=='النظام'&&name!==String(localStorage.getItem('mafia_display_name')||'').trim()&&line)speakBot(name,line)})));observer.observe(solo,{childList:true})}
+ const solo=$('soloChat');if(solo){const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1||!node.classList.contains('chatmsg'))return;const name=node.querySelector('b')?.textContent?.trim()||'';const line=String(node.textContent||'').replace(name,'').replace(/^\s*[:：]\s*/, '').trim();const key=name+'|'+line;if(name&&name!=='النظام'&&name!==String(localStorage.getItem('mafia_display_name')||'').trim()&&line&&!spokenSolo.has(key)){spokenSolo.add(key);speakBot(name,line)}})));observer.observe(solo,{childList:true})}
 }
 function init(){
  makeDock();watchBotMessages();
