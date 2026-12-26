@@ -7,11 +7,12 @@ const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 function setStatus(text){const el=$('mafiaVoiceStatus');if(el)el.textContent=text}
 function makeDock(){
- if($('mafiaVoiceDock'))return;
- const panel=$('gamePanel');if(!panel)return;
+ const game=$('gamePanel'),lobby=$('roomPanel');if(!game||!lobby)return;
+ const target=game.classList.contains('show')?game:(lobby.classList.contains('show')?lobby:game);
+ if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.insertBefore($('mafiaVoiceDock'),target.firstChild);return}
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
  dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير متصل</span></div><div class="mafia-voice-actions"><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. البوتات تتكلم بصوت الجهاز المتاح، وكلامك للبوتات يتحول إلى رسالة مكتوبة حتى يفهمه عقل اللعبة.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
- panel.insertBefore(dock,panel.firstChild);
+ target.insertBefore(dock,target.firstChild);
  $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
@@ -129,17 +130,15 @@ function speakBot(name,text){
  setStatus('البوت '+lastBotName+' عم يحكي');
 }
 function watchBotMessages(){
- const target=$('gameMessage');if(!target)return;
- const observer=new MutationObserver(()=>{
+ const target=$('gameMessage');if(target){const observer=new MutationObserver(()=>{
   const text=String(target.textContent||'').trim();const m=text.match(/^🤖\s*([^:：]+)[:：]\s*([\s\S]+)$/);
   if(m&&text!==lastBotLine){const name=m[1].trim(),line=m[2].trim();if(line&&line!==lastBotLine)speakBot(name,line)}
- });
- observer.observe(target,{childList:true,characterData:true,subtree:true});
+ });observer.observe(target,{childList:true,characterData:true,subtree:true})}
+ const solo=$('soloChat');if(solo){const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1||!node.classList.contains('chatmsg'))return;const name=node.querySelector('b')?.textContent?.trim()||'';const line=String(node.textContent||'').replace(name,'').replace(/^\s*[:：]\s*/, '').trim();if(name&&name!=='النظام'&&name!==String(localStorage.getItem('mafia_display_name')||'').trim()&&line)speakBot(name,line)})));observer.observe(solo,{childList:true})}
 }
 function init(){
  makeDock();watchBotMessages();
- const panel=$('gamePanel');
- if(panel){new MutationObserver(()=>{if(panel.classList.contains('show'))makeDock()}).observe(panel,{attributes:true,attributeFilter:['class']})}
+ ['gamePanel','roomPanel'].forEach(id=>{const panel=$(id);if(panel)new MutationObserver(()=>makeDock()).observe(panel,{attributes:true,attributeFilter:['class']})});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recognition){recognition.stop();recognition=null}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
