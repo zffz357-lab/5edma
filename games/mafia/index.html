@@ -573,13 +573,23 @@ async function autoBotDiscussion(snap){
  if(autoBotKey===key)return;
  autoBotBusy=true;autoBotKey=key;
  try{
-  note('gameMessage','🤖 '+speaker.name+' يراجع ما قيل ويفكر قبل أن يتكلم…');
-  await new Promise(resolve=>setTimeout(resolve,4500));
+  note('gameMessage','🤖 '+speaker.name+' عم يراجع مداخلات الجولة السابقة، ويفكر قبل ما يرد…');
+  /* انتظر انتهاء الراوي أولاً حتى لا يتداخل صوت المخرج مع صوت اللاعب. */
+  await new Promise(resolve=>setTimeout(resolve,700));
+  if(window.speechSynthesis){
+   const voiceDeadline=Date.now()+14000;
+   while((speechSynthesis.speaking||speechSynthesis.pending)&&Date.now()<voiceDeadline)
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  await new Promise(resolve=>setTimeout(resolve,5200));
   const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  await new Promise(resolve=>setTimeout(resolve,1800));
+  const speech=String(data.speech||'').trim();
+  note('gameMessage','🤖 '+(data.player||speaker.name)+': '+speech);
+  /* لا ننتقل للاعب التالي قبل أن يأخذ البوت وقته في الكلام. */
+  const speakingMs=Math.min(24000,Math.max(7000,speech.length*145));
+  await new Promise(resolve=>setTimeout(resolve,speakingMs));
   await rpc('mafia_advance_turn',{p_room_id:roomId});
-  note('gameMessage','🤖 '+(data.player||speaker.name)+': '+data.speech);
  }catch(e){autoBotKey='';note('gameMessage','تعذّر تشغيل دور البوت تلقائياً: '+(e.message||'خطأ غير معروف'))}
  finally{autoBotBusy=false;loadGame().catch(e=>note('gameMessage',e.message))}
 }
