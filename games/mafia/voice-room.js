@@ -42,7 +42,15 @@ async function onSignal(payload){
  const remote=payload.from;
  if(payload.type==='hello'){
   if(String(uid).localeCompare(String(remote))<0){
-   const pc=createPeer(remote);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal(remote,'offer',{sdp:pc.localDescription});
+   const pc=createPeer(remote);if(pc.signalingState==='stable'&&!pc.localDescription){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal(remote,'offer',{sdp:pc.localDescription});}
+  }else{
+   await sendSignal(remote,'hello_ack');
+  }
+  return;
+ }
+ if(payload.type==='hello_ack'){
+  if(String(uid).localeCompare(String(remote))<0){
+   const pc=createPeer(remote);if(pc.signalingState==='stable'&&!pc.localDescription){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal(remote,'offer',{sdp:pc.localDescription});}
   }
   return;
  }
