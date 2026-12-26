@@ -402,8 +402,8 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
 <main class="wrap">
 <section class="panel" id="entryPanel">
- <h2>كيف بتحب تلعب؟</h2><p class="muted">الدخول كزائر مخصص للعب الفردي مع البوتات فقط. الغرف الجماعية تحتاج حساب خدمة.</p>
- <div class="actions"><button class="primary" id="guestBtn">متابعة كزائر — لعب مع بوتات</button><button class="secondary" id="accountBtn">تسجيل الدخول / إنشاء حساب خدمة</button></div>
+ <h2>كيف بتحب تلعب؟</h2><p class="muted">سجّل دخولك مرة واحدة، وبعدها نجهّز اللاعبين ونوزّع الأدوار ونبدأ المباراة تلقائياً. لا حاجة للمايك.</p>
+ <div class="actions"><button class="primary" id="guestBtn">ابدأ مباراة تلقائية مع البوتات</button><button class="secondary" id="accountBtn">تسجيل الدخول / إنشاء حساب خدمة</button></div>
  <div class="note" id="entryNote"></div>
 </section>
 
@@ -476,7 +476,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false,autoBotBusy=false,autoBotKey='',nightPresentationBusy=false,nightPresentationDone='',lastInspection=null,cinemaMode=false,cinema3DState=null,cinemaSnapshot=null;
+let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false,autoBotBusy=false,autoBotKey='',nightPresentationBusy=false,nightPresentationDone='',lastInspection=null,cinemaMode=true,cinema3DState=null,cinemaSnapshot=null;
 let mafiaTurnClockKey='',mafiaTurnClockUntil=0,mafiaTurnClockTimer=null,mafiaVoteClockKey='',mafiaVoteClockUntil=0,mafiaVoteClockTimer=null;
 const $=id=>document.getElementById(id);
 const show=(id,on=true)=>{const el=$(id);el.classList.toggle('show',on);if(id==='entryPanel'||id==='setupPanel')el.style.display=on?'block':'none'};
@@ -498,9 +498,9 @@ $('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';setA
 $('closeAuth').onclick=()=>show('authModal',false);
 $('accountBtn').onclick=openAuth;
 $('authForm').onsubmit=async e=>{e.preventDefault();let phone=normalizePhone($('authPhone').value),pass=$('authPassword').value;if(!/^09\d{8}$/.test(phone)){note('authMessage','رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.');return}if(pass.length<6){note('authMessage','كلمة المرور يجب أن تكون 6 أحرف على الأقل.');return}if(authMode==='register'&&pass!==$('authPassword2').value){note('authMessage','كلمتا المرور غير متطابقتين.');return}$('authSubmit').disabled=true;try{let r;if(authMode==='register'){r=await db.auth.signUp({email:phoneEmail(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('يجب تعطيل تأكيد البريد الإلكتروني من إعدادات Supabase Auth كما في قسم الزواج.')}else{r=await db.auth.signInWithPassword({email:phoneEmail(phone),password:pass});if(r.error)throw r.error}user=r.data.user;show('authModal',false);enterAccount()}catch(err){note('authMessage',err.message||'تعذر تسجيل الدخول.')}finally{$('authSubmit').disabled=false}};
-async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);const saved=localStorage.getItem('mafia_display_name')||'';$('playerDisplayNameAccount').value=saved;$('playerDisplayName').value=saved;$('accountWelcome').textContent=incomingRoomCode?'وصلتك دعوة إلى غرفة '+incomingRoomCode+'؛ اكتب اسمك ثم اضغط دخول الغرفة.':'تم تسجيل الدخول. اختر اسمك الذي سيظهر داخل الغرفة، ثم أنشئ غرفة أو انضم إلى أصدقائك.';if(incomingRoomCode){$('roomCode').value=incomingRoomCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('joinForm').style.display='block';$('joinForm').scrollIntoView({block:'center',behavior:'smooth'});}}
+async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);const saved=localStorage.getItem('mafia_display_name')||'';$('playerDisplayNameAccount').value=saved;$('playerDisplayName').value=saved;$('accountWelcome').textContent=incomingRoomCode?'وصلتك دعوة إلى غرفة '+incomingRoomCode+'؛ اكتب اسمك ثم اضغط دخول الغرفة.':'اكتب اسمك واضغط «إنشاء غرفة جديدة» لبدء مباراة تلقائية مع البوتات. لن تحتاج إلى فتح المايك أو إضافة اللاعبين يدوياً.';if(incomingRoomCode){$('roomCode').value=incomingRoomCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('joinForm').style.display='block';$('joinForm').scrollIntoView({block:'center',behavior:'smooth'});}}
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;show('accountPanel',false);show('roomPanel',false);show('gamePanel',false);show('entryPanel',true)};
-$('guestBtn').onclick=()=>{show('entryPanel',false);show('accountPanel',false);show('setupPanel',true);startSolo()};
+$('guestBtn').onclick=()=>{openAuth();note('entryNote','بعد تسجيل الدخول، اكتب اسمك واضغط «إنشاء غرفة جديدة». سنضيف البوتات ونبدأ التوزيع مباشرة.')};
 function hideRoomPanels(){show('roomPanel',false);show('gamePanel',false)}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 $('createRoomBtn').onclick=async()=>{
@@ -516,9 +516,11 @@ $('createRoomBtn').onclick=async()=>{
   if(!result||!result.room_id||!result.code)throw new Error('الخادم لم يُرجع رقم الغرفة ورمزها. أعد المحاولة.');
   roomId=result.room_id;roomHost=true;
   $('roomCodeDisplay').textContent=result.code;
-  show('accountPanel',false);show('setupPanel',false);show('gamePanel',false);show('roomPanel',true);
-  note('roomMessage','تم إنشاء الغرفة بنجاح. أرسل الرمز لأصدقائك، وأضف البوتات إذا رغبت.');
-  await refreshRoom();
+  note('accountMessage','الغرفة جاهزة. يتم الآن إدخال اللاعبين وتوزيع الأدوار وبدء المشهد الافتتاحي…');
+  await rpc('mafia_add_bots',{p_room_id:roomId,p_count:Math.max(5,Number(settings().player_count)-1)});
+  await rpc('mafia_start_room',{p_room_id:roomId});
+  show('accountPanel',false);show('setupPanel',false);show('roomPanel',false);
+  await loadGame();
  }catch(e){
   show('accountPanel',true);
   note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف')+(e.code?' ['+e.code+']':''));
@@ -799,7 +801,7 @@ async function renderCinema3D(snap){
   players.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cinema-name'+(p.alive?'':' dead');b.textContent=p.name;b.onclick=()=>{const n=$('nightTargets').querySelector('[data-night-target="'+p.id+'"]');if(n)n.click();else{const v=$('voteGrid').querySelector('[data-vote="'+p.id+'"]');if(v)v.click();else note('gameMessage','هذا اللاعب غير متاح للاختيار الآن.')}};names.appendChild(b)});
  }catch(e){root.classList.add('cinema-fallback');root.innerHTML='<div class="cinema-fallback-scene"><div class="cinema-fallback-head">🎬 مشهد المجلس السينمائي</div><div class="cinema-fallback-table">☕<small>مجلس المافيا</small></div><div class="cinema-fallback-people">'+(snap.players||[]).map(p=>'<span class="cinema-fallback-person '+(p.alive?'':'dead')+'">🧍<b>'+esc(p.name)+'</b></span>').join('')+'</div></div>';$('cinemaCaption').textContent='عرض بديل يعمل دون WebGL';note('gameMessage','تعذر تحميل المجسمات ثلاثية الأبعاد؛ فعّلنا مشهد مجلس بديل حتى لا تبقى الشاشة فارغة. السبب: '+(e.message||'مشكلة في WebGL'))}
 }
-$('cinema3D').hidden=true;$('cinema3D').classList.remove('active');
+$('cinema3D').hidden=false;$('cinema3D').classList.add('active');
 
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox'),inspection=$('inspectionResult');
@@ -896,7 +898,7 @@ $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').t
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
-function loadDirectorPrefs(){try{directorPrefs=Object.assign(directorPrefs,JSON.parse(localStorage.getItem('mafia_director_prefs')||'{}'))}catch(e){}}
+function loadDirectorPrefs(){directorPrefs={voice:true,sfx:true,rate:0.9};}
 function saveDirectorPrefs(){localStorage.setItem('mafia_director_prefs',JSON.stringify(directorPrefs))}
 function directorSet(title,line,state='المخرج يتابع'){$('mafiaDirectorTitle').textContent=title;$('mafiaDirectorLine').textContent=line;$('mafiaDirectorState').textContent=state}
 function directorSound(kind='soft'){
