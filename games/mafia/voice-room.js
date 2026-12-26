@@ -9,7 +9,7 @@ function setStatus(text){const el=$('mafiaVoiceStatus');if(el)el.textContent=tex
 function makeDock(){
  const game=$('gamePanel'),lobby=$('roomPanel');if(!game||!lobby)return;
  const target=game.classList.contains('show')?(game.querySelector('.game-chat')||game):(lobby.classList.contains('show')?lobby:game);
- if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.appendChild($('mafiaVoiceDock'));return}
+ if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.appendChild($('mafiaVoiceDock'));const speechBtn=$('mafiaSpeechInput');if(speechBtn)speechBtn.disabled=!game.classList.contains('show');return}
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
  dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير مفعّل — اضغط تفعيل الصوت</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. صوت البوتات لا يحتاج إذن المايك. اضغط تفعيل الصوت مرة واحدة. المايك فقط إذا بدك اللاعبين يسمعوا صوتك.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
  target.appendChild(dock);
@@ -17,7 +17,7 @@ function makeDock(){
  $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
- $('mafiaSpeechInput').onclick=toggleRecognition;
+ $('mafiaSpeechInput').onclick=toggleRecognition;$('mafiaSpeechInput').disabled=!game.classList.contains('show');
  $('mafiaReplayBot').onclick=()=>speakBot(lastBotName,lastBotLine);
 }
 async function ensureClient(){if(!client){if(!window.supabase?.createClient)throw new Error('تعذر تحميل مكتبة الاتصال');client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('سجّل الدخول إلى حساب خدمة أولاً');uid=data.session.user.id;return data.session}
