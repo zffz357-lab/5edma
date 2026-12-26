@@ -431,7 +431,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
  <div class="room-create-fields" style="margin-top:14px;padding:12px;border:1px solid #6c5a43;border-radius:14px;background:#191e2a">
   <h3 style="margin:0 0 8px">إنشاء غرفة باسمك</h3>
   <label for="newRoomName">اسم الغرفة</label><input id="newRoomName" maxlength="32" placeholder="مثلاً غرفة فادي" style="width:100%">
-  <label for="newRoomPassword">كلمة السر (اختيارية — 6 أرقام)</label><input id="newRoomPassword" inputmode="numeric" maxlength="6" placeholder="اتركها فارغة لتكون مفتوحة" style="width:100%">
+  <label for="newRoomPassword">كلمة السر (اختيارية — 6 أرقام)</label><input id="newRoomPassword" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="اتركها فارغة لتكون مفتوحة" style="width:100%">
   <button class="primary" id="createRoomBtn" style="width:100%;margin-top:10px">إنشاء الغرفة</button>
  </div>
  <div class="room-browser" style="margin-top:15px">
@@ -443,7 +443,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 
 <section class="panel" id="roomPanel">
  <h2 id="activeRoomTitle">غرفتك</h2><span id="roomCodeDisplay" hidden>------</span><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="muted" id="roomAccessLabel">غرفة انتظار اللاعبين</div><button class="smallbtn" id="editRoomNameBtn">✏️ تعديل اسمي</button></div><div class="rowline"><label>إكمال المقاعد بالبوتات</label><div style="display:flex;gap:8px;align-items:center"><select id="botCount"></select><button class="smallbtn" id="addBotsBtn">إضافة بوتات</button></div></div>
- <div class="playerslist" id="lobbyPlayers"></div>
+ <p class="muted">انتظر انضمام أصدقائك. إذا بقيت مقاعد فارغة، يمكنك إكمالها بالبوتات ثم بدء المباراة.</p><div class="playerslist" id="lobbyPlayers"></div>
  <button class="primary" id="startRoomBtn">بدء اللعبة وتوزيع الأدوار</button>
  <div class="note" id="roomMessage"></div>
 </section>
