@@ -426,7 +426,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 
 <section class="panel" id="accountPanel">
  <h2>حساب خدمة</h2><p class="muted" id="accountWelcome">أهلاً بك.</p>
- <label for="playerDisplayNameAccount" style="display:block;margin:12px 0 6px;font-size:13px">اسمك الذي سيظهر للاعبين والبوتات</label><input id="playerDisplayNameAccount" type="text" maxlength="24" placeholder="اكتب اسمك" style="width:100%;margin-bottom:8px"><button class="smallbtn" id="savePlayerNameAccountBtn" style="width:100%;margin-bottom:12px">حفظ الاسم</button><div class="actions"><button class="primary" id="createRoomBtn">إنشاء غرفة جديدة</button><button class="secondary" id="joinRoomBtn">الانضمام إلى غرفة برمز</button><button class="smallbtn" id="logoutBtn">تسجيل الخروج</button></div>
+ <label for="playerDisplayNameAccount" style="display:block;margin:12px 0 6px;font-size:13px">اسمك الذي سيظهر للاعبين والبوتات</label><input id="playerDisplayNameAccount" type="text" maxlength="24" placeholder="اكتب اسمك" style="width:100%;margin-bottom:8px"><button class="smallbtn" id="savePlayerNameAccountBtn" style="width:100%;margin-bottom:12px">حفظ الاسم</button><div class="actions"><button class="secondary" id="joinRoomBtn" hidden>الانضمام إلى غرفة</button><button class="smallbtn" id="logoutBtn">تسجيل الخروج</button></div>
  <div class="note" id="accountMessage"></div>
  <div class="room-create-fields" style="margin-top:14px;padding:12px;border:1px solid #6c5a43;border-radius:14px;background:#191e2a">
   <h3 style="margin:0 0 8px">إنشاء غرفة باسمك</h3>
@@ -518,13 +518,13 @@ $('createRoomBtn').onclick=async()=>{
  if(chosenName.length<2||chosenName.length>24){note('accountMessage','اكتب اسمك أولاً (من حرفين إلى 24 حرفاً).');return}
  if(!validateSettings())return;
  if(roomName.length<2||roomName.length>32){note('accountMessage','اسم الغرفة يجب أن يكون بين حرفين و32 حرفاً.');return}
- if(roomPass&&!/^\\d{6}$/.test(roomPass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام، أو اتركها فارغة.');return}
+ if(roomPass&&!/^[0-9]{6}$/.test(roomPass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام، أو اتركها فارغة.');return}
  localStorage.setItem('mafia_display_name',chosenName);$('playerDisplayName').value=chosenName;$('playerDisplayNameAccount').value=chosenName;
  btn.disabled=true;btn.textContent='جارٍ إنشاء الغرفة…';
  try{
   const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;if(!sessionResult.data.session)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم حاول.');
   const result=await rpc('mafia_create_named_room',{p_display_name:chosenName,p_settings:settings(),p_room_name:roomName,p_password:roomPass||null});
-  roomId=result.room_id;roomHost=true;$('roomCodeDisplay').textContent=result.code;$('activeRoomTitle').textContent=result.room_name;
+  if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=result.room_id;roomHost=true;$('roomCodeDisplay').textContent=result.code;$('activeRoomTitle').textContent=result.room_name;
   show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();
   note('roomMessage',roomPass?'الغرفة محمية بكلمة سر. انتظر انضمام أصدقائك.':'غرفتك مفتوحة للجميع. انتظر انضمام اللاعبين.');
  }catch(e){note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف'))}
@@ -539,15 +539,16 @@ async function refreshOpenRooms(){
   root.innerHTML=rooms.map((r,i)=>'<div class="open-room-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border:1px solid #554b42;border-radius:13px;background:#202635"><div style="min-width:0"><b style="display:block;color:#f3d49b">'+(r.has_password?'🔒 ':'🌐 ')+esc(r.room_name)+'</b><small style="color:#c6c1b8">'+esc(r.host_name||'صاحب الغرفة')+' · '+r.players_count+'/'+r.player_limit+' لاعبين</small></div><button class="primary room-enter-btn" data-room-index="'+i+'" style="white-space:nowrap;padding:8px 12px">دخول</button></div>').join('');
   root.querySelectorAll('.room-enter-btn').forEach(btn=>btn.onclick=async()=>{
    const r=rooms[Number(btn.dataset.roomIndex)];let pass='';
-   if(r.has_password){pass=window.prompt('الغرفة «'+r.room_name+'» محمية. أدخل كلمة السر المكوّنة من 6 أرقام:');if(pass===null)return;if(!/^\\d{6}$/.test(pass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام.');return}}
+   if(r.has_password){pass=window.prompt('الغرفة «'+r.room_name+'» محمية. أدخل كلمة السر المكوّنة من 6 أرقام:');if(pass===null)return;if(!/^[0-9]{6}$/.test(pass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام.');return}}
    const n=nickname();if(n.length<2||n.length>24){note('accountMessage','اكتب اسمك أولاً.');return}
    btn.disabled=true;btn.textContent='دخول…';
-   try{const joined=await rpc('mafia_join_named_room',{p_room_name:r.room_name,p_password:pass,p_display_name:n});roomId=joined.room_id;roomHost=!!joined.is_host;$('roomCodeDisplay').textContent=joined.code;$('activeRoomTitle').textContent=joined.room_name;show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();note('roomMessage','دخلت الغرفة بنجاح. انتظر بدء صاحب الغرفة للمباراة.')}
+   try{const joined=await rpc('mafia_join_named_room',{p_room_name:r.room_name,p_password:pass,p_display_name:n});if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=joined.room_id;roomHost=!!joined.is_host;$('roomCodeDisplay').textContent=joined.code;$('activeRoomTitle').textContent=joined.room_name;show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();note('roomMessage','دخلت الغرفة بنجاح. انتظر بدء صاحب الغرفة للمباراة.')}
    catch(e){note('accountMessage',e.message||'تعذّر دخول الغرفة.');btn.disabled=false;btn.textContent='دخول'}
   });
  }catch(e){root.innerHTML='<div class="muted">تعذّر تحميل قائمة الغرف: '+esc(e.message||'خطأ')+'</div>'}
 }
 $('refreshOpenRoomsBtn').onclick=refreshOpenRooms;
+setInterval(()=>{if($('accountPanel')?.classList.contains('show'))refreshOpenRooms()},15000);
 function syncPlayerName(value){const n=String(value||'').trim().replace(/\s+/g,' ');if(n.length<2||n.length>24)throw new Error('الاسم يجب أن يكون بين حرفين و24 حرفاً.');localStorage.setItem('mafia_display_name',n);$('playerDisplayName').value=n;if($('playerDisplayNameAccount'))$('playerDisplayNameAccount').value=n;return n}
 $('playerDisplayName').addEventListener('change',()=>{try{syncPlayerName($('playerDisplayName').value)}catch(e){note('entryNote',e.message)}});
 $('playerDisplayNameAccount').addEventListener('change',()=>{try{syncPlayerName($('playerDisplayNameAccount').value)}catch(e){note('accountMessage',e.message)}});$('savePlayerNameBtn').onclick=()=>{try{syncPlayerName($('playerDisplayName').value);note('entryNote','تم حفظ اسمك. سيظهر هذا الاسم داخل اللعبة.')}catch(e){note('entryNote',e.message)}};$('savePlayerNameAccountBtn').onclick=()=>{try{syncPlayerName($('playerDisplayNameAccount').value);note('accountMessage','تم حفظ اسمك. سيظهر هذا الاسم داخل الغرفة.')}catch(e){note('accountMessage',e.message)}};
