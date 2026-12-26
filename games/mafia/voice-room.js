@@ -8,12 +8,12 @@ const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 function setStatus(text){const el=$('mafiaVoiceStatus');if(el)el.textContent=text}
 function makeDock(){
  const game=$('gamePanel'),lobby=$('roomPanel');if(!game||!lobby)return;
- const target=game.classList.contains('show')?game:(lobby.classList.contains('show')?lobby:game);
- if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.insertBefore($('mafiaVoiceDock'),target.firstChild);return}
+ const target=game.classList.contains('show')?(game.querySelector('.game-chat')||game):(lobby.classList.contains('show')?lobby:game);
+ if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.appendChild($('mafiaVoiceDock'));return}
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
- dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير مفعّل — اضغط تفعيل الصوت</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. البوتات تتكلم بصوت الجهاز المتاح، وكلامك للبوتات يتحول إلى رسالة مكتوبة حتى يفهمه عقل اللعبة.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
- target.insertBefore(dock,target.firstChild);
- $('mafiaSpeechEnable').onclick=enableSpeech;
+ dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير مفعّل — اضغط تفعيل الصوت</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. صوت البوتات لا يحتاج إذن المايك. اضغط تفعيل الصوت مرة واحدة. المايك فقط إذا بدك اللاعبين يسمعوا صوتك.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
+ target.appendChild(dock);
+ $('mafiaSpeechEnable').onclick=()=>{enableSpeech();};
  $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
@@ -85,8 +85,8 @@ async function joinVoice(){
   if($('mafiaVoiceMute'))$('mafiaVoiceMute').disabled=false;
   if($('mafiaVoiceLeave'))$('mafiaVoiceLeave').disabled=false;
   setStatus('المايك يعمل — نبحث عن اللاعبين الموجودين');
-  const hint=$('mafiaVoiceHint');if(hint)hint.textContent='تم فتح المايك. إذا لم تسمع الطرف الآخر، جرّب السماح بالصوت أو استخدام سماعات لتجنب الصدى.';
- }catch(e){setStatus(e.message||'تعذر تشغيل الصوت');if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}if(channel){client.removeChannel(channel);channel=null}}
+  const hint=$('mafiaVoiceHint');if(hint)hint.textContent='الميكروفون مفتوح. استخدم سماعات لتجنب الصدى. صوت البوتات يعمل بشكل مستقل.';
+ }catch(e){const msg=e.name==='NotAllowedError'?'المتصفح منع المايك. اضغط رمز القفل بجانب عنوان الموقع ← أذونات الموقع ← الميكروفون ← سماح، ثم أعد المحاولة.':(e.message||'تعذر تشغيل الصوت');setStatus(msg);if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}if(channel){client.removeChannel(channel);channel=null}}
  finally{if(btn)btn.disabled=false}
 }
 function toggleMute(){if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$('mafiaVoiceMute').textContent=muted?'إلغاء الكتم':'كتم';setStatus(muted?'الميكروفون مكتوم':'الميكروفون يعمل')}
@@ -129,7 +129,7 @@ function chooseVoice(persona,voices){
 }
 function enableSpeech(){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus('هذا المتصفح لا يدعم النطق الصوتي.');return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}
 }
 function speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
@@ -151,7 +151,7 @@ function speakBot(name,text){
   utter.rate=rate;utter.volume=1;
   utter.onstart=()=>setStatus('🔊 '+lastBotName+' يتحدث الآن');
   utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل صوت '+lastBotName+'؛ يمكنك الضغط على إعادة آخر صوت');};
-  speechSynthesis.speak(utter);
+  speechSynthesis.speak(utter);if(speechSynthesis.paused)speechSynthesis.resume();
  };
  setStatus('البوت '+lastBotName+' عم يحكي');
  speakNext();
@@ -173,3 +173,14 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.MafiaVoice={join:joinVoice,leave:leaveVoice,speakBot:speakBot,enableSpeech:enableSpeech};
 })();
+
+/* Keep voice controls inside the chat dock, never as a third flex column of the game screen */
+#gamePanel.show .game-chat .mafia-voice-dock{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;margin:5px 0 0!important;padding:6px 7px!important;position:relative!important;z-index:50!important;flex:0 0 auto!important;max-height:105px!important;overflow:auto!important}
+#gamePanel.show .game-chat .mafia-voice-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;font-size:10px!important}
+#gamePanel.show .game-chat .mafia-voice-heading strong{font-size:10px!important}
+#gamePanel.show .game-chat .mafia-voice-status{font-size:10px!important;line-height:1.4!important}
+#gamePanel.show .game-chat .mafia-voice-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+#gamePanel.show .game-chat .mafia-voice-actions button{display:flex!important;min-height:30px!important;padding:5px 3px!important;font-size:9px!important;white-space:normal!important}
+#gamePanel.show .game-chat .mafia-voice-hint{display:none!important}
+#gamePanel.show .game-chat .mafia-voice-audio{display:none!important}
+#roomPanel .mafia-voice-dock{margin-top:10px!important}
