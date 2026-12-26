@@ -252,6 +252,7 @@ Deno.serve(async (req: Request) => {
       speech = lines.slice(0,count).join(" ")+quote+contradictionLine;
       if (role?.team === "mafia" && longDefense) speech += " لا تخلوا حدا يحوّل النقاش من سؤال الدليل إلى سؤال مين صوته أعلى؛ خلونا نراجع كل واحد بنفس المعيار، حتى لو كان الاتهام مريح للبعض.";
     }
+    const defenseSpeech = speech;
     const canRevealMafiaFinding = role?.role_name === "الشيخ"
       && latestInvestigation?.team === "mafia"
       && candidates.some((p:any)=>p.display_name===latestInvestigation.target)
@@ -285,6 +286,7 @@ Deno.serve(async (req: Request) => {
     } else {
       speech = opener+" لسه ما سمعت مداخلات كافية ولا عندي دليل حقيقي على أي لاعب. خلونا نسمع كلام بعض أول، وبعدها منربط المواقف والتصويت قبل ما نوجّه أي اتهام.";
     }
+    if (defenseMode) speech = defenseSpeech;
     if (role?.team==="mafia" && teammateSet.size && !speech.includes("زميلي")) {
       speech += " وبالنسبة إلي الأفضل ما نستعجل، لأن توجيه الشك بشكل جماعي ممكن يخلينا نغفل عن التناقضات الحقيقية.";
     }
