@@ -821,7 +821,7 @@ function directorSound(kind='soft'){
 }
 function directorVoice(text){
  if(!directorPrefs.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||!text)return Promise.resolve();
- return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SY';u.rate=Math.min(1.05,Math.max(.78,Number(directorPrefs.rate)||.88));u.pitch=.88;u.volume=1;const voices=speechSynthesis.getVoices(),ar=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar[0])u.voice=ar[0];let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(fallback);resolve()};u.onend=finish;u.onerror=finish;const fallback=setTimeout(finish,Math.max(1800,text.length*145));speechSynthesis.speak(u);}catch(e){resolve()}});
+ return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SY';u.rate=Math.min(1.15,Math.max(.78,Number(directorPrefs.rate)||.88));u.pitch=.88;u.volume=1;const voices=speechSynthesis.getVoices(),ar=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar[0])u.voice=ar[0];let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(fallback);resolve()};u.onend=finish;u.onerror=finish;const fallback=setTimeout(finish,Math.max(1800,text.length*145));speechSynthesis.speak(u);}catch(e){resolve()}});
 }
 function directorCountdown(label,seconds=3){
  const box=$('mafiaCountdown'),num=$('mafiaCountdownNumber'),cap=$('mafiaCountdownCaption');box.classList.add('show');cap.textContent=label;
