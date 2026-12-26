@@ -17,8 +17,7 @@ function makeDock(){
  $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
- $('mafiaSpeechInput').onclick=toggleRecognition;$('mafiaSpeechInput').disabled=!game.classList.contains('show');
- $('mafiaReplayBot').onclick=()=>speakBot(lastBotName,lastBotLine);
+ $('mafiaVoiceHint').textContent='صوت البوتات لا يحتاج مايك. المايك يفتح تلقائياً بدورك ويغلق بعده.';
 }
 async function ensureClient(){if(!client){if(!window.supabase?.createClient)throw new Error('تعذر تحميل مكتبة الاتصال');client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('سجّل الدخول إلى حساب خدمة أولاً');uid=data.session.user.id;return data.session}
 async function sendSignal(to,type,extra){if(!channel)return;await channel.send({type:'broadcast',event:'signal',payload:Object.assign({from:uid,to:to,type:type},extra||{})})}
@@ -67,6 +66,7 @@ async function onSignal(payload){
  }
 }
 async function joinVoice(){
+ if(localStream||voiceConnecting)return;voiceConnecting=true;
  const btn=$('mafiaVoiceJoin');if(btn)btn.disabled=true;
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw new Error('المتصفح لا يدعم الاتصال الصوتي المباشر. افتح اللعبة بمتصفح حديث وعلى HTTPS.');
@@ -87,7 +87,12 @@ async function joinVoice(){
   setStatus('المايك يعمل — نبحث عن اللاعبين الموجودين');
   const hint=$('mafiaVoiceHint');if(hint)hint.textContent='الميكروفون مفتوح. استخدم سماعات لتجنب الصدى. صوت البوتات يعمل بشكل مستقل.';
  }catch(e){const msg=e.name==='NotAllowedError'?'المتصفح منع المايك. اضغط رمز القفل بجانب عنوان الموقع ← أذونات الموقع ← الميكروفون ← سماح، ثم أعد المحاولة.':(e.message||'تعذر تشغيل الصوت');setStatus(msg);if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}if(channel){client.removeChannel(channel);channel=null}}
- finally{if(btn)btn.disabled=false}
+ finally{voiceConnecting=false;if(btn)btn.disabled=false}
+}
+function setMyTurn(on){
+ const active=!!on;if(active===voiceTurnActive)return;voiceTurnActive=active;
+ if(active){setStatus('🎙️ جاء دورك — جارٍ فتح المايك تلقائياً');joinVoice().catch(e=>setStatus('تعذر فتح المايك تلقائياً: '+e.message));}
+ else if(localStream){leaveVoice().catch(()=>{});}
 }
 function toggleMute(){if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$('mafiaVoiceMute').textContent=muted?'إلغاء الكتم':'كتم';setStatus(muted?'الميكروفون مكتوم':'الميكروفون يعمل')}
 async function leaveVoice(){
