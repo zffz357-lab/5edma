@@ -119,7 +119,11 @@ function chooseVoice(persona,voices){
  const index=persona==='female'?1:persona==='elder'?Math.min(2,ar.length-1):persona==='calm'?Math.min(1,ar.length-1):0;
  return ar[index]||ar[0];
 }
-function enableSpeech(){\n if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus('هذا المتصفح لا يدعم النطق الصوتي.');return}\n try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}\n}\nfunction speakBot(name,text){
+function enableSpeech(){
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus('هذا المتصفح لا يدعم النطق الصوتي.');return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}
+}
+function speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  lastBotName=name||'بوت';lastBotLine=text;
  if($('mafiaReplayBot'))$('mafiaReplayBot').disabled=false;
@@ -134,10 +138,11 @@ function enableSpeech(){\n if(!window.speechSynthesis||!window.SpeechSynthesisUt
  const speakNext=()=>{
   if(index>=chunks.length){setStatus('صوت البوت جاهز');return;}
   const utter=new SpeechSynthesisUtterance(chunks[index++]);
-  utter.lang='ar-SY';if(voice)utter.voice=voice;
+  utter.lang=voice?.lang||'ar';if(voice)utter.voice=voice;
   utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
   utter.rate=rate;utter.volume=1;
-  utter.onstart=()=>setStatus('🔊 '+lastBotName+' يتحدث الآن');\n  utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل صوت '+lastBotName+'؛ يمكنك الضغط على إعادة آخر صوت');};
+  utter.onstart=()=>setStatus('🔊 '+lastBotName+' يتحدث الآن');
+  utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل صوت '+lastBotName+'؛ يمكنك الضغط على إعادة آخر صوت');};
   speechSynthesis.speak(utter);
  };
  setStatus('البوت '+lastBotName+' عم يحكي');
