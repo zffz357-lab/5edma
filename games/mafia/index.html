@@ -396,7 +396,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 #gamePanel.show #accusationTargets{display:flex;flex-wrap:wrap;max-height:42px;overflow:hidden;gap:4px}
 #gamePanel.show #accusationTargets button{padding:5px 7px;font-size:10px}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261227-flowfix8">
+<link rel="stylesheet" href="./voice.css?v=20261227-cleanroom1">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -624,7 +624,7 @@ function renderTable(snap){
  focusCurrentSeat(snap);
  const defense=snap.room.phase==='voting'&&snap.room.settings?.ballot_stage==='defense',defenseId=snap.room.settings?.defense_player_id;
  const speaker=defense?ps.find(p=>p.id===defenseId&&p.alive):ps.find(p=>p.alive&&Number(p.seat)===active),me=ps.find(p=>p.id===snap.me.player_id);
- const myTurn=!!(me&&me.alive&&Number(me.seat)===active);
+ const myTurn=!!(me&&me.alive&&(defense?me.id===defenseId:Number(me.seat)===active));if(window.MafiaVoice?.setMyTurn)window.MafiaVoice.setMyTurn(myTurn&&snap.room.status==='playing'&&['day','voting'].includes(snap.room.phase)&&!snap.me.is_spectator);
  $('speakerName').textContent=speaker?speaker.name:'—';
  const pass=Number(snap.room.round||1)===1?(Number(snap.room.settings?.discussion_pass||0)===0?'اللفة الأولى من جولتين':'اللفة الثانية من جولتين'):'جولة نقاش واحدة';
  $('turnHint').textContent=defense?'⚖️ '+(speaker?.name||'المرشح')+' أمام المجلس الآن. اسمعوا دفاعه، وبعد انتهائه يبدأ التصويت النهائي.':snap.me.is_spectator?'أنت مشاهد فقط — '+pass+'.':myTurn?'دورك الآن. احكِ براحتك، ثم اضغط «انتهيت من كلامي».':speaker?.is_bot?'🤖 '+speaker.name+' يفكر ويحضّر مداخلته. سيبدأ الكلام تلقائياً؛ لا تضغط التالي أثناء دوره.':'الدور الآن مع '+(speaker?.name||'لاعب')+'. استمع إليه، ثم ينتقل الدور بعد انتهاء كلامه.';
@@ -853,7 +853,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261227-flowfix8" defer></script>
+<script src="./voice-room.js?v=20261227-cleanroom1" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
@@ -1034,4 +1034,118 @@ body.mafia-night #gamePanel.show #chatBox,
 body.mafia-night #gamePanel.show .chatrow{display:none!important}
 body.mafia-night #gamePanel.show .game-chat{justify-content:flex-end!important}
 body.mafia-night #gamePanel.show #gameMessage:not(.show){display:none!important}
+
+/* CLEAN ROOM UI — final single layout authority */
+#gamePanel.show{
+ position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;max-width:760px!important;
+ margin:0 auto!important;left:0!important;right:0!important;top:0!important;bottom:0!important;transform:none!important;
+ display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px!important;overflow:hidden!important;
+ background:linear-gradient(160deg,#171e2b 0%,#101721 58%,#0b111a 100%)!important;border:0!important;border-radius:0!important;
+}
+@media(min-width:760px){#gamePanel.show{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width: min(100vw,760px)!important}}
+#gamePanel.show>.game-stage{
+ flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;width:100%!important;
+ display:flex!important;flex-direction:column!important;gap:5px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ padding:0 2px 8px!important;overscroll-behavior:contain!important;
+}
+#gamePanel.show>.game-chat{
+ flex:0 0 clamp(132px,23vh,190px)!important;min-height:0!important;max-height:190px!important;height:auto!important;
+ width:100%!important;display:flex!important;flex-direction:column!important;gap:5px!important;overflow:hidden!important;
+ padding:7px 0 0!important;border-top:1px solid #b9956544!important;
+}
+#gamePanel.show .game-topbar{flex:0 0 auto!important;min-height:34px!important;padding:2px 2px 5px!important;align-items:center!important}
+#gamePanel.show .game-topbar h2{font-size:15px!important;margin:0!important}
+#gamePanel.show .game-topbar #editGameNameBtn{display:none!important}
+#gamePanel.show .game-topbar #leaveGameBtn{width:auto!important;padding:6px 10px!important;font-size:10px!important}
+#gamePanel.show #mafiaDirector{flex:0 0 auto!important;margin:0!important;padding:7px 9px!important;min-height:0!important;display:grid!important;grid-template-columns:30px minmax(0,1fr) auto!important;gap:7px!important}
+#gamePanel.show .mafia-director-copy strong{font-size:12px!important}
+#gamePanel.show .mafia-director-copy span{font-size:10px!important;line-height:1.4!important}
+#gamePanel.show .mafia-director-state{font-size:9px!important}
+#gamePanel.show #gameStatus{font-size:10px!important;margin:0!important}
+#gamePanel.show #gameMessage{flex:0 0 auto!important;margin:0!important;padding:6px 9px!important;font-size:11px!important;line-height:1.5!important;max-height:54px!important;overflow:auto!important}
+#gamePanel.show #tableScene{
+ display:block!important;position:relative!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;
+ height:clamp(190px,29vh,255px)!important;min-height:175px!important;max-height:255px!important;margin:3px auto 5px!important;
+ overflow:hidden!important;border-radius:18px!important;
+}
+#gamePanel.show .mafia-cinema-art{height:58%!important}
+#gamePanel.show #tableSeats{inset:58% 5px 4px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:center!important;gap:4px!important;overflow:auto!important;padding:4px!important}
+#gamePanel.show .table-seat{width:100%!important;min-width:0!important;height:29px!important;min-height:29px!important;padding:2px 4px!important;gap:4px!important;font-size:9px!important}
+#gamePanel.show .mafia-seat-avatar{width:20px!important;height:22px!important;flex:0 0 20px!important}
+#gamePanel.show .table-seat .seat-name{font-size:9px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#gamePanel.show .mafia-featured-speaker{max-width:68%!important;bottom:3px!important}
+#gamePanel.show .mafia-featured-speaker img{width:35px!important;height:40px!important}
+#gamePanel.show .rolecard{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:2px 0!important;padding:5px 8px!important;font-size:11px!important}
+#gamePanel.show .rolecard strong{font-size:15px!important;margin:0!important}
+#gamePanel.show .role-card-description{display:none!important}
+#gamePanel.show #gamePlayers{display:none!important}
+#gamePanel.show .discussion-panel{flex:0 0 auto!important;margin:3px 0!important;padding:7px!important}
+#gamePanel.show .speaker-line{font-size:11px!important;margin:0 0 3px!important}
+#gamePanel.show #turnHint{font-size:10px!important;line-height:1.45!important;margin:2px 0 5px!important}
+#gamePanel.show #accusationTargets{display:flex!important;flex-wrap:wrap!important;gap:4px!important;max-height:50px!important;overflow:auto!important}
+#gamePanel.show #accusationTargets button{font-size:10px!important;padding:5px 7px!important}
+#gamePanel.show .turn-actions{display:flex!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap!important}
+#gamePanel.show .turn-actions button{width:auto!important;min-width:110px!important;min-height:34px!important;padding:6px 10px!important;font-size:10px!important}
+#gamePanel.show #phaseControls{display:none!important}
+#gamePanel.show #voteTitle{font-size:13px!important;margin:4px 0 2px!important}
+#gamePanel.show #voteDescription{font-size:10px!important;margin:0 0 4px!important}
+#gamePanel.show #voteGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;max-height:100px!important;overflow:auto!important}
+#gamePanel.show #voteGrid button{min-width:0!important;min-height:31px!important;padding:5px 3px!important;font-size:9px!important}
+#gamePanel.show #resolveVotesBtn{width:auto!important;align-self:center!important;min-height:34px!important;padding:6px 12px!important;font-size:10px!important;margin:4px auto!important}
+#gamePanel.show #voteTally{font-size:10px!important;max-height:34px!important;overflow:auto!important;margin:2px 0!important}
+#gamePanel.show .game-chat-title{font-size:12px!important;margin:0!important;flex:0 0 auto!important}
+#gamePanel.show .chatbox{flex:1 1 auto!important;min-height:28px!important;height:auto!important;max-height:none!important;width:100%!important;margin:0!important;padding:5px 8px!important}
+#gamePanel.show .chatmsg{font-size:11px!important;line-height:1.5!important;padding:3px 1px!important}
+#gamePanel.show .chatrow{flex:0 0 auto!important;gap:5px!important;margin:0!important}
+#gamePanel.show .chatrow input{min-height:34px!important;padding:6px 9px!important;font-size:14px!important}
+#gamePanel.show .chatrow button{min-height:34px!important;padding:5px 9px!important;font-size:10px!important}
+#gamePanel.show .mafia-voice-dock{display:grid!important;flex:0 0 auto!important;grid-template-columns:minmax(0,1fr) auto!important;gap:4px 7px!important;margin:0!important;padding:5px 7px!important;max-height:68px!important;overflow:hidden!important;border-radius:11px!important}
+#gamePanel.show .mafia-voice-heading{display:flex!important;align-items:center!important;gap:6px!important}
+#gamePanel.show .mafia-voice-heading strong{font-size:10px!important}
+#gamePanel.show .mafia-voice-status{font-size:9px!important}
+#gamePanel.show .mafia-voice-actions{display:flex!important;justify-content:flex-end!important;gap:4px!important;flex-wrap:nowrap!important}
+#gamePanel.show .mafia-voice-actions button{display:inline-flex!important;min-height:27px!important;padding:4px 7px!important;font-size:9px!important;white-space:nowrap!important}
+#gamePanel.show .mafia-voice-hint{display:none!important}
+#gamePanel.show .mafia-voice-audio{display:none!important}
+#gamePanel.show #nightPanel{display:block!important;flex:0 0 auto!important;margin:3px 0!important;padding:10px!important;max-height:none!important;overflow:visible!important}
+#gamePanel.show .night-eyebrow{font-size:9px!important}
+#gamePanel.show .night-title{font-size:17px!important;margin:3px 0!important}
+#gamePanel.show .night-copy{font-size:11px!important;line-height:1.55!important;margin:4px 0!important}
+#gamePanel.show #nightReadyBtn{width:auto!important;min-width:190px!important;max-width:100%!important;min-height:40px!important;padding:8px 14px!important;font-size:12px!important;margin:6px auto 0!important}
+#gamePanel.show #nightTargets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+#gamePanel.show #nightTargets button{min-width:0!important;min-height:34px!important;padding:6px 5px!important;font-size:10px!important}
+#gamePanel.show #nightTeammates,#gamePanel.show #inspectionResult{display:block!important;margin:5px 0!important;padding:7px!important;font-size:11px!important}
+#gamePanel.show #nightResultBox{display:block!important;flex:0 0 auto!important;margin:4px 0!important;padding:8px!important;font-size:11px!important}
+body.mafia-night #gamePanel.show>.game-stage{flex:1 1 auto!important;height:auto!important;max-height:none!important}
+body.mafia-night #gamePanel.show>.game-chat{flex-basis:clamp(90px,15vh,125px)!important}
+body.mafia-night #gamePanel.show #mafiaDirector,
+body.mafia-night #gamePanel.show .rolecard,
+body.mafia-night #gamePanel.show #discussionPanel,
+body.mafia-night #gamePanel.show #voteTitle,
+body.mafia-night #gamePanel.show #voteDescription,
+body.mafia-night #gamePanel.show #voteGrid,
+body.mafia-night #gamePanel.show #resolveVotesBtn{display:none!important}
+body.mafia-night #gamePanel.show #tableScene{height:95px!important;min-height:90px!important;max-height:95px!important}
+body.mafia-night #gamePanel.show #mafiaCinemaArt{height:100%!important}
+body.mafia-night #gamePanel.show #tableSeats{display:none!important}
+body.mafia-night #gamePanel.show #nightPanel{display:block!important}
+body.mafia-night #gamePanel.show .game-chat-title,
+body.mafia-night #gamePanel.show #chatBox,
+body.mafia-night #gamePanel.show .chatrow{display:none!important}
+body.mafia-night #gamePanel.show .game-chat{justify-content:flex-end!important}
+body.mafia-night #gamePanel.show #gameMessage:not(.show){display:none!important}
+@media(max-height:650px){
+ #gamePanel.show{gap:5px!important;padding:5px!important}
+ #gamePanel.show #tableScene{height:clamp(145px,24vh,190px)!important;min-height:135px!important}
+ #gamePanel.show>.game-chat{flex-basis:clamp(110px,21vh,150px)!important}
+ #gamePanel.show .mafia-voice-dock{max-height:58px!important}
+ #gamePanel.show #nightPanel{padding:7px!important}
+}
+@media(max-width:430px){
+ #gamePanel.show #tableScene{height:clamp(185px,28vh,225px)!important;min-height:170px!important}
+ #gamePanel.show #tableSeats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #gamePanel.show .mafia-voice-dock{grid-template-columns:1fr!important;max-height:74px!important}
+ #gamePanel.show .mafia-voice-actions{justify-content:center!important}
+}
+
 </style></body></html>
