@@ -332,8 +332,12 @@ h2{color:#f4d49c}
  #gamePanel.show>.game-stage{flex-basis:57%!important;height:57%!important;max-height:57%!important}
  #gamePanel.show #tableScene{height:clamp(215px,31vh,270px)!important;min-height:210px!important}
 }
+
+#gamePanel.show .table-seat.camera-focus{z-index:6;transform:translate(-50%,-50%) scale(1.2)!important;border:2px solid #ffe4a5!important;box-shadow:0 0 0 6px #f2c56b33,0 0 38px #f2c56bcc,0 14px 28px #000b!important;filter:brightness(1.24)}
+#gamePanel.show .table-seat:not(.camera-focus){filter:brightness(.78)}
+#gamePanel.show .table-seat.dead{filter:grayscale(1) brightness(.5)}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261226-3">
+<link rel="stylesheet" href="./voice.css?v=20261226-4">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -708,7 +712,7 @@ function renderNight(s){
   targets.querySelectorAll('[data-night-target]').forEach(b=>b.onclick=async()=>{
    const action=stage==='mafia'?'kill':stage==='girl'?'protect':'inspect';
    b.disabled=true;b.textContent='تم الاختيار — انتظر لحظة…';
-   try{await new Promise(resolve=>setTimeout(resolve,4500));const out=await rpc('mafia_submit_night_action',{p_room_id:roomId,p_action:action,p_target_player_id:b.dataset.nightTarget});
+   try{await directorCountdown(action==='kill'?'تثبيت قرار الاغتيال…':action==='protect'?'تثبيت الحماية…':'إتمام التحري…',action==='kill'?5:3);const out=await rpc('mafia_submit_night_action',{p_room_id:roomId,p_action:action,p_target_player_id:b.dataset.nightTarget});
     if(action==='inspect'){lastInspection=out.inspection_mafia?'نتيجة التحري: هذا اللاعب من المافيا. انتبه، صار عندك دليل مهم.':'نتيجة التحري: هذا اللاعب ليس من المافيا. هو من فريق البلدة، وقد يكون مواطناً أو صاحب دور خاص.';inspection.hidden=false;inspection.textContent=lastInspection;}
     else note('gameMessage',action==='kill'?'تم تسجيل اختيار المافيا سراً.':'تم تسجيل الحماية بسرية.');
     await loadGame();
@@ -816,7 +820,7 @@ async function runDirector(snap){
  if(!snap?.room||!$('gamePanel').classList.contains('show'))return;
  focusCurrentSeat(snap);
  if(snap.room.phase==='night'){const k=[roomId,snap.room.round,'night',snap.room.night_stage].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightSequence(snap)}finally{directorBusy=false}}return}
- if(snap.room.phase==='day'&&snap.room.night_result){const k=[roomId,snap.room.round,'result'].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightResult(snap)}finally{directorBusy=false}}return}
+ if(snap.room.phase==='day'&&snap.room.night_result){const k=[roomId,snap.room.round,'result'].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightResult(snap)}finally{directorBusy=false}return}}
  const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
  if(snap.room.phase==='day'&&speaker){const k=[roomId,snap.room.round,'speaker',speaker.id,snap.room.settings?.discussion_pass||0].join(':');if(k!==directorEventKey){directorEventKey=k;directorSet('الكاميرا على '+speaker.name,'الدور الآن مع '+speaker.name+'. اسمعوا دفاعه، وراقبوا كلماته جيداً.',speaker.is_bot?'دور الذكاء الاصطناعي':'دور اللاعب');directorSound('soft')}}
  else if(snap.room.phase==='voting'){const k=[roomId,snap.room.round,'vote'].join(':');if(k!==directorEventKey){directorEventKey=k;directorSet('لحظة الحقيقة — التصويت','كل صوت محسوب. اختاروا بعناية، فالقرار قد يغيّر مصير المجلس.','التصويت مفتوح');directorSound('heartbeat')}}
