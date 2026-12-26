@@ -508,7 +508,7 @@ $('closeAuth').onclick=()=>show('authModal',false);
 $('accountBtn').onclick=openAuth;
 $('authForm').onsubmit=async e=>{e.preventDefault();let phone=normalizePhone($('authPhone').value),pass=$('authPassword').value;if(!/^09\d{8}$/.test(phone)){note('authMessage','رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.');return}if(pass.length<6){note('authMessage','كلمة المرور يجب أن تكون 6 أحرف على الأقل.');return}if(authMode==='register'&&pass!==$('authPassword2').value){note('authMessage','كلمتا المرور غير متطابقتين.');return}$('authSubmit').disabled=true;try{let r;if(authMode==='register'){r=await db.auth.signUp({email:phoneEmail(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('يجب تعطيل تأكيد البريد الإلكتروني من إعدادات Supabase Auth كما في قسم الزواج.')}else{r=await db.auth.signInWithPassword({email:phoneEmail(phone),password:pass});if(r.error)throw r.error}user=r.data.user;show('authModal',false);enterAccount()}catch(err){note('authMessage',err.message||'تعذر تسجيل الدخول.')}finally{$('authSubmit').disabled=false}};
 async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);const saved=localStorage.getItem('mafia_display_name')||'';$('playerDisplayNameAccount').value=saved;$('playerDisplayName').value=saved;$('accountWelcome').textContent='أنشئ غرفتك باسم تختاره، أو اختر غرفة موجودة من القائمة. كلمة السر اختيارية؛ الغرف المفتوحة يدخلها الجميع مباشرة.';await refreshOpenRooms();}
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;show('accountPanel',false);show('roomPanel',false);show('gamePanel',false);show('entryPanel',true)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;localStorage.removeItem('mafia_last_room_id');show('accountPanel',false);show('roomPanel',false);show('gamePanel',false);show('entryPanel',true)};
 $('guestBtn').onclick=()=>{openAuth();note('entryNote','بعد تسجيل الدخول، أنشئ غرفة باسمك أو ادخل إلى غرفة موجودة من القائمة.')};
 function hideRoomPanels(){show('roomPanel',false);show('gamePanel',false)}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
@@ -524,7 +524,7 @@ $('createRoomBtn').onclick=async()=>{
  try{
   const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;if(!sessionResult.data.session)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم حاول.');
   const result=await rpc('mafia_create_named_room',{p_display_name:chosenName,p_settings:settings(),p_room_name:roomName,p_password:roomPass||null});
-  if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=result.room_id;roomHost=true;$('roomCodeDisplay').textContent=result.code;$('activeRoomTitle').textContent=result.room_name;
+  if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=result.room_id;localStorage.setItem('mafia_last_room_id',roomId);roomHost=true;$('roomCodeDisplay').textContent=result.code;$('activeRoomTitle').textContent=result.room_name;
   show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();
   note('roomMessage',roomPass?'الغرفة محمية بكلمة سر. انتظر انضمام أصدقائك.':'غرفتك مفتوحة للجميع. انتظر انضمام اللاعبين.');
  }catch(e){note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف'))}
@@ -542,7 +542,7 @@ async function refreshOpenRooms(){
    if(r.has_password&&!r.is_member){pass=window.prompt('الغرفة «'+r.room_name+'» محمية. أدخل كلمة السر المكوّنة من 6 أرقام:');if(pass===null)return;if(!/^[0-9]{6}$/.test(pass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام.');return}}
    const n=nickname();if(n.length<2||n.length>24){note('accountMessage','اكتب اسمك أولاً.');return}
    btn.disabled=true;btn.textContent='دخول…';
-   try{const joined=await rpc('mafia_join_named_room',{p_room_name:r.room_name,p_password:pass,p_display_name:n});if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=joined.room_id;roomHost=!!joined.is_host;$('roomCodeDisplay').textContent=joined.code;$('activeRoomTitle').textContent=joined.room_name;show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();note('roomMessage','دخلت الغرفة بنجاح. انتظر بدء صاحب الغرفة للمباراة.')}
+   try{const joined=await rpc('mafia_join_named_room',{p_room_name:r.room_name,p_password:pass,p_display_name:n});if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null;}roomId=joined.room_id;localStorage.setItem('mafia_last_room_id',roomId);roomHost=!!joined.is_host;$('roomCodeDisplay').textContent=joined.code;$('activeRoomTitle').textContent=joined.room_name;show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();note('roomMessage','دخلت الغرفة بنجاح. انتظر بدء صاحب الغرفة للمباراة.')}
    catch(e){note('accountMessage',e.message||'تعذّر دخول الغرفة.');btn.disabled=false;btn.textContent='دخول'}
   });
  }catch(e){root.innerHTML='<div class="muted">تعذّر تحميل قائمة الغرف: '+esc(e.message||'خطأ')+'</div>'}
@@ -817,10 +817,26 @@ $('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!b
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
 
 $('nextTurnBtn').onclick=async()=>{try{const s=await rpc('mafia_room_snapshot',{p_room_id:roomId});if(s.room.phase==='voting'&&s.room.settings?.ballot_stage==='defense')await rpc('mafia_finish_defense',{p_room_id:roomId});else await rpc('mafia_advance_turn',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
-$('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing','mafia-voting','mafia-defense');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
+$('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;localStorage.removeItem('mafia_last_room_id');roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing','mafia-night','mafia-day','mafia-voting','mafia-defense');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
 $('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal',{p_room_id:roomId});note('gameMessage','كشف العمدة كرتَه أمام الجميع.');await loadGame()}catch(e){note('gameMessage',e.message)}};
 $('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.defense_pending){note('gameMessage','⚖️ تم ترشيح '+r.name+' للدفاع. الآن اسمعوا روايته قبل التصويت النهائي.');}else if(r.tie){note('gameMessage',r.reason||'تعادل؛ أعيدوا الترشيح.');}else{if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',(r.reason||'لم يخرج أحد.')+' — ننتقل إلى الليل.');await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});}await loadGame()}catch(e){note('gameMessage',e.message)}};
-async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
+async function restore(){
+ const {data}=await db.auth.getSession();if(!data.session)return;user=data.session.user;
+ const savedRoom=localStorage.getItem('mafia_last_room_id');
+ if(savedRoom){
+  try{
+   const snap=await rpc('mafia_room_snapshot',{p_room_id:savedRoom});roomId=savedRoom;roomHost=!!(user&&snap.room.host_user_id===user.id);
+   if(snap.room.status==='playing'){
+    show('entryPanel',false);show('setupPanel',false);show('accountPanel',false);show('roomPanel',false);await loadGame();return;
+   }
+   if(snap.room.status==='lobby'){
+    show('entryPanel',false);show('setupPanel',false);show('accountPanel',false);show('roomPanel',true);$('roomCodeDisplay').textContent=snap.room.code||'------';await refreshRoom();return;
+   }
+   localStorage.removeItem('mafia_last_room_id');
+  }catch(e){localStorage.removeItem('mafia_last_room_id')}
+ }
+ await enterAccount();
+}
 restore();
 
 function startSolo(){if(!validateSettings())return;let s=settings(),cards=[];for(let i=0;i<s.mafia_count;i++)cards.push('مافيا');Object.entries(s.roles).forEach(([r,n])=>{for(let i=0;i<n;i++)cards.push(r)});while(cards.length<s.player_count)cards.push('مواطن');for(let i=cards.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}let names=['سامر','رامي','يزن','مازن','لؤي','جاد','نديم','وسيم','قصي','سليم','مروان','باسل','كريم','ليث','فراس','نور','ليان','تالا','جنى','رؤى','هبة','لمى','رنا','ديما','آدم','أيهم','حمزة','عمر','طارق','نادر'];names.sort(()=>Math.random()-.5);let bots=[];for(let i=0;i<s.player_count-1;i++)bots.push({name:names[i%names.length]+(i>=names.length?' '+(i+1):''),role:cards[i+1],alive:true,style:i%5,history:[]});solo={role:cards[0],bots,round:1,phase:'day',votes:0};show('soloPanel',true);$('soloRole').textContent=solo.role;$('soloTeam').textContent=solo.role==='مافيا'?'فريق المافيا':'فريق البلدة';$('soloStatus').textContent='الجولة الأولى · مرحلة النقاش';renderSolo();soloSay('أهلاً! كل واحد رح يحكي رأيه. حاول تقنعنا أو اكشف التناقضات.')}
