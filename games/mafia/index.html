@@ -631,11 +631,11 @@ function renderTable(snap){
   if(mafiaVoteClockKey!==key){mafiaVoteClockKey=key;mafiaVoteClockUntil=Date.now()+22000;}
   const remaining=Math.max(0,mafiaVoteClockUntil-Date.now());
   $('resolveVotesBtn').disabled=remaining>0;
-  $('resolveVotesBtn').textContent=remaining>0?'اتركوا وقتاً للتصويت — '+Math.ceil(remaining/1000)+' ث':'حسم التصويت وإعلان النتيجة';
+  $('resolveVotesBtn').textContent=remaining>0?'اتركوا وقتاً للتصويت — '+Math.ceil(remaining/1000)+' ث':(ballotStageForButton==='final'?'حسم التصويت النهائي وإعلان النتيجة':'إغلاق الترشيح وفتح الدفاع');
   if(mafiaVoteClockTimer)clearInterval(mafiaVoteClockTimer);
   if(remaining>0)mafiaVoteClockTimer=setInterval(()=>{
    const left=Math.max(0,mafiaVoteClockUntil-Date.now());
-   if(left<=0){clearInterval(mafiaVoteClockTimer);mafiaVoteClockTimer=null;$('resolveVotesBtn').disabled=false;$('resolveVotesBtn').textContent='حسم التصويت وإعلان النتيجة'}
+   if(left<=0){clearInterval(mafiaVoteClockTimer);mafiaVoteClockTimer=null;$('resolveVotesBtn').disabled=false;$('resolveVotesBtn').textContent=ballotStageForButton==='final'?'حسم التصويت النهائي وإعلان النتيجة':'إغلاق الترشيح وفتح الدفاع'}
    else $('resolveVotesBtn').textContent='اتركوا وقتاً للتصويت — '+Math.ceil(left/1000)+' ث';
   },300);
  }else if(mafiaVoteClockTimer){clearTimeout(mafiaVoteClockTimer);mafiaVoteClockTimer=null;mafiaVoteClockKey='';}
@@ -878,7 +878,7 @@ $('sendMessageBtn').onclick=async()=>{let body=$('chatInput').value.trim();if(!b
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=async()=>{try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:b.dataset.phase});await loadGame()}catch(e){note('gameMessage',e.message)}});
 
 $('nextTurnBtn').onclick=async()=>{try{const s=await rpc('mafia_room_snapshot',{p_room_id:roomId});if(s.room.phase==='voting'&&s.room.settings?.ballot_stage==='defense')await rpc('mafia_finish_defense',{p_room_id:roomId});else await rpc('mafia_advance_turn',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
-$('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
+$('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing','mafia-voting','mafia-defense');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
 $('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal',{p_room_id:roomId});note('gameMessage','كشف العمدة كرتَه أمام الجميع.');await loadGame()}catch(e){note('gameMessage',e.message)}};
 $('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.defense_pending){note('gameMessage','⚖️ تم ترشيح '+r.name+' للدفاع. الآن اسمعوا روايته قبل التصويت النهائي.');}else if(r.tie){note('gameMessage',r.reason||'تعادل؛ أعيدوا الترشيح.');}else{if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',(r.reason||'لم يخرج أحد.')+' — ننتقل إلى الليل.');await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});}await loadGame()}catch(e){note('gameMessage',e.message)}};
 async function restore(){const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enterAccount()}}
@@ -892,7 +892,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-17" defer></script>
+<script src="./voice-room.js?v=20261226-18" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
