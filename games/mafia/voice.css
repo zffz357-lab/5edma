@@ -1,0 +1,67 @@
+/* Mafia premium room + voice controls */
+:root{--m-gold:#e8bd72;--m-gold2:#f7dca7;--m-ink:#0a1018;--m-panel:#171e29;--m-line:#5e4b35}
+html{background:#090e15}
+body{background:radial-gradient(ellipse at 50% -15%,#4a2631 0,#151923 42%,#090e15 100%)!important;color:#f8f0e4!important}
+.hero{position:relative;overflow:hidden;padding:34px 16px 30px!important;background:radial-gradient(ellipse at 50% 0,#79434b 0,#35212c 43%,#111722 100%)!important;border-bottom:1px solid #99724b;border-radius:0 0 34px 34px!important;box-shadow:0 18px 50px #0008}
+.hero:before,.hero:after{content:"";position:absolute;pointer-events:none;border:1px solid #eac27a33;border-radius:50%;width:300px;height:300px;left:-170px;top:-190px;box-shadow:0 0 0 22px #eac27a0a,0 0 0 48px #eac27a08}
+.hero:after{left:auto;right:-190px;top:-210px}
+.hero .logo{position:relative;z-index:1;color:#f4c879!important;letter-spacing:1px;text-shadow:0 2px 18px #f2bd6b55}
+.hero .symbol{position:relative;z-index:1;font-size:54px!important;filter:drop-shadow(0 7px 12px #0008);animation:mafiaFloat 4s ease-in-out infinite}
+.hero h1{position:relative;z-index:1;font-size:clamp(28px,7vw,40px)!important;letter-spacing:.2px;text-shadow:0 5px 18px #0009}
+.hero p{position:relative;z-index:1;color:#e9d9c8!important;max-width:580px!important;font-size:14px!important}
+@keyframes mafiaFloat{50%{transform:translateY(-6px)}}
+.wrap{width:min(100% - 22px,780px)!important;margin:20px auto 42px!important}
+.panel{background:linear-gradient(145deg,#1c2532f5,#121923f5)!important;border:1px solid #9a794c55!important;border-radius:23px!important;padding:19px!important;box-shadow:0 18px 44px #0006,inset 0 1px #ffffff0b!important;backdrop-filter:blur(12px)}
+.panel h2{color:#f4d39b!important;font-size:19px!important}
+.muted{color:#c2c4cc!important;font-size:13px!important;line-height:1.85!important}
+.primary{background:linear-gradient(120deg,#b9823e,#f3d18e 52%,#d6a65c)!important;color:#211a16!important;border:1px solid #ffe4a8!important;box-shadow:0 7px 20px #d6a65c2b,inset 0 1px #fff9!important;transition:transform .18s,filter .18s}
+.primary:active,.secondary:active,.smallbtn:active{transform:translateY(1px) scale(.985)}
+.secondary{background:linear-gradient(145deg,#303b4c,#202a38)!important;border:1px solid #6d7180!important;color:#f8ead5!important}
+.smallbtn{background:linear-gradient(145deg,#3b3540,#242a35)!important;border:1px solid #8b714f!important;color:#f7dfb4!important}
+input[type=text],input[type=tel],input[type=password],select{background:#0e1621!important;color:#fff!important;border:1px solid #6b5a48!important;border-radius:13px!important}
+.role{background:linear-gradient(145deg,#263243,#171f2b)!important;border:1px solid #65523f!important;border-radius:16px!important}
+.rolehead{color:#f5e3c5}
+.hint,.note{background:#272b35!important;color:#e9d8bd!important;border:1px solid #64513c}
+.rowline{border-color:#ffffff18!important}
+.codebig{color:#f5ce86!important;text-shadow:0 0 22px #e8bd7244}
+.playerchip{background:linear-gradient(145deg,#2c3543,#1b2430)!important;border:1px solid #6e5a43!important;color:#f7ead8!important;border-radius:13px!important}
+.table-scene{border:1px solid #b38b58!important;box-shadow:inset 0 0 70px #000b,0 15px 34px #0008!important}
+.round-table{box-shadow:0 0 0 5px #17110f,0 12px 30px #000b,inset 0 0 20px #1c100b,0 0 30px #d4a25a22!important}
+.table-seat{background:linear-gradient(145deg,#39404b,#1b222c)!important;border-color:#9b805b!important}
+.table-seat.speaking{border-color:#ffe09b!important;box-shadow:0 0 0 4px #e5b94c33,0 0 25px #f2c45c99!important}
+.rolecard{background:linear-gradient(130deg,#4a2c37,#202a37)!important;border:1px solid #b68b5b!important;color:#f8e7cc!important}
+.rolecard strong{color:#f6d18c!important}
+.chatbox{background:#0b121c!important;border-color:#5b4b3c!important}
+.chatmsg{border-color:#ffffff14!important}
+.chatmsg b{color:#f2cb85!important}
+.modal{background:linear-gradient(145deg,#202a38,#121923)!important;border-color:#a27b4e!important}
+.modal label{color:#ead9bd}
+.back{color:#f0c77e!important}
+footer{color:#a49aa0!important}
+#gamePanel.show{z-index:100!important;background:radial-gradient(ellipse at 50% 0,#39222b,#111925 55%,#080e16)!important;border:0!important;box-shadow:none!important}
+#gamePanel.show>.game-stage{flex:0 0 46%!important;height:46%!important;max-height:46%!important;min-height:0!important}
+#gamePanel.show>.game-chat{flex:1 1 0!important;height:auto!important;min-height:0!important}
+#gamePanel.show #tableScene{border-radius:20px!important}
+.mafia-voice-dock{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px;padding:9px 11px;margin:0 0 2px;border:1px solid #b28a54;border-radius:16px;background:linear-gradient(120deg,#202c3b,#34242d);box-shadow:0 8px 22px #0006}
+.mafia-voice-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.mafia-voice-heading strong{font-size:13px;color:#f4d49d;white-space:nowrap}
+.mafia-voice-status{font-size:11px;color:#c8cbd0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mafia-voice-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.mafia-voice-actions button{border:1px solid #8c704c;border-radius:10px;padding:8px 9px;background:#293545;color:#f6e6cc;font:700 11px Arial;cursor:pointer}
+.mafia-voice-actions button:disabled{opacity:.4;cursor:not-allowed}
+.mafia-voice-actions #mafiaVoiceJoin{background:linear-gradient(120deg,#b9823e,#f3d18e);color:#211a16;border-color:#ffe4a8}
+.mafia-voice-hint{grid-column:1/-1;color:#bfc4ce;font-size:10px;line-height:1.5}
+.mafia-voice-audio{display:none}
+@media(max-width:430px){
+ .panel{padding:15px!important}
+ .mafia-voice-dock{grid-template-columns:1fr;gap:6px}
+ .mafia-voice-actions{justify-content:stretch}
+ .mafia-voice-actions button{flex:1 1 auto;padding:9px 5px}
+ #gamePanel.show>.game-stage{flex-basis:44%!important;height:44%!important;max-height:44%!important}
+}
+@media(max-height:680px){
+ #gamePanel.show>.game-stage{flex-basis:42%!important;height:42%!important;max-height:42%!important}
+ #gamePanel.show #tableScene{height:145px!important;min-height:135px!important}
+ .mafia-voice-dock{padding:6px 8px}
+ .mafia-voice-actions button{padding:6px 7px}
+}
