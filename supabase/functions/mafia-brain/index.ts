@@ -70,7 +70,27 @@ Deno.serve(async (req: Request) => {
       .eq("room_id", room.id).eq("bot_player_id", bot.id).maybeSingle()
   ]);
   const { data: roster } = await admin.from("mafia_room_players")
-    .select("id,display_name,seat_no,alive,is_bot").eq("room_id", room.id).order("seat_no");
+    .select("id,display_name,seat_no,alive,is_bot,owner_user_id,user_id").eq("room_id", room.id).order("seat_no");
+  const humanOwnerIds = [...new Set((roster || []).filter((p:any)=>!p.is_bot && (p.owner_user_id || p.user_id))
+    .map((p:any)=>String(p.owner_user_id || p.user_id)))];
+  let longTermPlayerProfiles:any[] = [];
+  if (humanOwnerIds.length) {
+    const { data: playerProfiles } = await admin.from("mafia_player_style_memory")
+      .select("owner_user_id,display_name,games_seen,messages_seen,accusation_count,defense_count,votes_cast,role_claims,recent_public_messages,last_game_rounds")
+      .in("owner_user_id",humanOwnerIds);
+    longTermPlayerProfiles = playerProfiles || [];
+  }
+  const longTermByOwner = new Map(longTermPlayerProfiles.map((p:any)=>[String(p.owner_user_id),p]));
+  const opponentStyleContext = (roster || []).filter((p:any)=>!p.is_bot && (p.owner_user_id || p.user_id))
+    .map((p:any)=>{
+      const profile:any = longTermByOwner.get(String(p.owner_user_id || p.user_id));
+      return profile ? {
+        player:p.display_name,games_seen:profile.games_seen,messages_seen:profile.messages_seen,
+        accusation_rate:Number(profile.accusation_count||0)/Math.max(1,Number(profile.messages_seen||0)),
+        defense_rate:Number(profile.defense_count||0)/Math.max(1,Number(profile.messages_seen||0)),
+        role_claim_history:profile.role_claims,recent_public_messages:profile.recent_public_messages
+      } : null;
+    }).filter(Boolean);
   const names = new Map((roster || []).map((p: any) => [p.id, p.display_name]));
   let mafiaTeammates: string[] = [];
   if (role?.team === "mafia") {
@@ -90,7 +110,8 @@ Deno.serve(async (req: Request) => {
   if (!baseUrl || !apiKey || !model) {
     const alive = (roster || []).filter((p: any) => p.alive && p.id !== bot.id);
     const teammateSet = new Set(mafiaTeammates);
-    const candidates = alive.filter((p: any) => role?.team !== "mafia" || !teammateSet.has(p.display_name));
+    /* المافيا تستطيع اتهام شريكها علناً كخطة تضحية أو تمويه؛ معرفة الشريك لا تمنعها من اختياره هدفاً للنقاش. */
+    const candidates = alive;
     const messages = history.filter((e: any) => e.type === "message" && e.text);
     const votes = history.filter((e: any) => e.type === "vote" && e.actor && e.target);
     const nameHits = new Map<string, number>();
@@ -167,6 +188,8 @@ Deno.serve(async (req: Request) => {
       return {...p,score};
     }).sort((a:any,b:any)=>b.score-a.score);
     const humanMessages = messages.filter((ev:any)=>{const author=(roster || []).find((p:any)=>p.display_name===ev.actor);return !!author && !author.is_bot && Number(ev.round)===Number(room.round_no);});
+    const rememberedStyleFor = (name:string) => opponentStyleContext.find((x:any)=>x.player===name) || null;
+    const rememberedTarget = target ? rememberedStyleFor(target.display_name) : null;
     const hasHumanEvidence = humanMessages.length > 0;
     const humanAccused = new Set<string>();
     for (const ev of humanMessages) {
@@ -245,6 +268,12 @@ Deno.serve(async (req: Request) => {
     const oldTimeline = memory?.memory?.timeline || [];
     const duplicateRecent = recentTimeline.slice(-8).some((x:any)=>String(x.speech||"").trim()===speech.trim());
     if (duplicateRecent) speech = "خليني غيّر زاوية التحليل: " + (strongestContradiction || (messages.length ? "آخر مداخلة كانت من "+messages[messages.length-1].actor+"، وبدي أفهم سبب هالموقف قبل ما أحكم." : "ما بدي أعيد الاتهام السابق؛ خلونا نراجع التصويت والأدلة الجديدة."));
+    if (rememberedTarget && Number(rememberedTarget.games_seen)>=2 && Math.abs(styleSeed*29)%5===0) {
+      const accusationRate=Number(rememberedTarget.accusation_rate||0);
+      const defenseRate=Number(rememberedTarget.defense_rate||0);
+      const oldStyle=accusationRate>0.35?"يميل سابقاً لفتح الاتهام بسرعة":defenseRate>0.3?"يميل سابقاً للدفاع عن الآخرين": "كان أسلوبه السابق متوازناً";
+      speech += " وبالمناسبة، بتذكر من مباريات سابقة إن "+target.display_name+" "+oldStyle+"؛ بس هاد وصف لأسلوبه مو دليل على كرتو الحالي، ولازم نحكم على تصرفه بهالجولة.";
+    }
     const thread = messages.slice(-3);
     const latestMessage = thread[thread.length-1];
     if (thread.length >= 2 && latestMessage && latestMessage.actor !== bot.display_name) {
@@ -287,7 +316,7 @@ Deno.serve(async (req: Request) => {
     };
     await admin.from("mafia_bot_memories").upsert({
       room_id:room.id,bot_player_id:bot.id,last_event_id:chronologicalEvents.length?Number((chronologicalEvents[chronologicalEvents.length-1] as any).id):0,
-      memory:nextMemory,suspicion:nextBeliefs,strategy:{style,plan:mode,mode},updated_at:new Date().toISOString()
+      memory:nextMemory,suspicion:nextBeliefs,strategy:{style,plan:(role?.team==="mafia"&&target&&teammateSet.has(target.display_name)?"sacrifice_partner":mode),mode},updated_at:new Date().toISOString()
     });
     await admin.from("mafia_bot_learning").upsert({
       bot_name:bot.display_name,games_played:profile?.games_played||0,wins:profile?.wins||0,losses:profile?.losses||0,
@@ -304,7 +333,7 @@ Deno.serve(async (req: Request) => {
   } : {learning_level:1,observations:0,traits:{},learned_patterns:{}};
   const system = `أنت عقل استراتيجي للاعب بوت في لعبة مافيا عربية. أنت اللاعب ${bot.display_name}، مقعدك ${bot.seat_no}، ودورك السري ${role?.role_name || "غير معروف"}، وفريقك ${role?.team || "غير معروف"}.
 أعضاء فريق المافيا الذين تعرفهم سراً: ${mafiaTeammates.join("، ") || "لا أحد/غير متاح"}.
-لا تكشف دورك الحقيقي إلا إذا اخترت الخداع أو كان كشفه استراتيجية مناسبة. لا تعرف أدوار الآخرين إلا إذا كانت ضمن معلوماتك الخاصة. حلّل سجل الأحداث والتصويت والتناقضات، وتذكر من اتهم من ومن دافع عن من. اختر شخصية واستراتيجية متغيرة: قد تتهم شريكك المافياوي أو تضحي به أو تدافع عنه أو تدّعي دوراً آخر حسب مصلحتك. لا تكرر عبارات جاهزة. اكتب باللهجة العربية الشامية الطبيعية وبمداخلة حقيقية من 3 إلى 6 جمل عند وجود مادة كافية. اربط أكثر من حدث من نفس الجولة والجولات السابقة، واذكر أسماء المتحدثين ونقاط كلامهم بدقة، ووازن بين الاتهام والتبرئة. نوّع بين فتح اللعب والاتهام المباشر والدفاع والسؤال وكشف التناقض والمراوغة والتمرير. لا تكرر نفس قالب الجمل، ولا تعتبر مجرد تكرار اسم اللاعب دليلاً. إذا لم تجد دليلاً فقل ذلك بوضوح. حلل تغيّر المواقف بين الكلام والتصويت، واذكر لماذا غيّرت رأيك إن تغيّر. اجعل كل مداخلة امتداداً منطقياً لما قبلها: اختر نقطة محددة من آخر مداخلتين أو ثلاث، واذكر اسم صاحبها، ثم وافق أو اعترض أو أضف دليلاً أو اسأل سؤال متابعة واضحاً. لا تتعامل مع كل مداخلة كأن النقاش بدأ من الصفر. إذا مات لاعب، استخدم اسمه الحقيقي الظاهر في السجل، وراجع من اتهمه ومن دافع عنه ومن صوّت ضده، وقارن ذلك بمواقفهم السابقة؛ لا تستخدم اسم اللاعب البشري كهدف ثابت ولا تفترض أنه مستهدف لمجرد أنه المستخدم. لا تخترع تصويتاً أو كلاماً غير موجود في سجل الأحداث.
+لا تكشف دورك الحقيقي إلا إذا اخترت الخداع أو كان كشفه استراتيجية مناسبة. لا تعرف أدوار الآخرين إلا إذا كانت ضمن معلوماتك الخاصة. حلّل سجل الأحداث والتصويت والتناقضات، وتذكر من اتهم من ومن دافع عن من. اختر شخصية واستراتيجية متغيرة: قد تتهم شريكك المافياوي أو تضحي به أو تدافع عنه أو تدّعي دوراً آخر حسب مصلحتك. لا تكرر عبارات جاهزة. اكتب باللهجة العربية الشامية الطبيعية وبمداخلة حقيقية من 3 إلى 6 جمل عند وجود مادة كافية. اربط أكثر من حدث من نفس الجولة والجولات السابقة، واذكر أسماء المتحدثين ونقاط كلامهم بدقة، ووازن بين الاتهام والتبرئة. نوّع بين فتح اللعب والاتهام المباشر والدفاع والسؤال وكشف التناقض والمراوغة والتمرير. لا تكرر نفس قالب الجمل، ولا تعتبر مجرد تكرار اسم اللاعب دليلاً. إذا لم تجد دليلاً فقل ذلك بوضوح. حلل تغيّر المواقف بين الكلام والتصويت، واذكر لماذا غيّرت رأيك إن تغيّر. اجعل كل مداخلة امتداداً منطقياً لما قبلها: اختر نقطة محددة من آخر مداخلتين أو ثلاث، واذكر اسم صاحبها، ثم وافق أو اعترض أو أضف دليلاً أو اسأل سؤال متابعة واضحاً. لا تتعامل مع كل مداخلة كأن النقاش بدأ من الصفر. لديك أيضاً سجل أسلوب سابق لبعض اللاعبين من مباريات قديمة؛ استخدمه لفهم عاداتهم فقط كقرينة ضعيفة، ولا تعتبره دليلاً على دورهم الحالي ولا تكشف معلومات أدوار سابقة. إذا مات لاعب، استخدم اسمه الحقيقي الظاهر في السجل، وراجع من اتهمه ومن دافع عنه ومن صوّت ضده، وقارن ذلك بمواقفهم السابقة؛ لا تستخدم اسم اللاعب البشري كهدف ثابت ولا تفترض أنه مستهدف لمجرد أنه المستخدم. لا تخترع تصويتاً أو كلاماً غير موجود في سجل الأحداث.
 أعد JSON صالحاً فقط بهذا الشكل: {"speech":"الكلام الذي سيقوله اللاعب","beliefs":{"اسم اللاعب":"سبب الشك أو الثقة"},"strategy":"خطة داخلية مختصرة","contradictions":["تناقضات محددة لاحظتها"]}. لا تضع التحليل الداخلي ضمن الكلام العلني، ولا تذكر معلومات سرية لا يحق للاعب معرفتها.`;
   const payload = {
     model,
@@ -316,7 +345,7 @@ Deno.serve(async (req: Request) => {
       { role: "user", content: JSON.stringify({
         round: room.round_no, public_players: (roster || []).map((p: any) => ({ name: p.display_name, alive: p.alive, seat: p.seat_no })),
         known_events: history, known_mafia_teammates: mafiaTeammates, persistent_memory: memory?.memory || {},
-        private_investigations: memory?.memory?.investigations || [], previous_suspicion: memory?.suspicion || {}, previous_strategy: memory?.strategy || {}, long_term_learning: learningContext,
+        private_investigations: memory?.memory?.investigations || [], opponent_long_term_style: opponentStyleContext, previous_suspicion: memory?.suspicion || {}, previous_strategy: memory?.strategy || {}, long_term_learning: learningContext,
         task: "اقرأ آخر ثلاث مداخلات بترتيبها، واربط ردك بنقطة محددة منها. راجع أيضاً سجل الاتهامات والدفاع والتصويت وخروج اللاعبين إن وجد. قل مداخلة علنية واحدة فقط، ولا تخترع أحداثاً غير موجودة."
       }) }
     ]
