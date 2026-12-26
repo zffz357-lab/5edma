@@ -122,13 +122,25 @@ function speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  lastBotName=name||'بوت';lastBotLine=text;
  if($('mafiaReplayBot'))$('mafiaReplayBot').disabled=false;
- const persona=personaFor(lastBotName),voices=speechSynthesis.getVoices(),utter=new SpeechSynthesisUtterance(text);
- utter.lang='ar-SY';const voice=chooseVoice(persona,voices);if(voice)utter.voice=voice;
- utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
- utter.rate=persona==='elder'?0.78:persona==='calm'?0.84:persona==='female'?0.92:persona==='rough'?0.88:0.9;utter.volume=1;
- utter.onend=()=>setStatus('صوت البوت جاهز');utter.onerror=()=>setStatus('تعذر تشغيل صوت البوت على هذا الجهاز');
- speechSynthesis.cancel();speechSynthesis.speak(utter);
+ const persona=personaFor(lastBotName),voices=speechSynthesis.getVoices(),voice=chooseVoice(persona,voices);
+ const rate=persona==='elder'?0.78:persona==='calm'?0.84:persona==='female'?0.92:persona==='rough'?0.88:0.9;
+ /* تقسيم المرافعات الطويلة إلى مقاطع قصيرة حتى لا يقطعها متصفح الهاتف بعد حدّ طول النطق. */
+ const chunks=[];let rest=String(text).trim();
+ while(rest.length>190){let cut=Math.max(rest.lastIndexOf('؟',190),rest.lastIndexOf('.',190),rest.lastIndexOf('!',190),rest.lastIndexOf('،',190),rest.lastIndexOf(' ',190));if(cut<90)cut=190;chunks.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();}
+ if(rest)chunks.push(rest);
+ speechSynthesis.cancel();
+ let index=0;
+ const speakNext=()=>{
+  if(index>=chunks.length){setStatus('صوت البوت جاهز');return;}
+  const utter=new SpeechSynthesisUtterance(chunks[index++]);
+  utter.lang='ar-SY';if(voice)utter.voice=voice;
+  utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
+  utter.rate=rate;utter.volume=1;
+  utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل مقطع صوتي؛ تتم متابعة بقية المرافعة');speakNext()};
+  speechSynthesis.speak(utter);
+ };
  setStatus('البوت '+lastBotName+' عم يحكي');
+ speakNext();
 }
 function watchBotMessages(){
  const target=$('gameMessage');if(target){const observer=new MutationObserver(()=>{
