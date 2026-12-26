@@ -617,7 +617,7 @@ function renderTable(snap){
  const ps=snap.players||[],active=Number(snap.room.current_turn_seat||2),mayor=snap.mayor_revealed_player||snap.room.settings?.mayor_revealed_player;
  ps.forEach((p,i)=>{
   const seat=document.createElement('div');
-  seat.className='table-seat'+(!p.alive?' dead':'')+(p.alive&&Number(p.seat)===active?' speaking':'')+(String(mayor||'')===String(p.id)?' mayor-reveal':'');
+  seat.className='table-seat'+(!p.alive?' dead':'')+(p.alive&&Number(p.seat)===active?' speaking':'')+(String(mayor||'')===String(p.id)?' mayor-reveal':'');seat.dataset.seat=String(p.seat);
   seat.innerHTML='<img class="mafia-seat-avatar" alt="" src="'+mafiaDataSvg(mafiaAvatarSvg(p,i))+'"><span class="seat-name">'+esc(p.name)+'</span><span class="seat-state">'+(!p.alive?'خرج · '+esc(p.revealed_role||''):p.is_bot?'شخصية المجلس':'لاعب')+'</span>';
   seatRoot.appendChild(seat);
  });
@@ -734,17 +734,6 @@ function isLegendary(n){return ['دكتور المافيا','ديكتاتور ا
 
 
 
-function cinemaCaptionFor(s){
- const phase=s.room?.phase,stage=s.room?.night_stage;
- let a='مجلس المافيا',b='اللاعبون حول الطاولة';
- if(phase==='night'){
-  const captions={ready:['بداية الليل','الجميع يغمض عينيه'],mafia:['دور المافيا','الظلال تتحرك حول الطاولة'],girl:['دور الحماية','تبدأ لحظة الحماية'],sheikh:['دور التحقيق','يبدأ التحقيق بسرية'],sniper:['لحظة القنّاص','طلقة واحدة قد تقلب نتيجة المباراة']};
-  [a,b]=captions[stage]||captions.ready;
- }else if(phase==='day'){a='النقاش مفتوح';b='اتهامات وتبريرات بين اللاعبين'}
- else if(phase==='voting'&&s.room?.settings?.ballot_stage==='defense'){a='مرافعة الدفاع';b='المجلس يسمع الرواية قبل التصويت النهائي'}else if(phase==='voting'&&s.room?.settings?.ballot_stage==='final'){a='التصويت النهائي';b='بعد سماع الدفاع، كل صوت قد يغيّر مصير المجلس'}else if(phase==='voting'){a='الترشيح الأول';b='اختاروا من يحتاج إلى تبرير موقفه'}
- if(s.room?.status==='finished'){a='نهاية المباراة';b='انكشفت الحقيقة'}
- $('cinemaPhase').textContent=a;$('cinemaCaption').textContent=b;
-}
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox'),inspection=$('inspectionResult');
  inspection.hidden=!lastInspection; if(lastInspection)inspection.textContent=lastInspection;
@@ -863,7 +852,7 @@ function focusCurrentSeat(snap){
  const scene=$('tableScene');if(!scene)return;
  const ps=snap.players||[],seat=ps.find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
  scene.classList.toggle('focus-mode',!!seat);
- const el=[...scene.querySelectorAll('.table-seat')].find(x=>x.querySelector('.seat-no')?.textContent==='مقعد '+seat?.seat);
+ const el=seat?scene.querySelector('.table-seat[data-seat="'+String(seat.seat)+'"]'):null;
  scene.querySelectorAll('.table-seat').forEach(x=>x.classList.remove('camera-focus'));
  if(el){el.classList.add('camera-focus');const rect=el.getBoundingClientRect(),sr=scene.getBoundingClientRect();scene.style.setProperty('--focus-x',((rect.left+rect.width/2-sr.left)/sr.width*100)+'%');scene.style.setProperty('--focus-y',((rect.top+rect.height/2-sr.top)/sr.height*100)+'%');}
 }
