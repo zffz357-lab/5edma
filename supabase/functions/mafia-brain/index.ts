@@ -99,9 +99,9 @@ Deno.serve(async (req: Request) => {
     const statements: Record<string, Array<{target:string, stance:string, round:number, quote:string}>> = {};
     const claims: Array<{speaker:string, role:string, round:number}> = [];
     const roleWords = ["الشيخ","البنت","القناص","العمدة","الولد","مواطن","مافيا"];
-    const accuseRx = /(أشك|شاكك|شاكّة|متهم|اتهام|مافيا|صوّت ضد|صوت ضد|لازم نطلع|مشبوه|كذاب|عم يكذب)/i;
-    const defendRx = /(بريء|بريئة|مو مافيا|مش مافيا|ما بظن|ما أظن|دافع عن|معه حق|اتهامه مو|ظلم)/i;
-    const negatedAccuseRx = /(مو مافيا|مش مافيا|ما أتهم|ما بتهم|ما بشك|ما أشك|مو متهم)/i;
+    const accuseRx = /(أشك|شاكك|شاكّة|متهم|اتهام|مافيا|صوّت ضد|صوت ضد|لازم نطلع|مشبوه|كذاب|عم يكذب|ما بضمنه|مو واثق فيه|حاسس عليه|عليه شك|عليه علامة استفهام|بدي أطلعه)/i;
+    const defendRx = /(بريء|بريئة|مو مافيا|مش مافيا|ما بظن|ما أظن|دافع عن|معه حق|اتهامه مو|ظلم|ضمنته صالح|بضمنه|واثق فيه|مو شاكك فيه|ما بشك فيه|مستبعده|أنا معه)/i;
+    const negatedAccuseRx = /(مو مافيا|مش مافيا|ما أتهم|ما بتهم|ما بشك|ما أشك|مو متهم|مو شاكك فيه|ما بشك فيه)/i;
     for (const ev of messages) {
       const body = String(ev.text);
       for (const p of candidates) {
@@ -138,8 +138,15 @@ Deno.serve(async (req: Request) => {
       if (prior && prior.stance==="accuse") nameHits.set(v.target,(nameHits.get(v.target)||0)+1.5);
     }
     const claimCounts = new Map<string,Set<string>>();
-    for (const c of claims) { claimCounts.set(c.role,claimCounts.get(c.role)||new Set()); claimCounts.get(c.role)!.add(c.speaker); }
+    const claimsBySpeaker = new Map<string,Set<string>>();
+    for (const c of claims) {
+      claimCounts.set(c.role,claimCounts.get(c.role)||new Set()); claimCounts.get(c.role)!.add(c.speaker);
+      claimsBySpeaker.set(c.speaker,claimsBySpeaker.get(c.speaker)||new Set()); claimsBySpeaker.get(c.speaker)!.add(c.role);
+    }
     const multipleClaims = [...claimCounts.entries()].filter(([,people])=>people.size>1).map(([r,people])=>r+" ادّعاه أكثر من لاعب: "+[...people].join(" و"));
+    for (const [speaker,roles] of claimsBySpeaker) {
+      if (roles.size>1) contradictions.push(speaker+" غيّر ادعاءه عن دوره من "+[...roles].join(" إلى ")+" بين المداخلات.");
+    }
     const priorBeliefs = memory?.memory?.beliefs || {};
     const investigations = memory?.memory?.investigations || [];
     const latestInvestigation = investigations.slice(-1)[0];
