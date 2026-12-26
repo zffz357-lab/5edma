@@ -13,7 +13,7 @@ function makeDock(){
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
  dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير متصل</span></div><div class="mafia-voice-actions"><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. البوتات تتكلم بصوت الجهاز المتاح، وكلامك للبوتات يتحول إلى رسالة مكتوبة حتى يفهمه عقل اللعبة.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
  target.insertBefore(dock,target.firstChild);
- $('mafiaVoiceJoin').onclick=joinVoice;
+ $('mafiaSpeechEnable').onclick=enableSpeech;\n $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
  $('mafiaSpeechInput').onclick=toggleRecognition;
@@ -118,7 +118,7 @@ function chooseVoice(persona,voices){
  const index=persona==='female'?1:persona==='elder'?Math.min(2,ar.length-1):persona==='calm'?Math.min(1,ar.length-1):0;
  return ar[index]||ar[0];
 }
-function speakBot(name,text){
+function enableSpeech(){\n if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus('هذا المتصفح لا يدعم النطق الصوتي.');return}\n try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}\n}\nfunction speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  lastBotName=name||'بوت';lastBotLine=text;
  if($('mafiaReplayBot'))$('mafiaReplayBot').disabled=false;
@@ -136,7 +136,7 @@ function speakBot(name,text){
   utter.lang='ar-SY';if(voice)utter.voice=voice;
   utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
   utter.rate=rate;utter.volume=1;
-  utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل مقطع صوتي؛ تتم متابعة بقية المرافعة');speakNext()};
+  utter.onstart=()=>setStatus('🔊 '+lastBotName+' يتحدث الآن');\n  utter.onend=speakNext;utter.onerror=()=>{setStatus('تعذر تشغيل صوت '+lastBotName+'؛ يمكنك الضغط على إعادة آخر صوت');};
   speechSynthesis.speak(utter);
  };
  setStatus('البوت '+lastBotName+' عم يحكي');
@@ -154,5 +154,5 @@ function init(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recognition){recognition.stop();recognition=null}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.MafiaVoice={join:joinVoice,leave:leaveVoice,speakBot:speakBot};
+window.MafiaVoice={join:joinVoice,leave:leaveVoice,speakBot:speakBot,enableSpeech:enableSpeech};
 })();
