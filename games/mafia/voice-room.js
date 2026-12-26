@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,lastBotLine='',lastBotName='';
+let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,lastBotLine='',lastBotName='',voiceTurnActive=false,voiceConnecting=false;
 const peers=new Map(),pendingIce=new Map(),spokenSolo=new Set();
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
@@ -11,7 +11,7 @@ function makeDock(){
  const target=game.classList.contains('show')?(game.querySelector('.game-chat')||game):(lobby.classList.contains('show')?lobby:game);
  if($('mafiaVoiceDock')){if($('mafiaVoiceDock').parentElement!==target)target.appendChild($('mafiaVoiceDock'));const speechBtn=$('mafiaSpeechInput');if(speechBtn)speechBtn.disabled=!game.classList.contains('show');return}
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
- dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير مفعّل — اضغط تفعيل الصوت</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. صوت البوتات لا يحتاج إذن المايك. اضغط تفعيل الصوت مرة واحدة. المايك فقط إذا بدك اللاعبين يسمعوا صوتك.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
+ dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">فعّل الصوت مرة واحدة لبدء حديث البوتات</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إيقاف</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">صوت البوتات مستقل. المايك يفتح تلقائياً عندما يأتي دورك، ويغلق بعد انتهاء دورك.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
  target.appendChild(dock);
  $('mafiaSpeechEnable').onclick=()=>{enableSpeech();};
  $('mafiaVoiceJoin').onclick=joinVoice;
@@ -171,6 +171,6 @@ function init(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recognition){recognition.stop();recognition=null}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.MafiaVoice={join:joinVoice,leave:leaveVoice,speakBot:speakBot,enableSpeech:enableSpeech};
+window.MafiaVoice={join:joinVoice,leave:leaveVoice,speakBot:speakBot,enableSpeech:enableSpeech,setMyTurn:setMyTurn};
 })();
 
