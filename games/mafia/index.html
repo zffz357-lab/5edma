@@ -529,8 +529,12 @@ function renderTable(snap){
   const remaining=Math.max(0,mafiaTurnClockUntil-Date.now());
   $('nextTurnBtn').disabled=remaining>0;
   $('nextTurnBtn').textContent=remaining>0?'خذ وقتك — '+Math.ceil(remaining/1000)+' ث':'انتهى كلامي — التالي';
-  if(mafiaTurnClockTimer)clearTimeout(mafiaTurnClockTimer);
-  if(remaining>0)mafiaTurnClockTimer=setTimeout(()=>{if(mafiaTurnClockKey===key){$('nextTurnBtn').disabled=false;$('nextTurnBtn').textContent='انتهى كلامي — التالي'}},remaining);
+  if(mafiaTurnClockTimer)clearInterval(mafiaTurnClockTimer);
+  if(remaining>0)mafiaTurnClockTimer=setInterval(()=>{
+   const left=Math.max(0,mafiaTurnClockUntil-Date.now());
+   if(left<=0){clearInterval(mafiaTurnClockTimer);mafiaTurnClockTimer=null;$('nextTurnBtn').disabled=false;$('nextTurnBtn').textContent='انتهى كلامي — التالي'}
+   else $('nextTurnBtn').textContent='خذ وقتك — '+Math.ceil(left/1000)+' ث';
+  },300);
  }else if(mafiaTurnClockTimer){clearTimeout(mafiaTurnClockTimer);mafiaTurnClockTimer=null;mafiaTurnClockKey='';}
  const approval=$('botSpeechApproval'); approval.classList.remove('show'); approval.innerHTML='';
  if(botRequest?.status==='pending'&&speaker?.is_bot&&snap.room.phase==='day'&&snap.room.status==='playing'&&!snap.me.is_spectator){
@@ -565,8 +569,12 @@ function renderTable(snap){
   const remaining=Math.max(0,mafiaVoteClockUntil-Date.now());
   $('resolveVotesBtn').disabled=remaining>0;
   $('resolveVotesBtn').textContent=remaining>0?'اتركوا وقتاً للتصويت — '+Math.ceil(remaining/1000)+' ث':'حسم التصويت وإعلان النتيجة';
-  if(mafiaVoteClockTimer)clearTimeout(mafiaVoteClockTimer);
-  if(remaining>0)mafiaVoteClockTimer=setTimeout(()=>{if(mafiaVoteClockKey===key){$('resolveVotesBtn').disabled=false;$('resolveVotesBtn').textContent='حسم التصويت وإعلان النتيجة'}},remaining);
+  if(mafiaVoteClockTimer)clearInterval(mafiaVoteClockTimer);
+  if(remaining>0)mafiaVoteClockTimer=setInterval(()=>{
+   const left=Math.max(0,mafiaVoteClockUntil-Date.now());
+   if(left<=0){clearInterval(mafiaVoteClockTimer);mafiaVoteClockTimer=null;$('resolveVotesBtn').disabled=false;$('resolveVotesBtn').textContent='حسم التصويت وإعلان النتيجة'}
+   else $('resolveVotesBtn').textContent='اتركوا وقتاً للتصويت — '+Math.ceil(left/1000)+' ث';
+  },300);
  }else if(mafiaVoteClockTimer){clearTimeout(mafiaVoteClockTimer);mafiaVoteClockTimer=null;mafiaVoteClockKey='';}
  $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
 }
@@ -611,7 +619,10 @@ async function autoBotDiscussion(snap){
   while(Date.now()<speechDeadline && (Date.now()<minimumHoldUntil || (window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))))
    await new Promise(resolve=>setTimeout(resolve,250));
   await rpc('mafia_advance_turn',{p_room_id:roomId});
- }catch(e){autoBotKey='';note('gameMessage','تعذّر تشغيل دور البوت تلقائياً: '+(e.message||'خطأ غير معروف'))}
+ }catch(e){
+  note('gameMessage','تعذّر تشغيل دور البوت تلقائياً: '+(e.message||'خطأ غير معروف')+' — سأعيد المحاولة بعد قليل.');
+  setTimeout(()=>{if(roomId&&autoBotKey===key){autoBotKey='';loadGame().catch(x=>note('gameMessage',x.message))}},12000);
+ }
  finally{autoBotBusy=false;loadGame().catch(e=>note('gameMessage',e.message))}
 }
 async function autoSpectatorProgress(snap){
