@@ -857,7 +857,7 @@ $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').t
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
-function loadDirectorPrefs(){directorPrefs={voice:true,sfx:true,rate:0.9};}
+function loadDirectorPrefs(){directorPrefs={voice:false,sfx:true,rate:0.9};}
 function saveDirectorPrefs(){localStorage.setItem('mafia_director_prefs',JSON.stringify(directorPrefs))}
 function directorSet(title,line,state='المخرج يتابع'){$('mafiaDirectorTitle').textContent=title;$('mafiaDirectorLine').textContent=line;$('mafiaDirectorState').textContent=state}
 function directorSound(kind='soft'){
