@@ -337,7 +337,7 @@ h2{color:#f4d49c}
 #gamePanel.show .table-seat:not(.camera-focus){filter:brightness(.78)}
 #gamePanel.show .table-seat.dead{filter:grayscale(1) brightness(.5)}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261226-6">
+<link rel="stylesheet" href="./voice.css?v=20261226-7">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -576,7 +576,7 @@ function renderTable(snap){
    else $('resolveVotesBtn').textContent='اتركوا وقتاً للتصويت — '+Math.ceil(left/1000)+' ث';
   },300);
  }else if(mafiaVoteClockTimer){clearTimeout(mafiaVoteClockTimer);mafiaVoteClockTimer=null;mafiaVoteClockKey='';}
- $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت'}).join(' · ');
+ $('voteTally').textContent=(snap.vote_counts||[]).map(v=>{const p=ps.find(x=>x.id===v.player_id);return (p?.name||'لاعب')+': '+v.count+' صوت موزون'+(Number(v.raw_count)!==Number(v.count)?' ('+v.raw_count+' أصوات مباشرة)':'')}).join(' · ');
 }
 
 async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});
@@ -822,7 +822,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-6" defer></script>
+<script src="./voice-room.js?v=20261226-7" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
