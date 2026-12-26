@@ -13,7 +13,8 @@ function makeDock(){
  const dock=document.createElement('section');dock.id='mafiaVoiceDock';dock.className='mafia-voice-dock';
  dock.innerHTML='<div class="mafia-voice-heading"><strong>🎙️ مجلس الصوت</strong><span id="mafiaVoiceStatus" class="mafia-voice-status">الصوت غير مفعّل — اضغط تفعيل الصوت</span></div><div class="mafia-voice-actions"><button id="mafiaSpeechEnable" type="button">🔊 تفعيل صوت البوتات</button><button id="mafiaVoiceJoin" type="button">🎙️ افتح المايك</button><button id="mafiaVoiceMute" type="button" disabled>كتم</button><button id="mafiaVoiceLeave" type="button" disabled>إنهاء</button><button id="mafiaSpeechInput" type="button">🗣️ احكي للبوتات</button><button id="mafiaReplayBot" type="button" disabled>🔊 إعادة آخر صوت</button></div><div class="mafia-voice-hint" id="mafiaVoiceHint">الصوت المباشر بين اللاعبين يحتاج سماح المايك. البوتات تتكلم بصوت الجهاز المتاح، وكلامك للبوتات يتحول إلى رسالة مكتوبة حتى يفهمه عقل اللعبة.</div><div id="mafiaVoiceAudios" class="mafia-voice-audio"></div>';
  target.insertBefore(dock,target.firstChild);
- $('mafiaSpeechEnable').onclick=enableSpeech;\n $('mafiaVoiceJoin').onclick=joinVoice;
+ $('mafiaSpeechEnable').onclick=enableSpeech;
+ $('mafiaVoiceJoin').onclick=joinVoice;
  $('mafiaVoiceMute').onclick=toggleMute;
  $('mafiaVoiceLeave').onclick=leaveVoice;
  $('mafiaSpeechInput').onclick=toggleRecognition;
@@ -150,6 +151,9 @@ function watchBotMessages(){
  const solo=$('soloChat');if(solo){const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1||!node.classList.contains('chatmsg'))return;const name=node.querySelector('b')?.textContent?.trim()||'';const line=String(node.textContent||'').replace(name,'').replace(/^\s*[:：]\s*/, '').trim();const key=name+'|'+line;if(name&&name!=='النظام'&&name!==String(localStorage.getItem('mafia_display_name')||'').trim()&&line&&!spokenSolo.has(key)){spokenSolo.add(key);speakBot(name,line)}})));observer.observe(solo,{childList:true})}
 }
 function init(){
+ makeDock();
+ const panelObserver=new MutationObserver(()=>makeDock());
+ ['gamePanel','roomPanel'].forEach(id=>{const el=$(id);if(el)panelObserver.observe(el,{attributes:true,attributeFilter:['class']})});
  watchBotMessages();
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recognition){recognition.stop();recognition=null}});
 }
