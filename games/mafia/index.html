@@ -485,7 +485,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false,autoBotBusy=false,autoBotKey='',nightPresentationBusy=false,nightPresentationDone='',lastInspection=null,cinemaMode=true,cinema3DState=null,cinemaSnapshot=null;
+let user=null,roomId=null,roomHost=false,roomChannel=null,authMode='login',solo=null,autoSpectatorBusy=false,autoBotBusy=false,autoPhaseBusy=false,autoBotKey='',nightPresentationBusy=false,nightPresentationDone='',lastInspection=null,cinemaMode=true,cinema3DState=null,cinemaSnapshot=null;
 let mafiaTurnClockKey='',mafiaTurnClockUntil=0,mafiaTurnClockTimer=null,mafiaVoteClockKey='',mafiaVoteClockUntil=0,mafiaVoteClockTimer=null;
 const $=id=>document.getElementById(id);
 const show=(id,on=true)=>{const el=$(id);el.classList.toggle('show',on);if(id==='entryPanel'||id==='setupPanel')el.style.display=on?'block':'none'};
@@ -650,11 +650,18 @@ async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:ro
   panel.hidden=true;nightPresentationBusy=false;if(roomId!==presentationRoomId)return;nightPresentationDone=nightKey;
   await loadGame();return;
  }
- document.body.classList.add('mafia-playing');document.body.classList.toggle('mafia-voting',snap.room.phase==='voting');document.body.classList.toggle('mafia-defense',snap.room.phase==='voting'&&snap.room.settings?.ballot_stage==='defense');roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');const roleHelp={'مافيا':'تتشاور سراً مع فريقك وتختارون هدفاً كل ليلة. استخدموا الخداع ولا تكشفوا بعضكم.','مواطن':'راقب الكلام والتصويت، واربط المواقف السابقة حتى تساعد البلدة على كشف المافيا.','الشيخ':'تحرّى عن لاعب كل ليلة؛ نتيجة التحقيق سرية لك ويمكنك كشفها أو استخدامها بحذر.','البنت':'اختاري لاعباً لحمايته كل ليلة. لا يمكنك حماية نفسك أو تكرار حماية الشخص نفسه ليلتين متتاليتين.','القناص':'معك طلقة واحدة طوال المباراة. أطلق عندما تقتنع أو أجّلها واحتفظ بها لجولة لاحقة.','العمدة':'اكشف كرتك علناً لتصبح قيمة صوتك ثلاثة أصوات في التصويت.','الولد':'تحصل سراً على إشارة بمن نال أكثر اتهامات علنية؛ كثرة الاتهام ليست دليلاً على أنه مافيا.'};$('myRoleDescription').textContent=snap.me.is_spectator?'تتابع المباراة من الخارج.':(roleHelp[snap.me.role]||'راقب الأحداث واستخدم قدرة كرتك عندما يحين دورك.');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator,snap.room.settings?.ballot_stage||'nomination',snap.me.player_id);$('boyClueBox').hidden=!(snap.me.role==='الولد'&&snap.me.alive&&snap.boy_clue);$('boyClueBox').textContent=snap.boy_clue?'🧒 إشارة سرية للولد: '+snap.boy_clue.name+' هو الأكثر تعرّضاً للاتهام العلني هذه الجولة ('+snap.boy_clue.accusations+' إشارات). هذا دليل على اتجاه النقاش، وليس دليلاً على كرت اللاعب.':'';renderActivity(snap.activity||[],snap.room.night_result);renderTable(snap);const ballotStage=snap.room.settings?.ballot_stage||'nomination';
+ document.body.classList.add('mafia-playing');document.body.classList.toggle('mafia-night',snap.room.phase==='night');document.body.classList.toggle('mafia-day',snap.room.phase==='day');document.body.classList.toggle('mafia-voting',snap.room.phase==='voting');document.body.classList.toggle('mafia-defense',snap.room.phase==='voting'&&snap.room.settings?.ballot_stage==='defense');roomHost=!!(user&&snap.room.host_user_id===user.id);show('roomPanel',false);show('gamePanel',true);$('spectatorBanner').classList.toggle('show',!!snap.me.is_spectator);$('spectatorRoles').textContent=snap.me.is_spectator?'الأدوار المكشوفة للمشاهد: '+(snap.players||[]).map(p=>p.name+' — '+(p.revealed_role||'غير معروف')).join(' · '):'';$('myRole').textContent=snap.me.is_spectator?'مشاهد':(snap.me.role||'بانتظار توزيع الدور');const roleHelp={'مافيا':'تتشاور سراً مع فريقك وتختارون هدفاً كل ليلة. استخدموا الخداع ولا تكشفوا بعضكم.','مواطن':'راقب الكلام والتصويت، واربط المواقف السابقة حتى تساعد البلدة على كشف المافيا.','الشيخ':'تحرّى عن لاعب كل ليلة؛ نتيجة التحقيق سرية لك ويمكنك كشفها أو استخدامها بحذر.','البنت':'اختاري لاعباً لحمايته كل ليلة. لا يمكنك حماية نفسك أو تكرار حماية الشخص نفسه ليلتين متتاليتين.','القناص':'معك طلقة واحدة طوال المباراة. أطلق عندما تقتنع أو أجّلها واحتفظ بها لجولة لاحقة.','العمدة':'اكشف كرتك علناً لتصبح قيمة صوتك ثلاثة أصوات في التصويت.','الولد':'تحصل سراً على إشارة بمن نال أكثر اتهامات علنية؛ كثرة الاتهام ليست دليلاً على أنه مافيا.'};$('myRoleDescription').textContent=snap.me.is_spectator?'تتابع المباراة من الخارج.':(roleHelp[snap.me.role]||'راقب الأحداث واستخدم قدرة كرتك عندما يحين دورك.');$('myTeam').textContent=snap.me.is_spectator?'تم إيقاف مشاركتك بعد خروجك من اللعبة.':(snap.me.team==='mafia'?'فريق المافيا':snap.me.team==='town'?'فريق البلدة':'');renderGamePlayers(snap.players,!!snap.me.is_spectator,snap.room.settings?.ballot_stage||'nomination',snap.me.player_id);$('boyClueBox').hidden=!(snap.me.role==='الولد'&&snap.me.alive&&snap.boy_clue);$('boyClueBox').textContent=snap.boy_clue?'🧒 إشارة سرية للولد: '+snap.boy_clue.name+' هو الأكثر تعرّضاً للاتهام العلني هذه الجولة ('+snap.boy_clue.accusations+' إشارات). هذا دليل على اتجاه النقاش، وليس دليلاً على كرت اللاعب.':'';renderActivity(snap.activity||[],snap.room.night_result);renderTable(snap);const ballotStage=snap.room.settings?.ballot_stage||'nomination';
  $('voteTitle').textContent=ballotStage==='defense'?'⚖️ مرافعة الدفاع — اسمعوا قبل القرار':ballotStage==='final'?'🗳️ التصويت النهائي بعد الدفاع':'🗳️ الترشيح الأول — من يحتاج أن يبرر؟';
  $('voteDescription').textContent=ballotStage==='defense'?'لا تصوّتوا الآن. اللاعب المرشح يأخذ وقته لشرح موقفه، وبعد انتهاء دفاعه نعيد التصويت من الصفر.':ballotStage==='final'?'أعيد التصويت بعد سماع الدفاع. يمكنك تغيير اختيارك حتى يحسم المضيف النتيجة.':'اختاروا الشخص الأكثر إثارة للشك. الترشيح لا يخرجه من اللعبة؛ سيحصل أولاً على فرصة دفاع كاملة.';
- $('voteTitle').hidden=snap.room.phase!=='voting';$('voteDescription').hidden=snap.room.phase!=='voting';$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting'||ballotStage==='defense';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);runDirector(snap).catch(e=>console.warn('director',e));autoBotDiscussion(snap);document.querySelectorAll('[data-phase]').forEach(b=>b.hidden=!roomHost||snap.room.status!=='playing'||b.dataset.phase==='day'||(b.dataset.phase==='voting'&&snap.room.phase!=='day')||(b.dataset.phase==='night'&&snap.room.phase!=='voting'));$('phaseControls').hidden=!roomHost||snap.room.status!=='playing';if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe();autoSpectatorProgress(snap)}
+ $('voteTitle').hidden=snap.room.phase!=='voting';$('voteDescription').hidden=snap.room.phase!=='voting';$('voteGrid').hidden=snap.me.is_spectator||snap.room.phase!=='voting'||ballotStage==='defense';$('chatInput').disabled=!!snap.me.is_spectator;$('sendMessageBtn').disabled=!!snap.me.is_spectator;$('chatInput').placeholder=snap.me.is_spectator?'المشاهدة فقط — لا يمكنك الكتابة':'اكتب تبريرك أو اتهامك';document.querySelector('.chatrow').style.display=snap.me.is_spectator?'none':'flex';$('gameStatus').textContent='الغرفة '+snap.room.code+' · الجولة '+snap.room.round+' · '+(snap.room.status==='finished'?'انتهت المباراة — '+(snap.room.settings?.winner==='mafia'?'فوز المافيا':'فوز المواطنين'):snap.room.phase==='night'?'الليل':snap.room.phase==='day'?'النهار':'التصويت'); if(snap.room.status==='finished'){document.querySelector('.chatrow').style.display='none';$('chatInput').disabled=true;$('sendMessageBtn').disabled=true;}renderNight(snap);runDirector(snap).catch(e=>console.warn('director',e));autoBotDiscussion(snap);$('phaseControls').hidden=true;autoPhaseProgress(snap);if(roomChannel)db.removeChannel(roomChannel);roomChannel=db.channel('mafia-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_messages',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_requests',filter:'room_id=eq.'+roomId},()=>loadGame()).on('postgres_changes',{event:'*',schema:'public',table:'mafia_bot_speech_votes',filter:'room_id=eq.'+roomId},()=>loadGame()).subscribe();autoSpectatorProgress(snap)}
 
+async function autoPhaseProgress(snap){
+ if(autoPhaseBusy||!roomHost||!snap?.room||snap.room.status!=='playing'||snap.room.phase!=='day'||!snap.room.settings?.discussion_complete)return;
+ autoPhaseBusy=true;
+ try{await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'voting'});}
+ catch(e){note('gameMessage','تعذّر فتح التصويت تلقائياً: '+(e.message||'خطأ غير معروف'));}
+ finally{autoPhaseBusy=false;loadGame().catch(e=>note('gameMessage',e.message));}
+}
 async function autoBotDiscussion(snap){
  const defenseStage=snap?.room?.phase==='voting'&&snap.room.settings?.ballot_stage==='defense';
  if(autoBotBusy||!roomHost||!snap||snap.room?.status!=='playing'||(snap.room?.phase!=='day'&&!defenseStage))return;
@@ -736,6 +743,7 @@ function isLegendary(n){return ['دكتور المافيا','ديكتاتور ا
 function renderNight(s){
  const panel=$('nightPanel'),ready=$('nightReadyBtn'),targets=$('nightTargets'),team=$('nightTeammates'),result=$('nightResultBox'),inspection=$('inspectionResult');
  inspection.hidden=!lastInspection; if(lastInspection)inspection.textContent=lastInspection;
+ const scene=$('tableScene');if(scene?.parentElement){if(s.room.phase==='night')scene.parentElement.insertBefore(panel,scene);else scene.parentElement.insertBefore(panel,scene.nextSibling);}
  panel.hidden=s.room.phase!=='night';targets.innerHTML='';team.hidden=true;ready.hidden=true;result.hidden=true;
  if(s.me.is_spectator){const stage=s.room.night_stage;const roleMap={mafia:'مافيا',girl:'البنت',sheikh:'الشيخ',sniper:'القناص'};const roleNames=(s.players||[]).filter(p=>p.revealed_role===roleMap[stage]).map(p=>p.name);$('nightTitle').textContent=stage==='ready'?'🌙 الجميع يغمض عيونه':stage==='mafia'?'🔴 المافيا تفتح عيونها':stage==='girl'?'🛡️ البنت تفتح عيونها':stage==='sheikh'?'🔎 الشيخ يفتح عيونه':stage==='sniper'?'🎯 القنّاص يفتح عيونه':'👁️ مشاهدة المرحلة الليلية';$('nightCopy').textContent=stage==='ready'?'تستعد الأدوار السرية لبدء الليل.':(roleNames.length?('اللاعبون الذين يفتحون أعينهم الآن: '+roleNames.join('، ')):'لا يوجد لاعب حي بهذا الدور حالياً.')+' — أنت تشاهد فقط ولا يمكنك تنفيذ أي حركة.';return;}
  if(s.room.phase==='night'){
@@ -957,4 +965,46 @@ document.addEventListener('change',event=>{if(event.target.matches('select,input
 #gamePanel.show .mafia-featured-speaker{max-width:66%!important;bottom:4px!important}
 #gamePanel.show .mafia-featured-speaker img{width:40px!important;height:46px!important}
 @media(max-width:430px){#gamePanel.show #tableSeats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* === MOBILE GAME FLOW: expose the current action, hide confusing manual phase buttons === */
+#gamePanel.show #phaseControls{display:none!important}
+#gamePanel.show>.game-stage{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}
+#gamePanel.show>.game-chat{min-height:0!important;overflow:hidden!important}
+#gamePanel.show .mafia-voice-dock{flex:0 0 auto!important;max-width:100%!important}
+body.mafia-night #gamePanel.show>.game-stage{flex:0 0 70%!important;height:70%!important;max-height:70%!important;overflow-y:auto!important}
+body.mafia-night #gamePanel.show>.game-chat{flex:1 1 30%!important}
+body.mafia-night #gamePanel.show #mafiaDirector,
+body.mafia-night #gamePanel.show #gameMessage,
+body.mafia-night #gamePanel.show .rolecard,
+body.mafia-night #gamePanel.show #discussionPanel,
+body.mafia-night #gamePanel.show #phaseControls,
+body.mafia-night #gamePanel.show #voteTitle,
+body.mafia-night #gamePanel.show #voteDescription,
+body.mafia-night #gamePanel.show #voteGrid,
+body.mafia-night #gamePanel.show #resolveVotesBtn{display:none!important}
+body.mafia-night #gamePanel.show #tableScene{height:clamp(80px,13vh,112px)!important;min-height:80px!important;max-height:112px!important;margin:3px auto!important}
+body.mafia-night #gamePanel.show .mafia-cinema-art{height:100%!important}
+body.mafia-night #gamePanel.show #tableSeats{display:none!important}
+body.mafia-night #gamePanel.show #nightPanel{display:block!important;margin:5px 0 8px!important;padding:12px!important;overflow:visible!important}
+body.mafia-night #gamePanel.show #nightTitle{font-size:20px!important;margin:4px 0!important}
+body.mafia-night #gamePanel.show #nightCopy{font-size:13px!important;line-height:1.65!important;margin:5px 0!important}
+body.mafia-night #gamePanel.show #nightReadyBtn{display:block!important;min-height:54px!important;font-size:16px!important;font-weight:900!important;margin-top:9px!important}
+body.mafia-night #gamePanel.show #nightTargets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;max-height:none!important}
+body.mafia-night #gamePanel.show #nightTargets button{display:block!important;min-height:43px!important;font-size:12px!important;padding:8px 6px!important}
+body.mafia-night #gamePanel.show #nightTeammates,
+body.mafia-night #gamePanel.show #inspectionResult{display:block!important;margin:6px 0!important}
+body.mafia-night #gamePanel.show #nightResultBox{display:none!important}
+body.mafia-day #gamePanel.show>.game-stage{overflow-y:auto!important}
+body.mafia-voting #gamePanel.show>.game-stage{overflow-y:auto!important}
+#gamePanel.show #nextTurnBtn:not([hidden]),
+#gamePanel.show #resolveVotesBtn:not([hidden]),
+#gamePanel.show #nightReadyBtn:not([hidden]){display:block!important;pointer-events:auto!important;position:relative!important;z-index:30!important}
+@media(max-height:430px){
+ body.mafia-night #gamePanel.show>.game-stage{flex-basis:74%!important;height:74%!important;max-height:74%!important}
+ body.mafia-night #gamePanel.show>.game-chat{flex-basis:26%!important}
+ body.mafia-night #gamePanel.show #tableScene{height:72px!important;min-height:70px!important}
+ body.mafia-night #gamePanel.show #nightPanel{padding:8px!important;margin:3px 0!important}
+ body.mafia-night #gamePanel.show #nightCopy{font-size:11px!important}
+ body.mafia-night #gamePanel.show #nightReadyBtn{min-height:46px!important}
+}
 </style></body></html>
