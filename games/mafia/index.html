@@ -591,9 +591,11 @@ function renderTable(snap){
   finally{brainBtn.disabled=false;brainBtn.textContent='🤖 اسمع مداخلة البوت'}
  };
  $('mayorRevealBtn').hidden=!!snap.me.is_spectator||!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&snap.room.status==='playing'&&!mayor);
- $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting'||snap.room.status!=='playing';
- if(snap.room.phase==='voting'&&snap.room.status==='playing'&&roomHost){
-  const key=[roomId,snap.room.round,'vote',snap.room.settings?.ballot_stage||'nomination'].join(':');
+ const ballotStageForButton=snap.room.settings?.ballot_stage||'nomination';
+ $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting'||snap.room.status!=='playing'||ballotStageForButton==='defense';
+ $('resolveVotesBtn').textContent=ballotStageForButton==='final'?'حسم التصويت النهائي وإعلان النتيجة':'إغلاق الترشيح وفتح الدفاع';
+ if(snap.room.phase==='voting'&&snap.room.status==='playing'&&roomHost&&ballotStageForButton!=='defense'){
+  const key=[roomId,snap.room.round,'vote',ballotStageForButton].join(':');
   if(mafiaVoteClockKey!==key){mafiaVoteClockKey=key;mafiaVoteClockUntil=Date.now()+22000;}
   const remaining=Math.max(0,mafiaVoteClockUntil-Date.now());
   $('resolveVotesBtn').disabled=remaining>0;
@@ -858,7 +860,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-14" defer></script>
+<script src="./voice-room.js?v=20261226-15" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
