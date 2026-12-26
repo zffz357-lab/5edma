@@ -596,7 +596,7 @@ async function autoBotDiscussion(snap){
   /* انتظر انتهاء الراوي أولاً حتى لا يتداخل صوت المخرج مع صوت اللاعب. */
   await new Promise(resolve=>setTimeout(resolve,700));
   if(window.speechSynthesis){
-   const voiceDeadline=Date.now()+14000;
+   const voiceDeadline=Date.now()+30000;
    while((speechSynthesis.speaking||speechSynthesis.pending)&&Date.now()<voiceDeadline)
     await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -606,8 +606,10 @@ async function autoBotDiscussion(snap){
   const speech=String(data.speech||'').trim();
   note('gameMessage','🤖 '+(data.player||speaker.name)+': '+speech);
   /* لا ننتقل للاعب التالي قبل أن يأخذ البوت وقته في الكلام. */
-  const speakingMs=Math.min(24000,Math.max(7000,speech.length*145));
-  await new Promise(resolve=>setTimeout(resolve,speakingMs));
+  const minimumHoldUntil=Date.now()+Math.min(24000,Math.max(7000,speech.length*110));
+  const speechDeadline=Date.now()+35000;
+  while(Date.now()<speechDeadline && (Date.now()<minimumHoldUntil || (window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))))
+   await new Promise(resolve=>setTimeout(resolve,250));
   await rpc('mafia_advance_turn',{p_room_id:roomId});
  }catch(e){autoBotKey='';note('gameMessage','تعذّر تشغيل دور البوت تلقائياً: '+(e.message||'خطأ غير معروف'))}
  finally{autoBotBusy=false;loadGame().catch(e=>note('gameMessage',e.message))}
