@@ -150,8 +150,7 @@ function watchBotMessages(){
  const solo=$('soloChat');if(solo){const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1||!node.classList.contains('chatmsg'))return;const name=node.querySelector('b')?.textContent?.trim()||'';const line=String(node.textContent||'').replace(name,'').replace(/^\s*[:：]\s*/, '').trim();const key=name+'|'+line;if(name&&name!=='النظام'&&name!==String(localStorage.getItem('mafia_display_name')||'').trim()&&line&&!spokenSolo.has(key)){spokenSolo.add(key);speakBot(name,line)}})));observer.observe(solo,{childList:true})}
 }
 function init(){
- makeDock();watchBotMessages();
- ['gamePanel','roomPanel'].forEach(id=>{const panel=$(id);if(panel)new MutationObserver(()=>makeDock()).observe(panel,{attributes:true,attributeFilter:['class']})});
+ watchBotMessages();
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recognition){recognition.stop();recognition=null}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
