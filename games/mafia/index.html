@@ -709,7 +709,7 @@ function cinemaCaptionFor(s){
   const captions={ready:['بداية الليل','الجميع يغمض عينيه'],mafia:['دور المافيا','الظلال تتحرك حول الطاولة'],girl:['دور الحماية','تبدأ لحظة الحماية'],sheikh:['دور التحقيق','يبدأ التحقيق بسرية'],sniper:['لحظة القنّاص','طلقة واحدة قد تقلب نتيجة المباراة']};
   [a,b]=captions[stage]||captions.ready;
  }else if(phase==='day'){a='النقاش مفتوح';b='اتهامات وتبريرات بين اللاعبين'}
- else if(phase==='voting'){a='لحظة التصويت';b='كل لاعب يختار قراره'}
+ else if(phase==='voting'&&s.room?.settings?.ballot_stage==='defense'){a='مرافعة الدفاع';b='المجلس يسمع الرواية قبل التصويت النهائي'}else if(phase==='voting'&&s.room?.settings?.ballot_stage==='final'){a='التصويت النهائي';b='بعد سماع الدفاع، كل صوت قد يغيّر مصير المجلس'}else if(phase==='voting'){a='الترشيح الأول';b='اختاروا من يحتاج إلى تبرير موقفه'}
  if(s.room?.status==='finished'){a='نهاية المباراة';b='انكشفت الحقيقة'}
  $('cinemaPhase').textContent=a;$('cinemaCaption').textContent=b;
 }
@@ -858,7 +858,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-13" defer></script>
+<script src="./voice-room.js?v=20261226-14" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
@@ -921,7 +921,7 @@ async function runDirector(snap){
  if(snap.room.phase==='day'&&snap.room.night_result){const k=[roomId,snap.room.round,'result'].join(':');if(k!==directorEventKey&&!directorBusy){directorEventKey=k;directorBusy=true;try{await directNightResult(snap)}finally{directorBusy=false}return}}
  const speaker=(snap.players||[]).find(p=>p.alive&&Number(p.seat)===Number(snap.room.current_turn_seat));
  if(snap.room.phase==='day'&&speaker){const k=[roomId,snap.room.round,'speaker',speaker.id,snap.room.settings?.discussion_pass||0].join(':');if(k!==directorEventKey){directorEventKey=k;const line='الدور الآن مع '+speaker.name+'. خذ وقتك بالكلام، واسمعوا حجته كاملة. انتبهوا للتفاصيل، فقد نعود إليها في جولة لاحقة.';directorSet('الكاميرا على '+speaker.name,line,speaker.is_bot?'دور الذكاء الاصطناعي':'دور اللاعب');directorSound('soft');if(directorPrefs.voice)await directorVoice(line)}}
- else if(snap.room.phase==='voting'){const k=[roomId,snap.room.round,'vote'].join(':');if(k!==directorEventKey){directorEventKey=k;directorSet('لحظة الحقيقة — التصويت','كل صوت محسوب. اختاروا بعناية، فالقرار قد يغيّر مصير المجلس.','التصويت مفتوح');directorSound('heartbeat')}}
+ else if(snap.room.phase==='voting'){const stage=snap.room.settings?.ballot_stage||'nomination';const k=[roomId,snap.room.round,'vote',stage].join(':');if(k!==directorEventKey){directorEventKey=k;if(stage==='defense'){const nominee=(snap.players||[]).find(p=>p.id===snap.room.settings?.defense_player_id);const line=(nominee?.name||'المرشح')+' أمام المجلس الآن. اسمعوا دفاعه كاملاً، ولا تستعجلوا الحكم. بعد ما ينتهي، رح نعيد التصويت من البداية.';directorSet('المخرج — وقت الدفاع',line,'المرافعة مفتوحة');directorSound('heartbeat');if(directorPrefs.voice)await directorVoice(line)}else if(stage==='final'){directorSet('المخرج — التصويت النهائي','سمعنا الدفاع. هلق راجعوا قناعاتكم وصوّتوا من جديد؛ فيكن تغيّروا رأيكم إذا اقتنعتوا.','التصويت النهائي');directorSound('bell')}else{directorSet('المخرج — الترشيح الأول','كل صوت بيرشح شخصاً لحتى يسمع المجلس تبريره. الترشيح مو حكم نهائي ولا إخراج من اللعبة.','اختيار المرشح');directorSound('heartbeat')}}}
  else if(snap.room.status==='finished'){directorSet('انتهت الحكاية','انكشفت الأدوار، وعُرفت هوية الفريق الفائز.','نهاية المباراة');directorSound('bell')}
 }
 function initDirectorSettings(){
