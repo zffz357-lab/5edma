@@ -673,12 +673,11 @@ async function autoBotDiscussion(snap){
  try{
   note('gameMessage',defenseStage?'⚖️ '+speaker.name+' يجمع أفكاره ويراجع كل الاتهامات قبل مرافعته…':'🤖 '+speaker.name+' عم يراجع مداخلات الجولة السابقة، ويفكر قبل ما يرد…');
   await new Promise(resolve=>setTimeout(resolve,1800));
-  if(window.speechSynthesis){const voiceDeadline=Date.now()+45000;while((speechSynthesis.speaking||speechSynthesis.pending)&&Date.now()<voiceDeadline)await new Promise(resolve=>setTimeout(resolve,300));}
   await new Promise(resolve=>setTimeout(resolve,Math.min(18000,5000+Math.random()*13000)));
   const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:speaker.id,mode:defenseStage?'defense':'speech'}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const speech=String(data.speech||'').trim();
-  note('gameMessage','🤖 '+(data.player||speaker.name)+': '+speech);
+  note('gameMessage','🤖 '+(data.player||speaker.name)+': '+speech);if(window.MafiaVoice?.speakBot)window.MafiaVoice.speakBot(data.player||speaker.name,speech);
   /* المداخلة الطويلة تأخذ وقتها الحقيقي؛ قد تصل إلى أربع دقائق حسب طولها والصوت. */
   const holdMs=Math.min(240000,Math.max(18000,speech.length*105));
   const minimumHoldUntil=Date.now()+holdMs,speechDeadline=Date.now()+240000;
@@ -721,7 +720,7 @@ async function autoSpectatorProgress(snap){
    if(nominee?.is_bot){
     const {data,error}=await db.functions.invoke('mafia-brain',{body:{room_id:roomId,bot_player_id:nominee.id,mode:'defense'}});
     if(error)throw error;if(data?.error)throw new Error(data.error);
-    note('gameMessage','🤖 '+nominee.name+': '+data.speech);
+    note('gameMessage','🤖 '+nominee.name+': '+data.speech);if(window.MafiaVoice?.speakBot)window.MafiaVoice.speakBot(nominee.name,data.speech);
     await new Promise(resolve=>setTimeout(resolve,Math.min(240000,Math.max(18000,String(data.speech||'').length*105))));
     await rpc('mafia_finish_defense',{p_room_id:roomId});changed=true;
    }
