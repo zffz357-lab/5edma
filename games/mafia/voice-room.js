@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,lastBotLine='',lastBotName='',voiceTurnActive=false,voiceConnecting=false;
+let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,speechEnabled=false,lastBotLine='',lastBotName='',voiceTurnActive=false,voiceConnecting=false;
 const peers=new Map(),pendingIce=new Map(),spokenSolo=new Set();
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
@@ -134,11 +134,12 @@ function chooseVoice(persona,voices){
 }
 function enableSpeech(){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus('هذا المتصفح لا يدعم النطق الصوتي.');return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات. سنسمع الآن حديث اللاعبين.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onerror=()=>setStatus('تعذر تشغيل الصوت؛ تأكد من صوت الجهاز وإعدادات المتصفح');speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();setStatus('جارٍ تفعيل الصوت…')}catch(e){setStatus('تعذر تفعيل الصوت: '+(e.message||''))}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('تم تفعيل صوت البوتات.');u.lang='ar';u.volume=1;u.rate=.9;u.onstart=()=>setStatus('صوت البوتات مفعّل وجاهز');u.onend=()=>{speechEnabled=true;setStatus('صوت البوتات مفعّل — يبدأ كل بوت عند دوره');if(lastBotLine)setTimeout(()=>speakBot(lastBotName,lastBotLine),180)};u.onerror=()=>{speechEnabled=true;setStatus('تم تفعيل الصوت؛ إذا لم تسمع تأكد من صوت الجهاز');if(lastBotLine)speakBot(lastBotName,lastBotLine)};speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();setStatus('جارٍ تفعيل الصوت…')}catch(e){speechEnabled=true;setStatus('تعذر تفعيل الصوت: '+(e.message||''))}
 }
 function speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  lastBotName=name||'بوت';lastBotLine=text;
+ if(!speechEnabled){setStatus('حديث '+lastBotName+' جاهز — اضغط تفعيل صوت البوتات');return;}
  if($('mafiaReplayBot'))$('mafiaReplayBot').disabled=false;
  const persona=personaFor(lastBotName),voices=speechSynthesis.getVoices(),voice=chooseVoice(persona,voices);
  const rate=persona==='elder'?0.78:persona==='calm'?0.84:persona==='female'?0.92:persona==='rough'?0.88:0.9;
