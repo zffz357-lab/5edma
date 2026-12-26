@@ -820,20 +820,26 @@ $('nextTurnBtn').onclick=async()=>{try{const s=await rpc('mafia_room_snapshot',{
 $('leaveGameBtn').onclick=async()=>{if(!confirm('هل تريد الخروج من الغرفة نهائياً؟ لن تستطيع متابعة هذه المباراة بعد الخروج.'))return;try{await rpc('mafia_leave_room',{p_room_id:roomId});if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}roomId=null;localStorage.removeItem('mafia_last_room_id');roomHost=false;lastInspection=null;document.body.classList.remove('mafia-playing','mafia-night','mafia-day','mafia-voting','mafia-defense');show('gamePanel',false);show('roomPanel',false);show('accountPanel',true);note('accountMessage','خرجت من الغرفة بنجاح.')}catch(e){note('gameMessage','تعذر الخروج من الغرفة: '+e.message)}};
 $('mayorRevealBtn').onclick=async()=>{try{const r=await rpc('mafia_mayor_reveal',{p_room_id:roomId});note('gameMessage','كشف العمدة كرتَه أمام الجميع.');await loadGame()}catch(e){note('gameMessage',e.message)}};
 $('resolveVotesBtn').onclick=async()=>{try{const r=await rpc('mafia_resolve_votes',{p_room_id:roomId});if(r.defense_pending){note('gameMessage','⚖️ تم ترشيح '+r.name+' للدفاع. الآن اسمعوا روايته قبل التصويت النهائي.');}else if(r.tie){note('gameMessage',r.reason||'تعادل؛ أعيدوا الترشيح.');}else{if(r.eliminated)note('gameMessage','خرج '+r.name+' من اللعبة، وكرتُه هو: '+r.role+'.');else note('gameMessage',(r.reason||'لم يخرج أحد.')+' — ننتقل إلى الليل.');await rpc('mafia_host_set_phase',{p_room_id:roomId,p_phase:'night'});}await loadGame()}catch(e){note('gameMessage',e.message)}};
+async function resumeRoomById(id){
+ const snap=await rpc('mafia_room_snapshot',{p_room_id:id});
+ if(!['playing','lobby'].includes(snap.room.status))return false;
+ roomId=id;localStorage.setItem('mafia_last_room_id',id);roomHost=!!(user&&snap.room.host_user_id===user.id);
+ $('roomCodeDisplay').textContent=snap.room.code||'------';
+ show('entryPanel',false);show('setupPanel',false);show('accountPanel',false);
+ if(snap.room.status==='playing'){show('roomPanel',false);await loadGame();}
+ else{show('roomPanel',true);await refreshRoom();}
+ return true;
+}
 async function restore(){
  const {data}=await db.auth.getSession();if(!data.session)return;user=data.session.user;
- const savedRoom=localStorage.getItem('mafia_last_room_id');
- if(savedRoom){
+ let savedRoom=localStorage.getItem('mafia_last_room_id');
+ if(savedRoom){try{if(await resumeRoomById(savedRoom))return;}catch(e){}localStorage.removeItem('mafia_last_room_id');savedRoom='';}
+ if(!savedRoom){
   try{
-   const snap=await rpc('mafia_room_snapshot',{p_room_id:savedRoom});roomId=savedRoom;roomHost=!!(user&&snap.room.host_user_id===user.id);
-   if(snap.room.status==='playing'){
-    show('entryPanel',false);show('setupPanel',false);show('accountPanel',false);show('roomPanel',false);await loadGame();return;
-   }
-   if(snap.room.status==='lobby'){
-    show('entryPanel',false);show('setupPanel',false);show('accountPanel',false);show('roomPanel',true);$('roomCodeDisplay').textContent=snap.room.code||'------';await refreshRoom();return;
-   }
-   localStorage.removeItem('mafia_last_room_id');
-  }catch(e){localStorage.removeItem('mafia_last_room_id')}
+   const {data:mine,error}=await db.from('mafia_room_players').select('room_id,joined_at').eq('user_id',user.id).is('left_at',null).order('joined_at',{ascending:false}).limit(10);
+   if(error)throw error;
+   for(const row of mine||[]){try{if(await resumeRoomById(row.room_id))return;}catch(e){}}
+  }catch(e){}
  }
  await enterAccount();
 }
