@@ -4,6 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171923"><title>مافيا أونلاين | خدمة</title>
 <link rel="stylesheet" href="../../brand.css">
+<link rel="stylesheet" href="./voice.css?v=20261226-1">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10131d;color:#f7f4f0;font-family:Arial,sans-serif;min-height:100vh}
 .hero{padding:26px 16px 23px;text-align:center;background:radial-gradient(circle at 50% 0,#63313b,#25202c 55%,#171923);border-radius:0 0 28px 28px}
@@ -697,4 +698,6 @@ function botReply(text){let t=text.toLowerCase();let suspicious=/مافيا|كذ
 $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return;soloSay(t,nickname()||'أنت');$('soloInput').value='';let selected=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5).slice(0,Math.min(3,solo.bots.length));selected.forEach((b,i)=>setTimeout(()=>soloSay(botReply(t),b.name),350+i*550))};
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
-</script></body></html>
+</script>
+<script src="./voice-room.js?v=20261226-1" defer></script>
+</body></html>
