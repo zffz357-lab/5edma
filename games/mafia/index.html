@@ -336,8 +336,12 @@ h2{color:#f4d49c}
 #gamePanel.show .table-seat.camera-focus{z-index:6;transform:translate(-50%,-50%) scale(1.2)!important;border:2px solid #ffe4a5!important;box-shadow:0 0 0 6px #f2c56b33,0 0 38px #f2c56bcc,0 14px 28px #000b!important;filter:brightness(1.24)}
 #gamePanel.show .table-seat:not(.camera-focus){filter:brightness(.78)}
 #gamePanel.show .table-seat.dead{filter:grayscale(1) brightness(.5)}
+
+/* استجابة لمس موحّدة لكل أزرار المافيا */
+#gamePanel button,#roomPanel button,#lobbyPanel button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;touch-action:manipulation}
+#gamePanel button:active,#roomPanel button:active,#lobbyPanel button:active{transform:translateY(1px) scale(.975);filter:brightness(1.18)}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261226-7">
+<link rel="stylesheet" href="./voice.css?v=20261226-8">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -822,7 +826,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-7" defer></script>
+<script src="./voice-room.js?v=20261226-8" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
@@ -832,10 +836,11 @@ function directorSet(title,line,state='المخرج يتابع'){$('mafiaDirecto
 function directorSound(kind='soft'){
  if(!directorPrefs.sfx)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;directorAudio=directorAudio||new C();if(directorAudio.state==='suspended')directorAudio.resume();const c=directorAudio,t=c.currentTime;
- const tones=kind==='impact'?[92,58]:kind==='bell'?[660,880]:kind==='heartbeat'?[68,54]:[220,330];
- tones.forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=kind==='impact'?'triangle':'sine';o.frequency.setValueAtTime(hz,t+i*.13);g.gain.setValueAtTime(.0001,t+i*.13);g.gain.exponentialRampToValueAtTime(kind==='impact'?.18:.065,t+i*.13+.025);g.gain.exponentialRampToValueAtTime(.0001,t+i*.13+(kind==='impact'?.34:.45));o.connect(g);g.connect(c.destination);o.start(t+i*.13);o.stop(t+i*.13+.48)});
+ const tones=kind==='tap'?[520]:kind==='impact'?[92,58]:kind==='bell'?[660,880]:kind==='heartbeat'?[68,54]:[220,330];
+ tones.forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain(),at=t+i*(kind==='tap'?0:.13),duration=kind==='tap'?.13:kind==='impact'?.34:.45;o.type=kind==='impact'?'triangle':'sine';o.frequency.setValueAtTime(hz,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(kind==='tap'?.035:kind==='impact'?.18:.065,at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+duration+.02)});
  }catch(e){}
 }
+document.addEventListener('click',event=>{if(event.target.closest('#gamePanel button,#roomPanel button,#lobbyPanel button'))directorSound('tap')},true);
 function directorVoice(text){
  if(!directorPrefs.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||!text)return Promise.resolve();
  return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SY';u.rate=Math.min(1.15,Math.max(.78,Number(directorPrefs.rate)||.88));u.pitch=.88;u.volume=1;const voices=speechSynthesis.getVoices(),ar=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar[0])u.voice=ar[0];let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(fallback);resolve()};u.onend=finish;u.onerror=finish;const fallback=setTimeout(finish,Math.max(1800,text.length*145));speechSynthesis.speak(u);}catch(e){resolve()}});
