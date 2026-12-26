@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let client=null,channel=null,localStream=null,uid=null,roomCode=null,muted=false,recognition=null,lastBotLine='',lastBotName='';
+let client=null,channel=null,localStream=null,uid=null,roomCode=null,voiceRoomId=null,muted=false,recognition=null,lastBotLine='',lastBotName='';
 const peers=new Map(),pendingIce=new Map();
 const SUPABASE_URL='https://mankbdsgolwabyjlhgbq.supabase.co';
 const SUPABASE_KEY='sb_publishable_TyeZfdpFSx0dTmZcZVrGTQ_gaVhF92q';
@@ -63,8 +63,11 @@ async function joinVoice(){
   await ensureClient();
   roomCode=String($('roomCodeDisplay')?.textContent||'').trim().toUpperCase();
   if(!roomCode||roomCode==='------')throw new Error('ابدأ مباراة الغرفة أولاً حتى يظهر رمزها.');
+  const roomLookup=await client.from('mafia_rooms').select('id').eq('code',roomCode).maybeSingle();
+  if(roomLookup.error||!roomLookup.data?.id)throw new Error('لم أستطع التحقق من عضويتك في هذه الغرفة الصوتية.');
+  voiceRoomId=roomLookup.data.id;
   localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-  channel=client.channel('mafia-voice-'+roomCode,{config:{broadcast:{self:false}}});
+  channel=client.channel('mafia-voice-'+voiceRoomId,{config:{broadcast:{self:false}}});
   channel.on('broadcast',{event:'signal'},({payload})=>onSignal(payload).catch(e=>setStatus('مشكلة اتصال: '+e.message)));
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بالغرفة الصوتية.')),12000);channel.subscribe(status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(timer);reject(new Error('تعذر فتح قناة الصوت: '+status))}})});
   await channel.send({type:'broadcast',event:'signal',payload:{from:uid,to:'*',type:'hello'}});
@@ -99,24 +102,29 @@ function toggleRecognition(){
  recognition.onend=()=>{recognition=null;if($('mafiaSpeechInput'))$('mafiaSpeechInput').textContent='🗣️ احكي للبوتات'};
  recognition.start();
 }
-function chooseVoice(name,voices){
+function personaFor(name){
+ const n=String(name||'');
+ if(/ليان|تالا|جنى|رؤى|هبة|لمى|رنا|ديما|نور|سندس/i.test(n))return 'female';
+ if(/أبو|الحاج|كبير|عمّ|عمو/i.test(n))return 'elder';
+ if(/مازن|نديم|سليم/i.test(n))return 'calm';
+ if(/بوت\s*\d+/i.test(n)){const k=Number((n.match(/\d+/)||['1'])[0])%5;return ['female','young','calm','elder','rough'][k]}
+ const sum=[...n].reduce((a,c)=>a+c.charCodeAt(0),0);return ['young','female','calm','elder','rough'][sum%5];
+}
+function chooseVoice(persona,voices){
  const ar=voices.filter(v=>String(v.lang||'').toLowerCase().startsWith('ar'));
  if(!ar.length)return null;
- const female=/ليان|تالا|جنى|رؤى|هبة|لمى|رنا|ديما|نور|سندس/i.test(name);
- const elder=/أبو|الحاج|كبير|مازن/i.test(name);
- const index=ar.length===1?0:(female?1:elder?Math.min(2,ar.length-1):0);
+ const index=persona==='female'?1:persona==='elder'?Math.min(2,ar.length-1):persona==='calm'?Math.min(1,ar.length-1):0;
  return ar[index]||ar[0];
 }
 function speakBot(name,text){
  if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  lastBotName=name||'بوت';lastBotLine=text;
  if($('mafiaReplayBot'))$('mafiaReplayBot').disabled=false;
- const voices=speechSynthesis.getVoices();const utter=new SpeechSynthesisUtterance(text);
- utter.lang='ar-SY';const voice=chooseVoice(lastBotName,voices);if(voice)utter.voice=voice;
- const female=/ليان|تالا|جنى|رؤى|هبة|لمى|رنا|ديما|نور|سندس/i.test(lastBotName);
- const elder=/أبو|الحاج|كبير/i.test(lastBotName);
- const calm=/مازن|نديم|سليم/i.test(lastBotName);
- utter.pitch=female ? 1.18 : elder ? 0.78 : calm ? 0.88 : 1.02;utter.rate=elder ? 0.86 : calm ? 0.91 : 1.02;utter.volume=1;
+ const persona=personaFor(lastBotName),voices=speechSynthesis.getVoices(),utter=new SpeechSynthesisUtterance(text);
+ utter.lang='ar-SY';const voice=chooseVoice(persona,voices);if(voice)utter.voice=voice;
+ utter.pitch=persona==='female'?1.22:persona==='elder'?0.76:persona==='calm'?0.88:persona==='rough'?0.96:1.05;
+ utter.rate=persona==='elder'?0.84:persona==='calm'?0.91:persona==='female'?1.02:1.05;utter.volume=1;
+ utter.onend=()=>setStatus('صوت البوت جاهز');utter.onerror=()=>setStatus('تعذر تشغيل صوت البوت على هذا الجهاز');
  speechSynthesis.cancel();speechSynthesis.speak(utter);
  setStatus('البوت '+lastBotName+' عم يحكي');
 }
