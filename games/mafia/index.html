@@ -396,7 +396,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 #gamePanel.show #accusationTargets{display:flex;flex-wrap:wrap;max-height:42px;overflow:hidden;gap:4px}
 #gamePanel.show #accusationTargets button{padding:5px 7px;font-size:10px}
 </style>
-<link rel="stylesheet" href="./voice.css?v=20261226-anime1">
+<link rel="stylesheet" href="./voice.css?v=20261226-rooms1">
 </head>
 <body>
 <header class="hero"><div class="logo brand-word">خدمة <span>5EDMA</span></div><div class="symbol">🕵️</div><h1>مافيا صوتية</h1><p>مجلس مافيا بطاولة سينمائية وأدوار سرية ونقاشات ذكية. أنشئ غرفة، اجمع أصحابك، وافتحوا المايكات.</p></header>
@@ -428,12 +428,21 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
  <h2>حساب خدمة</h2><p class="muted" id="accountWelcome">أهلاً بك.</p>
  <label for="playerDisplayNameAccount" style="display:block;margin:12px 0 6px;font-size:13px">اسمك الذي سيظهر للاعبين والبوتات</label><input id="playerDisplayNameAccount" type="text" maxlength="24" placeholder="اكتب اسمك" style="width:100%;margin-bottom:8px"><button class="smallbtn" id="savePlayerNameAccountBtn" style="width:100%;margin-bottom:12px">حفظ الاسم</button><div class="actions"><button class="primary" id="createRoomBtn">إنشاء غرفة جديدة</button><button class="secondary" id="joinRoomBtn">الانضمام إلى غرفة برمز</button><button class="smallbtn" id="logoutBtn">تسجيل الخروج</button></div>
  <div class="note" id="accountMessage"></div>
- <div id="joinForm" style="display:none;margin-top:12px"><label>رمز الغرفة</label><input id="roomCode" type="text" maxlength="6" placeholder="مثلاً A1B2C3" style="width:100%;text-transform:uppercase"><button class="primary" id="confirmJoinBtn" style="margin-top:9px">دخول الغرفة</button></div>
+ <div class="room-create-fields" style="margin-top:14px;padding:12px;border:1px solid #6c5a43;border-radius:14px;background:#191e2a">
+  <h3 style="margin:0 0 8px">إنشاء غرفة باسمك</h3>
+  <label for="newRoomName">اسم الغرفة</label><input id="newRoomName" maxlength="32" placeholder="مثلاً غرفة فادي" style="width:100%">
+  <label for="newRoomPassword">كلمة السر (اختيارية — 6 أرقام)</label><input id="newRoomPassword" inputmode="numeric" maxlength="6" placeholder="اتركها فارغة لتكون مفتوحة" style="width:100%">
+  <button class="primary" id="createRoomBtn" style="width:100%;margin-top:10px">إنشاء الغرفة</button>
+ </div>
+ <div class="room-browser" style="margin-top:15px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">الغرف الموجودة الآن</h3><button class="smallbtn" id="refreshOpenRoomsBtn">تحديث القائمة</button></div>
+  <div id="openRoomsList" style="display:grid;gap:8px;margin-top:10px"><div class="muted">جاري تحميل الغرف…</div></div>
+ </div>
+ <div id="joinForm" style="display:none"></div>
 </section>
 
 <section class="panel" id="roomPanel">
- <h2>غرفتك</h2><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="codebig" id="roomCodeDisplay">------</div><button class="smallbtn" id="editRoomNameBtn">✏️ تعديل اسمي</button></div><div class="actions" style="grid-template-columns:1fr 1fr;margin:6px 0 10px"><button class="smallbtn" id="copyRoomLinkBtn">📋 نسخ رابط الدعوة</button><button class="smallbtn" id="shareRoomLinkBtn">📲 إرسال واتساب / مشاركة</button></div><p class="muted">انسخ الرابط وأرسله على واتساب؛ بعد فتحه وتسجيل الدخول يستطيع صديقك الانضمام مباشرة إلى هذه الغرفة.</p>
- <div class="rowline"><label>عدد البوتات</label><div style="display:flex;gap:8px;align-items:center"><select id="botCount"></select><button class="smallbtn" id="addBotsBtn">إضافة</button></div></div>
+ <h2 id="activeRoomTitle">غرفتك</h2><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="muted" id="roomAccessLabel">غرفة انتظار اللاعبين</div><button class="smallbtn" id="editRoomNameBtn">✏️ تعديل اسمي</button></div><div class="rowline"><label>إكمال المقاعد بالبوتات</label><div style="display:flex;gap:8px;align-items:center"><select id="botCount"></select><button class="smallbtn" id="addBotsBtn">إضافة بوتات</button></div></div>
  <div class="playerslist" id="lobbyPlayers"></div>
  <button class="primary" id="startRoomBtn">بدء اللعبة وتوزيع الأدوار</button>
  <div class="note" id="roomMessage"></div>
@@ -441,7 +450,7 @@ body.mafia-defense #gamePanel.show #discussionPanel{display:block!important}
 
 <section class="panel" id="gamePanel">
  <div class="game-stage">
- <div class="game-topbar" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>اللعبة بدأت</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="smallbtn" id="gameWhatsAppInviteBtn">📲 دعوة واتساب</button><button class="smallbtn" id="editGameNameBtn">✏️ اسمي</button><button class="smallbtn" id="leaveGameBtn">خروج من الغرفة</button></div></div><section class="mafia-director" id="mafiaDirector" aria-live="polite"><div class="mafia-director-seal">🎙️</div><div class="mafia-director-copy"><strong id="mafiaDirectorTitle">المخرج — مجلس المافيا</strong><span id="mafiaDirectorLine">كل لاعب إله دوره… والليلة إلها أسرارها.</span></div><div class="mafia-director-state" id="mafiaDirectorState">المجلس جاهز</div><details class="mafia-director-settings"><summary>⚙️</summary><div class="director-settings-pop"><label><input id="directorVoiceToggle" type="checkbox"> صوت المخرج</label><label><input id="directorSfxToggle" type="checkbox"> المؤثرات</label><label>سرعة التعليق <select id="directorRate"><option value="0.85">هادئ</option><option value="1" selected>طبيعي</option><option value="1.15">سريع</option></select></label></div></details></section><div id="spectatorBanner" class="spectator-banner">👁️ تم إخراجك من الجولة. أنت الآن مشاهد: تابع الشات واكتشف الأدوار، ولن تستطيع الكتابة أو التصويت أو تنفيذ أي حركة.<div id="spectatorRoles" class="spectator-roles"></div></div><div class="statusline" id="gameStatus"></div><div class="note" id="gameMessage"></div><div id="tableScene" class="table-scene majlis"><div class="mafia-cinema-art" id="mafiaCinemaArt"></div><div class="mafia-countdown" id="mafiaCountdown"><div><strong id="mafiaCountdownNumber">3</strong><span id="mafiaCountdownCaption">استعدوا…</span></div></div><div class="mafia-night-vignette" id="mafiaNightVignette"></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><div id="inspectionResult" class="inspection-result" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small><small id="myRoleDescription" class="role-card-description"></small></div>
+ <div class="game-topbar" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>اللعبة بدأت</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="smallbtn" id="editGameNameBtn">✏️ اسمي</button><button class="smallbtn" id="leaveGameBtn">خروج من الغرفة</button></div></div><section class="mafia-director" id="mafiaDirector" aria-live="polite"><div class="mafia-director-seal">🎙️</div><div class="mafia-director-copy"><strong id="mafiaDirectorTitle">المخرج — مجلس المافيا</strong><span id="mafiaDirectorLine">كل لاعب إله دوره… والليلة إلها أسرارها.</span></div><div class="mafia-director-state" id="mafiaDirectorState">المجلس جاهز</div><details class="mafia-director-settings"><summary>⚙️</summary><div class="director-settings-pop"><label><input id="directorVoiceToggle" type="checkbox"> صوت المخرج</label><label><input id="directorSfxToggle" type="checkbox"> المؤثرات</label><label>سرعة التعليق <select id="directorRate"><option value="0.85">هادئ</option><option value="1" selected>طبيعي</option><option value="1.15">سريع</option></select></label></div></details></section><div id="spectatorBanner" class="spectator-banner">👁️ تم إخراجك من الجولة. أنت الآن مشاهد: تابع الشات واكتشف الأدوار، ولن تستطيع الكتابة أو التصويت أو تنفيذ أي حركة.<div id="spectatorRoles" class="spectator-roles"></div></div><div class="statusline" id="gameStatus"></div><div class="note" id="gameMessage"></div><div id="tableScene" class="table-scene majlis"><div class="mafia-cinema-art" id="mafiaCinemaArt"></div><div class="mafia-countdown" id="mafiaCountdown"><div><strong id="mafiaCountdownNumber">3</strong><span id="mafiaCountdownCaption">استعدوا…</span></div></div><div class="mafia-night-vignette" id="mafiaNightVignette"></div><div id="tableSeats"></div></div><section id="nightPanel" class="night-panel" hidden><div class="night-eyebrow">ليلة المافيا · الأدوار السرية</div><h3 id="nightTitle" class="night-title">أغمضوا أعينكم</h3><p id="nightCopy" class="night-copy">انتظر إشارة دورك، ولا تكشف هويتك لأحد.</p><div id="nightTeammates" class="night-teammates" hidden></div><div id="inspectionResult" class="inspection-result" hidden></div><button id="nightReadyBtn" class="primary night-ready" hidden>أنا جاهز — أغمضت عيني</button><div id="nightTargets" class="votegrid"></div></section><div id="nightResultBox" class="night-result" hidden></div><div class="rolecard">كرتك السري<strong id="myRole">—</strong><small id="myTeam"></small><small id="myRoleDescription" class="role-card-description"></small></div>
  <div class="playerslist" id="gamePlayers"></div>
  <div class="discussion-panel" id="discussionPanel"><div class="speaker-line"><span>🎙️ دور الحديث الحالي</span><strong id="speakerName">—</strong></div><p class="muted" id="turnHint">يبدأ الدور من المقعد التالي للمضيف، ويمشي بالتتابع باتجاه عقارب الساعة.</p><div id="botSpeechApproval" class="bot-approval"></div><div id="accusationTargets" class="votegrid"></div><div class="turn-actions"><button class="smallbtn" id="nextTurnBtn">انتهى كلامي — التالي</button><button class="smallbtn" id="brainSpeakBtn" hidden>🤖 خلّي البوت يحكي</button><button class="smallbtn" id="mayorRevealBtn" hidden>⚖️ كشف كرت العمدة</button></div></div>
  <div class="actions" id="phaseControls"><button class="secondary" data-phase="day">فتح النقاش النهاري</button><button class="secondary" data-phase="voting">فتح التصويت</button><button class="secondary" data-phase="night">بدء الليل / الجولة التالية</button></div>
@@ -498,52 +507,54 @@ $('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';setA
 $('closeAuth').onclick=()=>show('authModal',false);
 $('accountBtn').onclick=openAuth;
 $('authForm').onsubmit=async e=>{e.preventDefault();let phone=normalizePhone($('authPhone').value),pass=$('authPassword').value;if(!/^09\d{8}$/.test(phone)){note('authMessage','رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ09.');return}if(pass.length<6){note('authMessage','كلمة المرور يجب أن تكون 6 أحرف على الأقل.');return}if(authMode==='register'&&pass!==$('authPassword2').value){note('authMessage','كلمتا المرور غير متطابقتين.');return}$('authSubmit').disabled=true;try{let r;if(authMode==='register'){r=await db.auth.signUp({email:phoneEmail(phone),password:pass});if(r.error)throw r.error;if(!r.data.session)throw new Error('يجب تعطيل تأكيد البريد الإلكتروني من إعدادات Supabase Auth كما في قسم الزواج.')}else{r=await db.auth.signInWithPassword({email:phoneEmail(phone),password:pass});if(r.error)throw r.error}user=r.data.user;show('authModal',false);enterAccount()}catch(err){note('authMessage',err.message||'تعذر تسجيل الدخول.')}finally{$('authSubmit').disabled=false}};
-async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);const saved=localStorage.getItem('mafia_display_name')||'';$('playerDisplayNameAccount').value=saved;$('playerDisplayName').value=saved;$('accountWelcome').textContent=incomingRoomCode?'وصلتك دعوة إلى غرفة '+incomingRoomCode+'؛ اكتب اسمك ثم اضغط دخول الغرفة.':'اكتب اسمك واضغط «إنشاء غرفة جديدة» لبدء مباراة تلقائية مع البوتات. لن تحتاج إلى فتح المايك أو إضافة اللاعبين يدوياً.';if(incomingRoomCode){$('roomCode').value=incomingRoomCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('joinForm').style.display='block';$('joinForm').scrollIntoView({block:'center',behavior:'smooth'});}}
+async function enterAccount(){if(!user)return;show('entryPanel',false);show('setupPanel',true);show('accountPanel',true);const saved=localStorage.getItem('mafia_display_name')||'';$('playerDisplayNameAccount').value=saved;$('playerDisplayName').value=saved;$('accountWelcome').textContent='أنشئ غرفتك باسم تختاره، أو اختر غرفة موجودة من القائمة. كلمة السر اختيارية؛ الغرف المفتوحة يدخلها الجميع مباشرة.';await refreshOpenRooms();}
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();user=null;roomId=null;show('accountPanel',false);show('roomPanel',false);show('gamePanel',false);show('entryPanel',true)};
 $('guestBtn').onclick=()=>{openAuth();note('entryNote','بعد تسجيل الدخول، اكتب اسمك واضغط «إنشاء غرفة جديدة». سنضيف البوتات ونبدأ التوزيع مباشرة.')};
 function hideRoomPanels(){show('roomPanel',false);show('gamePanel',false)}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 $('createRoomBtn').onclick=async()=>{
  const btn=$('createRoomBtn'),oldText=btn.textContent;
- const chosenName=nickname();if(chosenName.length<2||chosenName.length>24){note('accountMessage','اكتب اسمك أولاً (من حرفين إلى 24 حرفاً).');return}localStorage.setItem('mafia_display_name',chosenName);$('playerDisplayName').value=chosenName;$('playerDisplayNameAccount').value=chosenName;
+ const chosenName=nickname(),roomName=$('newRoomName').value.trim(),roomPass=$('newRoomPassword').value.trim();
+ if(chosenName.length<2||chosenName.length>24){note('accountMessage','اكتب اسمك أولاً (من حرفين إلى 24 حرفاً).');return}
  if(!validateSettings())return;
- btn.disabled=true;btn.textContent='جارٍ إنشاء الغرفة...';
+ if(roomName.length<2||roomName.length>32){note('accountMessage','اسم الغرفة يجب أن يكون بين حرفين و32 حرفاً.');return}
+ if(roomPass&&!/^\\d{6}$/.test(roomPass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام، أو اتركها فارغة.');return}
+ localStorage.setItem('mafia_display_name',chosenName);$('playerDisplayName').value=chosenName;$('playerDisplayNameAccount').value=chosenName;
+ btn.disabled=true;btn.textContent='جارٍ إنشاء الغرفة…';
  try{
-  const sessionResult=await db.auth.getSession();
-  if(sessionResult.error)throw sessionResult.error;
-  if(!sessionResult.data.session)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم حاول.');
-  const result=await rpc('mafia_create_room',{p_display_name:nickname(),p_settings:settings()});
-  if(!result||!result.room_id||!result.code)throw new Error('الخادم لم يُرجع رقم الغرفة ورمزها. أعد المحاولة.');
-  roomId=result.room_id;roomHost=true;
-  $('roomCodeDisplay').textContent=result.code;
-  note('accountMessage','الغرفة جاهزة. يتم الآن إدخال اللاعبين وتوزيع الأدوار وبدء المشهد الافتتاحي…');
-  await rpc('mafia_add_bots',{p_room_id:roomId,p_count:Math.max(5,Number(settings().player_count)-1)});
-  await rpc('mafia_start_room',{p_room_id:roomId});
-  show('accountPanel',false);show('setupPanel',false);show('roomPanel',false);
-  await loadGame();
- }catch(e){
-  show('accountPanel',true);
-  note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف')+(e.code?' ['+e.code+']':''));
- }finally{btn.disabled=false;btn.textContent=oldText}
+  const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;if(!sessionResult.data.session)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم حاول.');
+  const result=await rpc('mafia_create_named_room',{p_display_name:chosenName,p_settings:settings(),p_room_name:roomName,p_password:roomPass||null});
+  roomId=result.room_id;roomHost=true;$('roomCodeDisplay').textContent=result.code;$('activeRoomTitle').textContent=result.room_name;
+  show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();
+  note('roomMessage',roomPass?'الغرفة محمية بكلمة سر. انتظر انضمام أصدقائك.':'غرفتك مفتوحة للجميع. انتظر انضمام اللاعبين.');
+ }catch(e){note('accountMessage','تعذّر إنشاء الغرفة: '+(e.message||'خطأ غير معروف'))}
+ finally{btn.disabled=false;btn.textContent=oldText}
 };
 $('joinRoomBtn').onclick=()=>{$('joinForm').style.display=$('joinForm').style.display==='block'?'none':'block'};
-function invitationUrl(code){const u=new URL(window.location.href);u.search='';u.hash='';u.searchParams.set('room',String(code||'').toUpperCase());return u.toString()}
-async function copyRoomInvitation(){const code=$('roomCodeDisplay').textContent.trim();if(!code||code==='------')return;const url=invitationUrl(code);try{await navigator.clipboard.writeText(url);note('roomMessage','تم نسخ رابط الغرفة الكامل. أرسله لصديقك على واتساب.')}catch(e){const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();note('roomMessage',ok?'تم نسخ رابط الغرفة.':'تعذر النسخ تلقائياً. انسخ الرابط يدوياً: '+url)}}
-$('copyRoomLinkBtn').onclick=copyRoomInvitation;
-function shareRoomViaWhatsApp(){const code=$('roomCodeDisplay').textContent.trim();if(!code||code==='------'){note('gameMessage','رمز الغرفة غير ظاهر حالياً.');return}const url=invitationUrl(code);const message='تعال العب معي مافيا على خدمة! رابط الدخول إلى غرفتي: '+url;const wa='https://wa.me/?text='+encodeURIComponent(message);const win=window.open(wa,'_blank','noopener,noreferrer');if(!win)window.location.href=wa}
-$('shareRoomLinkBtn').onclick=shareRoomViaWhatsApp;
-$('gameWhatsAppInviteBtn').onclick=shareRoomViaWhatsApp;
-const incomingRoomCode=new URLSearchParams(window.location.search).get('room');
-if(incomingRoomCode){$('roomCode').value=incomingRoomCode.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('joinForm').style.display='block';}
-
-$('confirmJoinBtn').onclick=async()=>{try{const chosenName=nickname();if(chosenName.length<2||chosenName.length>24)throw new Error('اكتب اسمك أولاً (من حرفين إلى 24 حرفاً).');localStorage.setItem('mafia_display_name',chosenName);const code=$('roomCode').value.trim().toUpperCase();let r=await rpc('mafia_join_room',{p_code:code,p_display_name:chosenName});roomId=r.room_id;roomHost=false;$('roomCodeDisplay').textContent=r.code;history.replaceState({},'',window.location.pathname);show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom()}catch(e){note('accountMessage',e.message)}};
+async function refreshOpenRooms(){
+ const root=$('openRoomsList');if(!root)return;root.innerHTML='<div class="muted">جاري تحميل الغرف…</div>';
+ try{
+  const rooms=await rpc('mafia_list_open_rooms',{});
+  if(!rooms?.length){root.innerHTML='<div class="muted" style="padding:12px;border:1px dashed #665b4a;border-radius:12px">ما في غرف انتظار حالياً. أنشئ أول غرفة وادعُ أصدقاءك.</div>';return}
+  root.innerHTML=rooms.map((r,i)=>'<div class="open-room-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border:1px solid #554b42;border-radius:13px;background:#202635"><div style="min-width:0"><b style="display:block;color:#f3d49b">'+(r.has_password?'🔒 ':'🌐 ')+esc(r.room_name)+'</b><small style="color:#c6c1b8">'+esc(r.host_name||'صاحب الغرفة')+' · '+r.players_count+'/'+r.player_limit+' لاعبين</small></div><button class="primary room-enter-btn" data-room-index="'+i+'" style="white-space:nowrap;padding:8px 12px">دخول</button></div>').join('');
+  root.querySelectorAll('.room-enter-btn').forEach(btn=>btn.onclick=async()=>{
+   const r=rooms[Number(btn.dataset.roomIndex)];let pass='';
+   if(r.has_password){pass=window.prompt('الغرفة «'+r.room_name+'» محمية. أدخل كلمة السر المكوّنة من 6 أرقام:');if(pass===null)return;if(!/^\\d{6}$/.test(pass)){note('accountMessage','كلمة السر يجب أن تكون ستة أرقام.');return}}
+   const n=nickname();if(n.length<2||n.length>24){note('accountMessage','اكتب اسمك أولاً.');return}
+   btn.disabled=true;btn.textContent='دخول…';
+   try{const joined=await rpc('mafia_join_named_room',{p_room_name:r.room_name,p_password:pass,p_display_name:n});roomId=joined.room_id;roomHost=!!joined.is_host;$('roomCodeDisplay').textContent=joined.code;$('activeRoomTitle').textContent=joined.room_name;show('accountPanel',false);show('setupPanel',false);show('roomPanel',true);await refreshRoom();note('roomMessage','دخلت الغرفة بنجاح. انتظر بدء صاحب الغرفة للمباراة.')}
+   catch(e){note('accountMessage',e.message||'تعذّر دخول الغرفة.');btn.disabled=false;btn.textContent='دخول'}
+  });
+ }catch(e){root.innerHTML='<div class="muted">تعذّر تحميل قائمة الغرف: '+esc(e.message||'خطأ')+'</div>'}
+}
+$('refreshOpenRoomsBtn').onclick=refreshOpenRooms;
 function syncPlayerName(value){const n=String(value||'').trim().replace(/\s+/g,' ');if(n.length<2||n.length>24)throw new Error('الاسم يجب أن يكون بين حرفين و24 حرفاً.');localStorage.setItem('mafia_display_name',n);$('playerDisplayName').value=n;if($('playerDisplayNameAccount'))$('playerDisplayNameAccount').value=n;return n}
 $('playerDisplayName').addEventListener('change',()=>{try{syncPlayerName($('playerDisplayName').value)}catch(e){note('entryNote',e.message)}});
 $('playerDisplayNameAccount').addEventListener('change',()=>{try{syncPlayerName($('playerDisplayNameAccount').value)}catch(e){note('accountMessage',e.message)}});$('savePlayerNameBtn').onclick=()=>{try{syncPlayerName($('playerDisplayName').value);note('entryNote','تم حفظ اسمك. سيظهر هذا الاسم داخل اللعبة.')}catch(e){note('entryNote',e.message)}};$('savePlayerNameAccountBtn').onclick=()=>{try{syncPlayerName($('playerDisplayNameAccount').value);note('accountMessage','تم حفظ اسمك. سيظهر هذا الاسم داخل الغرفة.')}catch(e){note('accountMessage',e.message)}};
 async function editRoomDisplayName(){const current=nickname();const next=prompt('اكتب الاسم الذي تريد أن يظهر للاعبين والبوتات:',current);if(next===null)return;try{const n=syncPlayerName(next);if(roomId){await rpc('mafia_rename_player',{p_room_id:roomId,p_display_name:n});note('gameMessage','تم تحديث اسمك. البوتات واللاعبون سيشاهدون الاسم الجديد.');if($('roomPanel').classList.contains('show'))await refreshRoom();if($('gamePanel').classList.contains('show'))await loadGame();}}catch(e){note($('gamePanel').classList.contains('show')?'gameMessage':'roomMessage',e.message)}}
 $('editRoomNameBtn').onclick=editRoomDisplayName;$('editGameNameBtn').onclick=editRoomDisplayName;
 $('addBotsBtn').onclick=async()=>{try{await rpc('mafia_add_bots',{p_room_id:roomId,p_count:Number($('botCount').value)});await refreshRoom();note('roomMessage','تمت إضافة البوتات إلى الغرفة.')}catch(e){note('roomMessage',e.message)}};
-async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage','تم إنشاء الغرفة، لكن تعذّر تحميل قائمة اللاعبين: '+error.message);throw error}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip '+(isLegendary(p.display_name)?'legendary':'')+'">'+p.seat_no+'. '+esc(p.display_name)+(isLegendary(p.display_name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost;if(!roomChannel){roomChannel=db.channel('mafia-lobby-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>refreshRoom()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mafia_rooms',filter:'id=eq.'+roomId},async()=>{const q=await db.from('mafia_rooms').select('status').eq('id',roomId).maybeSingle();if(q.data?.status==='playing')await loadGame()}).subscribe()}}
+async function refreshRoom(){if(!roomId)return;let {data,error}=await db.from('mafia_room_players').select('id,display_name,is_bot,seat_no,alive').eq('room_id',roomId).order('seat_no');if(error){note('roomMessage','تعذّر تحميل قائمة اللاعبين: '+error.message);throw error}$('lobbyPlayers').innerHTML=data.map(p=>'<div class="playerchip '+(isLegendary(p.display_name)?'legendary':'')+'">'+p.seat_no+'. '+esc(p.display_name)+(isLegendary(p.display_name)?'<span class="legendary-tag">✦ أسطوري</span>':'')+(p.is_bot?' 🤖':'')+'</div>').join('');$('startRoomBtn').hidden=!roomHost;$('addBotsBtn').hidden=!roomHost;const lim=Number(settings().player_count),remaining=Math.max(0,lim-data.length);$('botCount').value=String(Math.max(1,Math.min(49,remaining)));$('addBotsBtn').disabled=!remaining;$('roomAccessLabel').textContent='المقاعد: '+data.length+'/'+lim+' · '+(roomHost?'أنت صاحب الغرفة':'بانتظار صاحب الغرفة');if(!roomChannel){roomChannel=db.channel('mafia-lobby-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'mafia_room_players',filter:'room_id=eq.'+roomId},()=>refreshRoom()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'public',filter:'id=eq.'+roomId},async()=>{const q=await db.from('mafia_rooms').select('status').eq('id',roomId).maybeSingle();if(q.data?.status==='playing')await loadGame()}).subscribe()}}
 $('startRoomBtn').onclick=async()=>{try{await rpc('mafia_start_room',{p_room_id:roomId});await loadGame()}catch(e){note('roomMessage',e.message)}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -802,7 +813,7 @@ $('soloSend').onclick=()=>{let t=$('soloInput').value.trim();if(!t||!solo)return
 $('soloVote').onclick=()=>{if(!solo)return;solo.phase='voting';$('soloStatus').textContent='مرحلة التصويت · جولة '+solo.round;soloSay('بدأ التصويت. البوتات ستختار بناءً على الانطباع الأولي والكلام المكتوب، وهذه آلية تجريبية مبسطة.');let suspect=solo.bots.filter(b=>b.alive).sort(()=>Math.random()-.5)[0];if(suspect)soloSay('أنا صوتي اليوم لـ '+suspect.name+'.','أحد اللاعبين');note('soloMessage','هذه نسخة تجريبية محلية: ردود البوتات حالياً مبنية على قواعد وكلمات مفتاحية وعشوائية، وليست ذكاءً اصطناعياً متقدماً أو تحليلاً عميقاً للمحادثة.')}
 })();
 </script>
-<script src="./voice-room.js?v=20261226-anime1" defer></script>
+<script src="./voice-room.js?v=20261226-rooms1" defer></script>
 <script>
 /* المخرج الدرامي: تعليق صوتي، عد تنازلي، مؤثرات محلية وتركيز الكاميرا */
 let directorEventKey='',directorBusy=false,directorPrefs={voice:true,sfx:true,rate:1},directorAudio=null,directorLastSpoken='';
