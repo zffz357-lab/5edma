@@ -231,3 +231,7 @@ footer{color:#a49aa0!important}
 #gamePanel.show .game-chat .mafia-voice-hint{display:none!important}
 #gamePanel.show .game-chat .mafia-voice-audio{display:none!important}
 #roomPanel .mafia-voice-dock{margin-top:10px!important}
+
+#gamePanel.show .game-chat .mafia-voice-actions button:disabled{display:none!important}
+#gamePanel.show .game-chat .mafia-voice-actions button[hidden]{display:none!important}
+#gamePanel.show .game-chat .mafia-voice-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
