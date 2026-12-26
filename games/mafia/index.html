@@ -749,11 +749,16 @@ function renderNight(s){
   const stage=s.room.night_stage,role=s.me.role;
   const stages={ready:['الكل يغمض عيونه','اضغط جاهز لما تكون مستعد. عندما يجهز كل اللاعبين تبدأ المافيا دورها.'],mafia:['المافيا تفتح عيونها','المافيا تتشاور سراً وتختار ضحيتها. لا يمكن اختيار نفسك أو زميل من فريقك، ولا تكرار نفس الضحية في ليلتين متتاليتين.'],girl:['البنت تفتح عيونها','اختاري لاعباً لتحميه هذه الليلة. لا أحد سيعرف من حميته. لا يمكنك حماية نفسك أو نفس اللاعب ليلتين متتاليتين.'],sheikh:['الشيخ يفتح عينيه','اختر لاعباً لتسأل عنه. النتيجة ستظهر لك وحدك ولن يعرف أحد أنك سألت.'],sniper:['القنّاص يفتح عينيه','معك طلقة واحدة فقط طوال المباراة. فكّر بهدوء: أطلق الآن على لاعب تشك فيه، أو أجّل الطلقة واحتفظ بها لجولة لاحقة. التأجيل لا يستهلك الطلقة.']};
   $('nightTitle').textContent=(stages[stage]||stages.ready)[0];$('nightCopy').textContent=(stages[stage]||stages.ready)[1];
-  if(stage==='ready'){ready.hidden=false;ready.disabled=!!s.me.ready;ready.textContent=s.me.ready?'جاهز — ننتظر البقية':'أنا جاهز — أغمضت عيني';$('nightCopy').textContent+=' · الجاهزون: '+s.ready_count+'/'+s.ready_total}
+  if(stage==='ready'){
+   ready.hidden=false;ready.disabled=!!s.me.ready;
+   ready.textContent=s.me.ready?'✓ تم تسجيل جاهزيتك — ننتظر بدء الأدوار':'ابدأ الجولة — أنا جاهز وأغمضت عيني';
+   $('nightCopy').textContent='هذه خطوة الاستعداد فقط. بعد ضغط الزر تبدأ أدوار الليل تلقائياً، ثم يطلع النهار ويبدأ البوتات بالنقاش. · الجاهزون: '+s.ready_count+'/'+s.ready_total;
+  }
   if(stage==='mafia'&&role==='مافيا'){
-   team.hidden=false;team.textContent='فريقك السري: '+(s.me.mafia_teammates||[]).map(x=>x.name).join('، ');
+   team.hidden=false;team.textContent='🔴 دورك الآن: أنت من المافيا. اختروا لاعباً من البلدة ليكون هدف الليلة. فريقك: '+(s.me.mafia_teammates||[]).map(x=>x.name).join('، ');
    targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id&&!s.me.mafia_teammates.some(x=>x.id===p.id)).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">اختيار '+esc(p.name)+'</button>').join('');
   }else if(stage==='girl'&&role==='البنت'){
+   $('nightCopy').textContent='🛡️ دورك الآن: اختاري لاعباً واحداً لتحميه الليلة. قرارك سري.';
    targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">حماية '+esc(p.name)+'</button>').join('');
   }else if(stage==='sniper'&&role==='القناص'){
    const used=!!s.me.sniper_used;
@@ -762,6 +767,7 @@ function renderNight(s){
     targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">🎯 إطلاق النار على '+esc(p.name)+'</button>').join('')+'<button class="smallbtn night-target" data-night-hold="1">🌙 تأجيل الطلقة والاحتفاظ بها</button>';
    }
   }else if(stage==='sheikh'&&role==='الشيخ'){
+   $('nightCopy').textContent='🔎 دورك الآن: اختَر لاعباً لتعرف إن كان من المافيا. النتيجة سرية لك وحدك.';
    targets.innerHTML=s.players.filter(p=>p.alive&&p.id!==s.me.player_id).map(p=>'<button class="smallbtn night-target" data-night-target="'+p.id+'">السؤال عن '+esc(p.name)+'</button>').join('');
   }else if(stage!=='ready'){
    $('nightCopy').textContent+=' دورك ليس الآن؛ أغمض عينيك وانتظر.';
@@ -836,14 +842,28 @@ async function restore(){
  if(savedRoom){try{if(await resumeRoomById(savedRoom))return;}catch(e){}localStorage.removeItem('mafia_last_room_id');savedRoom='';}
  if(!savedRoom){
   try{
-   const {data:mine,error}=await db.from('mafia_room_players').select('room_id,joined_at').eq('user_id',user.id).is('left_at',null).order('joined_at',{ascending:false}).limit(10);
+   const {data:mine,error}=await db.from('mafia_rooms').select('id,updated_at').eq('host_user_id',user.id).in('status',['playing','lobby']).order('updated_at',{ascending:false}).limit(10);
    if(error)throw error;
-   for(const row of mine||[]){try{if(await resumeRoomById(row.room_id))return;}catch(e){}}
+   for(const row of mine||[]){try{if(await resumeRoomById(row.id))return;}catch(e){}}
   }catch(e){}
  }
  await enterAccount();
 }
 restore();
+
+// مراقبة حالة المباراة بهدوء: نحدّث الشاشة فقط عندما تتغير المرحلة أو اللاعب صاحب الدور.
+// هذا يمنع تعليق الشاشة إذا فات حدث Realtime، دون إعادة إنشاء الاشتراك كل ثانيتين.
+let mafiaPollSignature='';
+if(!window.__mafiaGamePoll){
+ window.__mafiaGamePoll=setInterval(async()=>{
+  if(!$('gamePanel')?.classList.contains('show')||!roomId||document.hidden)return;
+  try{
+   const snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});
+   const signature=[snap.room?.status,snap.room?.phase,snap.room?.night_stage,snap.room?.round,snap.room?.current_turn_seat,snap.room?.settings?.discussion_pass,snap.room?.settings?.discussion_complete,snap.room?.settings?.ballot_stage,snap.room?.settings?.defense_player_id,snap.ready_count,snap.players?.filter(p=>p.alive).length].join('|');
+   if(signature!==mafiaPollSignature){mafiaPollSignature=signature;await loadGame();}
+  }catch(e){console.warn('mafia state poll',e);}
+ },2200);
+}
 
 function startSolo(){if(!validateSettings())return;let s=settings(),cards=[];for(let i=0;i<s.mafia_count;i++)cards.push('مافيا');Object.entries(s.roles).forEach(([r,n])=>{for(let i=0;i<n;i++)cards.push(r)});while(cards.length<s.player_count)cards.push('مواطن');for(let i=cards.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}let names=['سامر','رامي','يزن','مازن','لؤي','جاد','نديم','وسيم','قصي','سليم','مروان','باسل','كريم','ليث','فراس','نور','ليان','تالا','جنى','رؤى','هبة','لمى','رنا','ديما','آدم','أيهم','حمزة','عمر','طارق','نادر'];names.sort(()=>Math.random()-.5);let bots=[];for(let i=0;i<s.player_count-1;i++)bots.push({name:names[i%names.length]+(i>=names.length?' '+(i+1):''),role:cards[i+1],alive:true,style:i%5,history:[]});solo={role:cards[0],bots,round:1,phase:'day',votes:0};show('soloPanel',true);$('soloRole').textContent=solo.role;$('soloTeam').textContent=solo.role==='مافيا'?'فريق المافيا':'فريق البلدة';$('soloStatus').textContent='الجولة الأولى · مرحلة النقاش';renderSolo();soloSay('أهلاً! كل واحد رح يحكي رأيه. حاول تقنعنا أو اكشف التناقضات.')}
 function renderSolo(){$('soloPlayers').innerHTML=['أنت',...solo.bots.map(b=>b.name)].map((n,i)=>'<div class="playerchip '+(isLegendary(n)?'legendary':'')+'">'+(i+1)+'. '+esc(n)+(isLegendary(n)?'<span class="legendary-tag">✦ أسطوري</span>':'')+'</div>').join('')}
