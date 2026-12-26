@@ -627,12 +627,12 @@ function renderTable(snap){
  const myTurn=!!(me&&me.alive&&Number(me.seat)===active);
  $('speakerName').textContent=speaker?speaker.name:'—';
  const pass=Number(snap.room.round||1)===1?(Number(snap.room.settings?.discussion_pass||0)===0?'اللفة الأولى من جولتين':'اللفة الثانية من جولتين'):'جولة نقاش واحدة';
- $('turnHint').textContent=defense?'⚖️ '+(speaker?.name||'المرشح')+' أمام المجلس الآن.':snap.me.is_spectator?'أنت مشاهد فقط — '+pass+'.':myTurn?'دورك الآن. خذ وقتك واربط الأحداث.':'الدور الحالي: '+(speaker?.name||'—')+'. '+pass+'.';
+ $('turnHint').textContent=defense?'⚖️ '+(speaker?.name||'المرشح')+' أمام المجلس الآن. اسمعوا دفاعه، وبعد انتهائه يبدأ التصويت النهائي.':snap.me.is_spectator?'أنت مشاهد فقط — '+pass+'.':myTurn?'دورك الآن. احكِ براحتك، ثم اضغط «انتهيت من كلامي».':speaker?.is_bot?'🤖 '+speaker.name+' يفكر ويحضّر مداخلته. سيبدأ الكلام تلقائياً؛ لا تضغط التالي أثناء دوره.':'الدور الآن مع '+(speaker?.name||'لاعب')+'. استمع إليه، ثم ينتقل الدور بعد انتهاء كلامه.';
  $('accusationTargets').innerHTML='';
  if(myTurn&&snap.room.phase==='day')ps.filter(p=>p.alive&&p.id!==me.id).forEach(p=>{const b=document.createElement('button');b.className='smallbtn';b.textContent='اتهام '+p.name;b.onclick=async()=>{try{await rpc('mafia_send_message',{p_room_id:roomId,p_body:'أوجّه اتهامي إلى '+p.name+' وأطلب منه تبرير موقفه.'});note('gameMessage','تم إرسال اتهامك إلى دردشة المجلس.')}catch(e){note('gameMessage',e.message)}};$('accusationTargets').appendChild(b)});
  const req=snap.bot_speech_request;$('botSpeechApproval').classList.remove('show');$('botSpeechApproval').innerHTML='';
  $('nextTurnBtn').hidden=!(myTurn||roomHost)||snap.room.status!=='playing'||(!defense&&snap.room.phase!=='day')||speaker?.is_bot;
- $('nextTurnBtn').textContent=defense?'انتهى دفاعي — افتحوا التصويت النهائي':'انتهى كلامي — التالي';
+ $('nextTurnBtn').textContent=defense?'انتهى الدفاع — ابدأ التصويت النهائي':myTurn?'انتهيت من كلامي — التالي':'انتهى دور اللاعب — التالي';
  const brain=$('brainSpeakBtn');brain.hidden=true;
  $('mayorRevealBtn').hidden=!!snap.me.is_spectator||!(snap.me.role==='العمدة'&&snap.room.phase==='day'&&snap.room.status==='playing'&&!mayor);
  const bs=snap.room.settings?.ballot_stage||'nomination';
