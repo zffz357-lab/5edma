@@ -638,8 +638,7 @@ function renderTable(snap){
  const bs=snap.room.settings?.ballot_stage||'nomination';
  $('resolveVotesBtn').hidden=!roomHost||snap.room.phase!=='voting'||snap.room.status!=='playing'||bs==='defense';
  $('resolveVotesBtn').textContent=bs==='nomination'?'إغلاق الترشيح وفتح الدفاع':'حسم التصويت النهائي وإعلان النتيجة';
- $('resolveVotesBtn').onclick=async()=>{try{await rpc('mafia_resolve_votes',{p_room_id:roomId});await loadGame()}catch(e){note('gameMessage',e.message)}};
-}
+ }
 async function loadGame(){let snap=await rpc('mafia_room_snapshot',{p_room_id:roomId});
  const nightKey=snap.room?.night_result?.round?String(roomId)+':'+String(snap.room.night_result.round):'';
  if(snap.room?.phase==='day'&&snap.room?.night_result&&nightKey&&nightPresentationDone!==nightKey){
