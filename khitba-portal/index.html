@@ -132,7 +132,7 @@ body{font-size:14px}
 @media(max-width:600px){.account-menu-panel{min-width:140px}.account-menu-panel button{padding:7px 8px;font-size:9.5px}.footer-credit{order:3}}
 
 /* Premium centered account dialogs */
-.portal-modal{position:fixed;inset:0;z-index:10050;align-items:center;justify-content:center;padding:18px;background:rgba(25,14,22,.66);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.portal-modal{display:none;position:fixed;inset:0;z-index:10050;align-items:center;justify-content:center;padding:18px;background:rgba(25,14,22,.66);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .portal-modal.open{display:flex;animation:portalFade .2s ease both}
 .portal-modal-card{position:relative;width:min(520px,100%);max-height:min(82vh,760px);overflow:auto;padding:20px;border:1px solid rgba(201,166,107,.62);border-radius:22px;background:linear-gradient(145deg,#fffdf8 0%,#f8f0e4 100%);box-shadow:0 24px 80px rgba(10,5,10,.42),inset 0 1px 0 #fff;animation:portalRise .24s cubic-bezier(.2,.8,.2,1) both}
 .portal-modal-card:before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,166,107,.2);border-radius:17px;pointer-events:none}
