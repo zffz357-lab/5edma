@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#20131d">
 <meta name="description" content="بوابة خطبة وزواج بالحلال — رحلة واضحة، خصوصية محفوظة، ومتابعة منظمة لطلبك.">
-<link rel="manifest" href="../manifest.json">
+<link rel="manifest" href="../manifest.json">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.min.css">
 <title>بوابة خطبة وزواج بالحلال</title>
 <style>
 :root{--ink:#21151e;--wine:#51243b;--wine2:#7b3653;--gold:#c9a66b;--gold2:#f0d9a7;--cream:#f7f1e7;--paper:#fffdf8;--muted:#8d7e7d;--line:rgba(107,73,75,.14);--shadow:0 24px 70px rgba(39,20,31,.13)}
@@ -100,8 +100,11 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 
 .women-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.choice-card{display:flex;flex-direction:column;gap:12px;text-align:right;border:1px solid #d9c8a8;border-radius:18px;padding:20px;background:linear-gradient(145deg,#fffdf8,#f5eee2);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 12px 30px #3923330c}.choice-card b{font-size:17px;color:var(--wine)}.choice-card span:not(.choice-kicker){font-size:12px;line-height:2;color:#76676b}.choice-card em{font-style:normal;font-size:11px;font-weight:800;color:#55745c}.choice-kicker{font-size:10px;color:#9a7a46;font-weight:800}.queue-notice{margin:18px 0 8px;background:#f4eee5;border:1px solid #e6d6bb;color:#6d563d;line-height:2}.queue-notice b{color:var(--wine)}.form-panel{max-width:760px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-subhead{font-size:13px;font-weight:800;color:var(--wine);margin:24px 0 8px;padding-bottom:9px;border-bottom:1px solid var(--line)}.field select,.field textarea,.field input[type=file]{width:100%;border:1px solid #e6ddd0;border-radius:13px;padding:12px 14px;background:#fffefa;color:var(--ink);outline:none;font:inherit;font-size:13px}.field select{height:49px}.field textarea{resize:vertical;min-height:90px;line-height:1.8}.field input[type=file]{padding:10px}.field select:focus,.field textarea:focus,.field input:focus{border-color:#b9975d;box-shadow:0 0 0 4px #c9a66b1b}.honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.women-notice{background:#edf5ee;color:#42634a;border:1px solid #d1e2d3}.vip-notice{background:#f5eaf0;color:#703c57;border:1px solid #e6d0dc}.result-card{margin-top:15px;padding:16px;border:1px solid #d9c8a8;border-radius:15px;background:#fbf7ef;color:#5b463c;line-height:2}.result-card b{color:var(--wine)}.result-code{display:inline-block;direction:ltr;font-weight:800;letter-spacing:1px;background:#fff;padding:5px 9px;border-radius:8px;border:1px solid #e6ddd0}.result-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.result-actions button{border:1px solid #d9c8a8;border-radius:10px;padding:8px 12px;background:#fffdf8;color:var(--wine);font-size:11px}
 @media(max-width:600px){.women-choice-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-panel{padding:18px}.form-subhead{margin-top:18px}}
+
+/* Member authentication */
+.auth-gate{width:min(520px,calc(100% - 28px));margin:42px auto 70px}.auth-card{background:linear-gradient(145deg,#fffefa,#f5ecdf);border:1px solid #e2d2b8;border-radius:26px;padding:clamp(22px,5vw,38px);box-shadow:0 24px 70px #39233318;position:relative;overflow:visible}.auth-card:before{content:"";position:absolute;inset:0 18% auto;height:2px;background:linear-gradient(90deg,transparent,#d4b477,transparent)}.auth-brand{text-align:center;margin-bottom:24px}.auth-brand .auth-mark{width:64px;height:64px;margin:0 auto 14px;border:1px solid #d4bb8d;border-radius:21px;background:linear-gradient(145deg,#fffdf6,#ead9ba);display:grid;place-items:center;color:#7b3653;font-size:29px;box-shadow:0 12px 25px #51243b15}.auth-brand h1{font-size:23px;letter-spacing:0;margin:0;color:#442337}.auth-brand p{font-size:12px;color:#8d7e7d;line-height:1.8;margin:8px 0 0}.auth-title{font-size:19px;color:#51243b;margin:0 0 7px}.auth-sub{font-size:11px;line-height:1.8;color:#8d7e7d;margin:0 0 20px}.auth-form .field{margin:13px 0}.auth-form .field input,.auth-form .field select{height:49px;border-radius:13px;background:#fff}.auth-form .btn{width:100%;margin-top:9px;min-height:49px}.auth-switch{text-align:center;font-size:12px;color:#827478;margin:18px 0 0}.auth-switch button{border:0;background:none;color:#8b5f2f;font-weight:800;text-decoration:underline;padding:5px 7px}.auth-error{display:none;margin-top:14px;padding:11px 13px;border-radius:12px;background:#fae9e7;color:#8b3340;font-size:12px;line-height:1.8}.auth-error.show{display:block}.auth-hint{font-size:10px;color:#9b8b84;line-height:1.8;margin-top:7px}.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:#67565e;line-height:1.8;margin:14px 0}.auth-check input{margin-top:4px;accent-color:#7b3653}.member-bar{display:none;align-items:center;gap:9px}.member-bar.show{display:flex}.member-greeting{font-size:11px;color:#6e5962}.member-bar button{border:1px solid #e0d2bf;border-radius:99px;background:#fff9;color:#51243b;padding:9px 12px;font-size:11px}.iti{width:100%;direction:ltr}.iti input{width:100%;text-align:left;direction:ltr;padding-left:95px!important}.iti__dropdown-content{z-index:30}.iti__country-list{max-width:min(340px,85vw);direction:ltr;text-align:left}.iti__search-input{direction:ltr;text-align:left}.auth-hidden{display:none!important}@media(max-width:600px){.auth-gate{margin:22px auto 40px}.auth-card{border-radius:21px}.topbar{height:70px}.top-actions{gap:6px}.member-greeting{display:none}.clock{font-size:9px}}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>\n</head>
 <body>
 <div class="ambient"></div><div class="grain"></div>
 <header class="shell topbar">
@@ -109,9 +112,33 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 <span class="brandmark"><svg viewBox="0 0 64 44" fill="none" aria-hidden="true"><path d="M4 22C13 5 25 5 32 22C39 39 51 39 60 22C51 5 39 5 32 22C25 39 13 39 4 22Z" stroke="#805b39" stroke-width="3" stroke-linecap="round"/><path d="M4 22C13 5 25 5 32 22C39 39 51 39 60 22" stroke="#e0bd79" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5 24" class="infinity-glint"/></svg></span>
 <span class="brandname">بوابة خطبة وزواج بالحلال<small>رحلة تبدأ بالثقة</small></span>
 </button>
-<div class="top-actions"><div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div><button class="mini-btn" onclick="openModal()">عن البوابة</button></div>
-</header>
-<main id="home" class="shell view active">
+<div class="top-actions"><div class="member-bar" id="memberBar"><span class="member-greeting" id="memberGreeting">مرحباً بك</span><button type="button" id="memberLogout">تسجيل الخروج</button></div><div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div><button class="mini-btn" onclick="openModal()">عن البوابة</button></div>
+</header>\n<section class="auth-gate" id="authGate">
+<div class="auth-card">
+<div class="auth-brand"><div class="auth-mark">♡</div><h1>بوابة خطبة وزواج بالحلال</h1><p>حسابك الخاص لتنظيم طلبك ومتابعته بأمان وخصوصية.</p></div>
+<form id="memberLoginForm" class="auth-form">
+<h2 class="auth-title">تسجيل الدخول</h2><p class="auth-sub">أدخل رقم هاتفك وكلمة المرور للمتابعة إلى البوابة.</p>
+<label class="field"><span>رقم الهاتف</span><input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="رقم الهاتف"></label>
+<label class="field"><span>كلمة المرور</span><input id="loginPassword" type="password" autocomplete="current-password" minlength="8" maxlength="64" pattern="[A-Za-z0-9]{8,64}" required placeholder="8 خانات أو أكثر باللغة الإنكليزية"></label>
+<button class="btn btn-primary" type="submit" id="loginSubmit">تسجيل الدخول</button><div class="auth-error" id="loginError"></div>
+<p class="auth-switch">ليس لديك حساب؟ <button type="button" id="showRegister">إنشاء حساب جديد</button></p>
+</form>
+<form id="memberRegisterForm" class="auth-form auth-hidden">
+<h2 class="auth-title">إنشاء حساب جديد</h2><p class="auth-sub">التسجيل مرة واحدة فقط لكل جهاز، ويجب أن يكون العمر 18 عاماً أو أكثر.</p>
+<label class="field"><span>رقم الهاتف مع رمز الدولة</span><input id="registerPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="ابحث عن الدولة أو أدخل الرقم"></label>
+<label class="field"><span>كلمة المرور</span><input id="registerPassword" type="password" minlength="8" maxlength="64" pattern="[A-Za-z0-9]{8,64}" autocomplete="new-password" required placeholder="8 خانات على الأقل"></label>
+<div class="auth-hint">يمكن أن تكون أرقاماً فقط أو أحرفاً إنكليزية فقط أو خليطاً منهما. لا تُقبل الأحرف العربية أو المسافات.</div>
+<label class="field"><span>تأكيد كلمة المرور</span><input id="registerPasswordConfirm" type="password" minlength="8" maxlength="64" pattern="[A-Za-z0-9]{8,64}" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور"></label>
+<div class="form-grid">
+<label class="field"><span>العمر</span><input id="registerAge" type="number" min="18" max="100" required placeholder="18 أو أكثر"></label>
+<label class="field"><span>الجنس</span><select id="registerGender" required><option value="">اختر</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
+</div>
+<label class="auth-check"><input id="ageConfirm" type="checkbox" required><span>أؤكد أن عمري 18 عاماً أو أكثر، وأن المعلومات التي أدخلتها صحيحة.</span></label>
+<button class="btn btn-primary" type="submit" id="registerSubmit">إنشاء الحساب</button><div class="auth-error" id="registerError"></div>
+<p class="auth-switch">لديك حساب بالفعل؟ <button type="button" id="showLogin">العودة إلى تسجيل الدخول</button></p>
+</form>
+</div></section>
+<main id="home" class="shell view active" style="display:none">
 <section class="hero">
 <div class="hero-copy">
 <div class="eyebrow">مساحة تحفظ الخصوصية وتُنظّم الخطوات</div>
@@ -331,7 +358,9 @@ if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.ad
 const PORTAL_API='https://mankbdsgolwabyjlhgbq.supabase.co/functions/v1/khitba-portal';
 const PORTAL_KEY='sb_publishable_DpnGjKdocc15qt1JdFjf8A_eW-xgqos';
 async function portalCall(payload){
- const res=await fetch(PORTAL_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PORTAL_KEY},body:JSON.stringify(payload)});
+ const headers={'Content-Type':'application/json','apikey':PORTAL_KEY};
+ if(window.portalAuthSession?.access_token)headers.Authorization='Bearer '+window.portalAuthSession.access_token;
+ const res=await fetch(PORTAL_API,{method:'POST',headers,body:JSON.stringify(payload)});
  const data=await res.json().catch(()=>({error:'تعذر قراءة استجابة الخادم.'}));
  if(!res.ok||!data.success)throw new Error(data.error||'تعذر إتمام العملية.');
  return data;
@@ -350,12 +379,13 @@ async function submitPortalForm(event,kind){
  if(kind!=='women'&&!formValue(form,'contact_phone')&&!formValue(form,'contact_whatsapp')){toast('أدخل رقم هاتف أو رقم واتساب واحداً على الأقل');return;}
  button.disabled=true;button.textContent='جارٍ إرسال طلبك...';result.classList.remove('show');result.textContent='';
  try{
+  await (window.portalAuthReady||Promise.resolve());if(!window.portalAuthSession)throw new Error('سجّل الدخول أولاً قبل إرسال الطلب.');
   const f=new FormData(form);const data={request_kind:kind};
   for(const key of ['women_request_type','full_name','age','governorate','city','marital_status','education','profession','height_cm','smoking','about_self','preferred_age_min','preferred_age_max','preferred_marital_status','preferred_education','preferred_traits','contact_phone','contact_whatsapp','contact_facebook','payment_method','payment_reference'])data[key]=String(f.get(key)||'').trim();
   const preferredText=String(f.get('preferred_governorates_text')||'').trim();data.preferred_governorates=preferredText?preferredText.split(/[،,]/).map(x=>x.trim()).filter(Boolean):[];
   const file=form.elements.namedItem('proof_file')?.files?.[0]||null;
   const proof=await fileAsPayload(file);
-  const response=await portalCall({action:'submit',form_data:data,proof_file:proof,website:formValue(form,'website')});
+  const response=await portalCall({action:'submit',form_data:data,proof_file:proof,website:formValue(form,'website'),device_id:window.portalDeviceId});
   const womenType=formValue(form,'women_request_type');const friendlyMessage=kind==='women'?(womenType==='private_match'?'تم استلام طلب المطابقة الخاص بك مجاناً. ستتواصل معك الإدارة إذا وجدنا طلباً مناسباً.':'تم استلام طلب النشر المجاني. بعد مراجعة الإدارة سيُخصص لك رقم عشوائي من سلسلة طلبات الفتيات.') :response.message;
   result.innerHTML='<div class="result-card"><b>تم استلام طلبك بنجاح.</b><br>'+friendlyMessage+'<br>رقم الطلب: <span class="result-code">'+response.request_number+'</span><br>رمز المتابعة: <span class="result-code">'+response.tracking_code+'</span><div class="notice">احتفظ برقم الطلب ورمز المتابعة معاً. لن تتمكن من استرجاع الرمز إذا فقدته.</div><div class="result-actions"><button type="button" class="copy-tracking">نسخ بيانات المتابعة</button><button type="button" onclick="go(\'track\')">متابعة الطلب</button></div></div>';
   result.querySelector('.copy-tracking')?.addEventListener('click',()=>copyPortalText(response.request_number+String.fromCharCode(10)+response.tracking_code));
@@ -374,4 +404,30 @@ async function trackPortalRequest(event){
  result.classList.add('show');
 }
 </script>
-</body></html>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm";
+const SUPABASE_URL="https://mankbdsgolwabyjlhgbq.supabase.co";
+const SUPABASE_KEY="sb_publishable_DpnGjKdocc15qt1JdFjf8A_eW-xgqos";
+const authClient=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+const DEVICE_KEY="khitba_portal_device_v1";
+function deviceId(){let id=localStorage.getItem(DEVICE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,id)}return id}
+window.portalDeviceId=deviceId();
+async function phoneEmail(phone){const bytes=new TextEncoder().encode(phone);const digest=await crypto.subtle.digest("SHA-256",bytes);const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");return "p-"+hash+"@members.5edma.com"}
+function showError(id,msg){$(id).textContent=msg;$(id).classList.add("show")}
+function clearError(id){$(id).textContent="";$(id).classList.remove("show")}
+function switchAuth(register){$("memberLoginForm").classList.toggle("auth-hidden",register);$("memberRegisterForm").classList.toggle("auth-hidden",!register);clearError("loginError");clearError("registerError");}
+$("showRegister").addEventListener("click",()=>switchAuth(true));
+$("showLogin").addEventListener("click",()=>switchAuth(false));
+const phoneOptions={initialCountry:"sy",separateDialCode:true,nationalMode:true,allowDropdown:true,autoPlaceholder:"polite",loadUtils:()=>import("https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/utils.js")};
+const loginTel=window.intlTelInput($("loginPhone"),phoneOptions);
+const registerTel=window.intlTelInput($("registerPhone"),phoneOptions);
+async function getPhone(iti){await iti.promise;if(!iti.isValidNumber())throw new Error("أدخل رقم هاتف صحيحاً مع اختيار رمز الدولة.");return iti.getNumber()}
+async function api(action,extra={},session=null){const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};if(session?.access_token)headers.Authorization="Bearer "+session.access_token;const res=await fetch(SUPABASE_URL+"/functions/v1/khitba-portal",{method:"POST",headers,body:JSON.stringify({action,device_id:window.portalDeviceId,...extra})});const data=await res.json().catch(()=>({error:"تعذر قراءة رد الخادم."}));if(!res.ok||!data.success)throw new Error(data.error||"تعذر إتمام العملية.");return data}
+async function acceptSession(session){const data=await api("validate_session",{},session);window.portalAuthSession=session;window.portalMemberProfile=data.profile;$("authGate").classList.add("auth-hidden");$("home").style.display="";$("memberBar").classList.add("show");$("memberGreeting").textContent="مرحباً بك";const hash=location.hash.slice(1);if(hash&&document.getElementById(hash))window.go(hash);else window.go("home");}
+$("memberLoginForm").addEventListener("submit",async e=>{e.preventDefault();clearError("loginError");const button=$("loginSubmit");button.disabled=true;button.textContent="جارٍ التحقق...";try{const phone=await getPhone(loginTel);const email=await phoneEmail(phone);const {data,error}=await authClient.auth.signInWithPassword({email,password:$("loginPassword").value});if(error)throw new Error("رقم الهاتف أو كلمة المرور غير صحيحة.");await acceptSession(data.session)}catch(error){await authClient.auth.signOut();window.portalAuthSession=null;showError("loginError",error.message||"تعذر تسجيل الدخول.")}finally{button.disabled=false;button.textContent="تسجيل الدخول"}});
+$("memberRegisterForm").addEventListener("submit",async e=>{e.preventDefault();clearError("registerError");const button=$("registerSubmit");button.disabled=true;button.textContent="جارٍ إنشاء الحساب...";try{const phone=await getPhone(registerTel);const password=$("registerPassword").value;if(!/^[A-Za-z0-9]{8,64}$/.test(password))throw new Error("كلمة المرور يجب أن تكون 8 خانات على الأقل وبالإنكليزية أو الأرقام فقط.");if(password!==$("registerPasswordConfirm").value)throw new Error("كلمتا المرور غير متطابقتين.");if(!$("ageConfirm").checked)throw new Error("يرجى تأكيد أن عمرك 18 عاماً أو أكثر.");const result=await api("register",{phone_e164:phone,password,age:Number($("registerAge").value),gender:$("registerGender").value});const email=await phoneEmail(phone);const {data,error}=await authClient.auth.signInWithPassword({email,password});if(error)throw new Error("تم إنشاء الحساب، لكن تعذر تسجيل الدخول تلقائياً. ارجع إلى تسجيل الدخول واستخدم بياناتك.");await acceptSession(data.session);$("memberRegisterForm").reset();registerTel.setNumber("")}catch(error){showError("registerError",error.message||"تعذر إنشاء الحساب.")}finally{button.disabled=false;button.textContent="إنشاء الحساب"}});
+$("memberLogout").addEventListener("click",async()=>{await authClient.auth.signOut();window.portalAuthSession=null;window.portalMemberProfile=null;$("memberBar").classList.remove("show");$("home").style.display="none";$("authGate").classList.remove("auth-hidden");switchAuth(false);$("loginPassword").value=""});
+window.portalAuthClient=authClient;
+window.portalAuthReady=(async()=>{const {data}=await authClient.auth.getSession();if(data.session){try{await acceptSession(data.session)}catch{await authClient.auth.signOut();window.portalAuthSession=null}}})();
+</script>\n</body></html>
