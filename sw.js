@@ -1,4 +1,4 @@
-const CACHE_NAME = "khitba-portal-cache-v20";
+const CACHE_NAME = "khitba-portal-cache-v21";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith("5edma-app-cache-") && k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith("khitba-portal-cache-") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
