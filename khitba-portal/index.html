@@ -264,8 +264,8 @@ body{font-size:14px}
 <div class="form-grid">
 <label class="field"><span>الاسم *</span><input name="full_name" maxlength="100" required placeholder="الاسم الكامل"></label>
 <label class="field"><span>العمر *</span><input name="age" type="number" min="18" max="100" required placeholder="18 أو أكثر"></label>
-<label class="field"><span>من أي محافظة أنت بالأصل؟ *</span><select name="origin_governorate" required><option value="">اختر محافظة الأصل</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <label class="field"><span>أنت حالياً؟ *</span><select name="residence_location_type" required><option value="">اختر</option><option value="syria">داخل سوريا</option><option value="outside">خارج سوريا</option></select></label>
+<label class="field residence-syria-origin-field" hidden><span>من أي محافظة أصلك؟ *</span><select name="origin_governorate" required disabled><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <input type="hidden" name="residence_country" value="سوريا" data-residence-syria>
 <label class="field residence-syria-field" hidden><span>بأي محافظة تقيم؟ *</span><select name="governorate" required disabled><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <label class="field residence-outside-field" hidden><span>من أي دولة أنت؟ *</span><input name="residence_country" maxlength="100" placeholder="اكتب اسم الدولة" required disabled></label>
@@ -469,6 +469,8 @@ async function wireResidenceForms(){
   const selector=form.querySelector('[name="residence_location_type"]');
   if(!selector)return;
   const syriaWrap=form.querySelector('.residence-syria-field');
+  const originWrap=form.querySelector('.residence-syria-origin-field');
+  const originSelect=originWrap?.querySelector('[name="origin_governorate"]');
   const outsideWraps=[...form.querySelectorAll('.residence-outside-field')];
   const syriaCountry=form.querySelector('[data-residence-syria]');
   const outsideCountry=form.querySelector('input[name="residence_country"]:not([data-residence-syria])');
@@ -477,6 +479,8 @@ async function wireResidenceForms(){
   const sync=()=>{
    const inside=selector.value==='syria',outside=selector.value==='outside';
    if(syriaWrap)syriaWrap.hidden=!inside;
+   if(originWrap)originWrap.hidden=!inside;
+   if(originSelect){originSelect.disabled=!inside;originSelect.required=inside;}
    outsideWraps.forEach(x=>x.hidden=!outside);
    if(syriaCountry)syriaCountry.disabled=!inside;
    if(outsideCountry)outsideCountry.disabled=!outside;
@@ -496,7 +500,7 @@ async function submitPortalForm(event,kind){
  try{
   await (window.portalAuthReady||Promise.resolve());if(!window.portalAuthSession)throw new Error('سجّل الدخول أولاً قبل إرسال الطلب.');
   const f=new FormData(form);const data={request_kind:kind};
-  for(const key of ['women_request_type','full_name','age','origin_governorate','residence_country','governorate','marital_status','wife_count','has_children','children_count','children_live_with_user','education','profession','height_cm','smoking','about_self','preferred_age_min','preferred_age_max','preferred_marital_status','preferred_children','preferred_education','preferred_traits','contact_phone','contact_whatsapp','contact_facebook','payment_method','payment_reference'])data[key]=String(f.get(key)||'').trim();
+  for(const key of ['women_request_type','full_name','age','origin_governorate','residence_location_type','residence_country','governorate','marital_status','wife_count','has_children','children_count','children_live_with_user','education','profession','height_cm','smoking','about_self','preferred_age_min','preferred_age_max','preferred_marital_status','preferred_children','preferred_education','preferred_traits','contact_phone','contact_whatsapp','contact_facebook','payment_method','payment_reference'])data[key]=String(f.get(key)||'').trim();
   data.wife_count=String(f.get('wife_count')||'').trim();
   data.children_count=String(f.get('children_count')||'').trim();
   const preferredText=String(f.get('preferred_governorates_text')||'').trim();data.preferred_governorates=preferredText?preferredText.split(/[،,]/).map(x=>x.trim()).filter(Boolean):[];
@@ -574,10 +578,11 @@ async function memberCall(action,extra={}){await window.portalAuthReady;let {dat
 document.querySelectorAll('[data-payment-alternative]').forEach(button=>button.addEventListener('click',async()=>{
  const form=button.closest('form'),status=form?.querySelector('.payment-alt-status');if(!form||!status)return;
  const val=name=>String(new FormData(form).get(name)||'').trim();
- const name=val('full_name'),age=val('age'),origin=val('origin_governorate'),country=val('residence_country'),region=val('governorate');
- if(!name||!age||!origin||!country||!region){status.textContent='أكمل الاسم والعمر ومحافظة الأصل ومكان الإقامة والمحافظة التي تقيم فيها أولاً.';return;}
+ const name=val('full_name'),where=val('residence_location_type'),origin=val('origin_governorate'),country=val('residence_country'),region=val('governorate');
+ const inside=where==='syria',outside=where==='outside';
+ if(!name||!((inside&&origin&&region)||(outside&&country&&region))){status.textContent='أكمل الحقول الظاهرة حسب اختيارك: داخل سوريا أو خارج سوريا.';return;}
  button.disabled=true;status.textContent='جارٍ إيصال طلبك مباشرة إلى الإدارة...';
- const details=['طلب استثناء دفع — الاتفاق على وسيلة دفع أخرى','نوع الاستمارة: '+(form.id==='vipForm'?'VIP':'عادي'),'الاسم: '+name,'العمر: '+age,'محافظة الأصل: '+origin,'بلد الإقامة: '+country,'المحافظة التي يقيم فيها: '+region,'رقم الهاتف: '+(val('contact_phone')||'غير مضاف'),'واتساب: '+(val('contact_whatsapp')||'غير مضاف'),'يرجى التواصل معي للاتفاق على وسيلة دفع بديلة عن شام كاش.'].join('\n');
+ const details=['طلب استثناء دفع — الاتفاق على وسيلة دفع أخرى','نوع الاستمارة: '+(form.id==='vipForm'?'VIP':'عادي'),'الاسم: '+name,'أنت حالياً: '+(inside?'داخل سوريا':'خارج سوريا'),...(inside?['من أي محافظة أصلك: '+origin,'بأي محافظة تقيم: '+region]:['من أي دولة أنت: '+country,'بأي محافظة ضمن هذه الدولة تقيم: '+region]),'رقم الهاتف: '+(val('contact_phone')||'غير مضاف'),'واتساب: '+(val('contact_whatsapp')||'غير مضاف'),'يرجى التواصل معي للاتفاق على وسيلة دفع بديلة عن شام كاش.'].join('\n');
  try{await memberCall('member_payment_exception',{details});status.textContent='وصل طلبك الاستثنائي مباشرةً إلى الإدارة. يمكنك متابعة التواصل من نافذة «رسائلي».';await openMemberChats();}
  catch(error){status.textContent=error.message||'تعذر إرسال الطلب إلى الإدارة.';}
  finally{button.disabled=false;}
