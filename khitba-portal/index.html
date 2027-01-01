@@ -93,21 +93,48 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 <div class="hero-cta"><button class="btn btn-primary" onclick="go('register')">ابدأ طلبك <span>↙</span></button><button class="btn btn-soft" onclick="go('track')">متابعة طلب سابق</button></div>
 <div class="trustline"><span><i></i> خصوصية معلوماتك</span><span><i></i> مراجعة بشرية للطلبات</span><span><i></i> متابعة واضحة</span></div>
 </div>
-<di<div class="emblem infinity-emblem">
-<svg class="infinity-art" viewBox="0 0 520 310" fill="none" role="img" aria-label="خاتمان يلتقيان على مسار اللانهاية">
+<div class="visual">
+<div class="halo"></div>
+<div class="emblem infinity-emblem">
+<svg class="infinity-art" viewBox="0 0 520 310" fill="none" role="img" aria-label="خاتمان ذهبيان يتحركان على شكل اللانهاية">
 <defs>
- <linearGradient id="loopGold" x1="30" y1="40" x2="490" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#f2dba9"/><stop offset=".48" stop-color="#b58a4c"/><stop offset="1" stop-color="#f5e4bd"/></linearGradient>
- <linearGradient id="loopWine" x1="40" y1="270" x2="480" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#6b304c"/><stop offset=".5" stop-color="#b77c55"/><stop offset="1" stop-color="#6b304c"/></linearGradient>
- <filter id="ringGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="loopGold" x1="30" y1="35" x2="490" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#f8e9c5"/><stop offset=".28" stop-color="#b98c4e"/><stop offset=".52" stop-color="#fff0c8"/><stop offset=".76" stop-color="#9d713e"/><stop offset="1" stop-color="#f6dfad"/></linearGradient>
+ <linearGradient id="ringGold" x1="-18" y1="-20" x2="18" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8df"/><stop offset=".2" stop-color="#d5ad68"/><stop offset=".48" stop-color="#8f6538"/><stop offset=".68" stop-color="#f7dfa8"/><stop offset="1" stop-color="#9a713e"/></linearGradient>
+ <linearGradient id="ringWine" x1="-18" y1="-20" x2="18" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#f8e7c2"/><stop offset=".22" stop-color="#9d6377"/><stop offset=".5" stop-color="#55253d"/><stop offset=".74" stop-color="#d9b17a"/><stop offset="1" stop-color="#6b304c"/></linearGradient>
+ <linearGradient id="diamond" x1="-7" y1="-9" x2="8" y2="9" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".4" stop-color="#f8e8c2"/><stop offset="1" stop-color="#b58a4c"/></linearGradient>
+ <filter id="ringGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <path id="infinityRoute" d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155"/>
 </defs>
-<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="#c9a66b" stroke-opacity=".13" stroke-width="34" stroke-linecap="round"/>
-<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="url(#loopGold)" stroke-width="9" stroke-linecap="round" class="infinity-line"/>
-<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="#fff4d8" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 34" class="infinity-dash"/>
-<g class="ring-runner" filter="url(#ringGlow)"><ellipse rx="16" ry="22" fill="none" stroke="#f3d9a1" stroke-width="6"/><path d="M-9 -16Q0 -29 9 -16" stroke="#fff0c8" stroke-width="3" stroke-linecap="round"/><path d="M-5 -23 0 -31 5 -23" fill="#fff1c8" stroke="#b88d53" stroke-width="2"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#infinityRoute"/></animateMotion></g>
-<g class="ring-runner ring-runner-two" filter="url(#ringGlow)"><ellipse rx="16" ry="22" fill="none" stroke="#8a4963" stroke-width="6"/><path d="M-9 -16Q0 -29 9 -16" stroke="#f4dcae" stroke-width="3" stroke-linecap="round"/><path d="M-5 -23 0 -31 5 -23" fill="#fff0c8" stroke="#9b6b46" stroke-width="2"/><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite" rotate="auto"><mpath href="#infinityRoute"/></animateMotion></g>
-<g class="meeting-spark"><path d="M260 124v-17m0 96v-17m-31-31h-17m96 0h-17m-53-53-11-11m64 64-11-11m0-42 11-11m-64 64 11-11" stroke="#fff0c8" stroke-width="4" stroke-linecap="round"/><circle cx="260" cy="155" r="13" fill="#fff1c8" fill-opacity=".85"/><circle cx="260" cy="155" r="28" stroke="#d7ad69" stroke-width="2" fill="none"/></g>
-</svg></div>0 5 3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#c4a36a"/></svg></div><div class="float-note note-a"><b>خطوات مرتبة</b>من الطلب إلى النشر</div><div class="float-note note-b"><b>خصوصيتك أولاً</b>بياناتك ليست للعرض العام</div></div>
+<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="#c9a66b" stroke-opacity=".12" stroke-width="34" stroke-linecap="round"/>
+<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="url(#loopGold)" stroke-width="8" stroke-linecap="round" class="infinity-line"/>
+<path d="M260 155C205 72 112 42 57 112C2 182 103 273 184 222C223 197 241 172 260 155C315 72 408 42 463 112C518 182 417 273 336 222C297 197 279 172 260 155" stroke="#fff8e6" stroke-opacity=".8" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2 31" class="infinity-dash"/>
+<g class="ring-runner" filter="url(#ringGlow)">
+ <ellipse rx="15" ry="22" fill="#6c482c" fill-opacity=".12" stroke="url(#ringGold)" stroke-width="9"/>
+ <ellipse rx="10.5" ry="17.5" stroke="#fff4d5" stroke-opacity=".9" stroke-width="1.5"/>
+ <path d="M-10 -16Q0 -22 10 -16" stroke="#fff9e8" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M-6 -22L0 -31L6 -22L0 -17Z" fill="url(#diamond)" stroke="#a47b46" stroke-width="1"/>
+ <path d="M-2 -23L0 -29L2 -23" stroke="#fff" stroke-width="1.2"/>
+ <animateMotion dur="8s" repeatCount="indefinite" rotate="auto"><mpath href="#infinityRoute"/></animateMotion>
+</g>
+<g class="ring-runner ring-runner-two" filter="url(#ringGlow)">
+ <ellipse rx="15" ry="22" fill="#452033" fill-opacity=".18" stroke="url(#ringWine)" stroke-width="9"/>
+ <ellipse rx="10.5" ry="17.5" stroke="#f9e4c1" stroke-opacity=".85" stroke-width="1.5"/>
+ <path d="M-10 -16Q0 -22 10 -16" stroke="#fff0d0" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M-6 -22L0 -31L6 -22L0 -17Z" fill="url(#diamond)" stroke="#8e6548" stroke-width="1"/>
+ <path d="M-2 -23L0 -29L2 -23" stroke="#fff" stroke-width="1.2"/>
+ <animateMotion dur="8s" begin="-4s" repeatCount="indefinite" rotate="auto"><mpath href="#infinityRoute"/></animateMotion>
+</g>
+<g class="meeting-spark">
+ <circle cx="260" cy="155" r="20" fill="#f3d9a1" fill-opacity=".18"/>
+ <circle cx="260" cy="155" r="10" fill="#fff5d8" fill-opacity=".9"/>
+ <path d="M260 119V101M260 209V191M224 155H206M314 155H296M235 130L222 117M298 193L285 180M285 130L298 117M222 193L235 180" stroke="#fff0c8" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M260 135L263 151L278 155L263 159L260 175L257 159L242 155L257 151Z" fill="#fff8e8"/>
+</g>
+</svg>
+</div>
+<div class="float-note note-a"><b>خطوات مرتبة</b>من الطلب إلى النشر</div>
+<div class="float-note note-b"><b>خصوصيتك أولاً</b>بياناتك ليست للعرض العام</div>
+</div>
 </section>
 <section>
 <div class="section-head"><div><div class="section-kicker">اختر خطوتك التالية</div><h2>كل شيء يبدأ من هنا</h2><p>وصول مباشر للخطوة التي تحتاجها، دون تعقيد.</p></div></div>
