@@ -334,7 +334,7 @@ async function trackPortalRequest(event){
  try{
   const response=await portalCall({action:'track',request_number:document.getElementById('requestNo').value.trim(),tracking_code:document.getElementById('trackingCode').value.trim()});
   const r=response.request;const labels={submitted:'تم استلام الطلب — بانتظار مراجعة الإدارة',payment_review:'بانتظار تأكيد الدفع',accepted:'تم قبول الطلب وإصدار رقم الدور',rejected:'تم رفض الطلب — راجع الإدارة',matching:'قيد المطابقة لدى الإدارة',matched:'تم العثور على مطابقة مناسبة',published:'تم نشر الطلب',completed:'اكتمل الطلب'};
-  result.innerHTML='<div class="result-card"><b>'+ (labels[r.status]||r.status)+'</b><br>رقم الطلب: <span class="result-code">'+r.request_number+'</span>'+(r.queue_number?' <br>رقم الدور: <span class="result-code">'+r.queue_number+'</span>':'')+(r.published_url?'<br><a href="'+r.published_url+'" target="_blank" rel="noopener">فتح منشورك على فيسبوك</a>':'')+'</div>';
+  result.innerHTML='<div class="result-card"><b>'+ (labels[r.status]||r.status)+'</b><br>رقم الطلب: <span class="result-code">'+r.request_number+'</span>'+(r.queue_number?' <br>رقم الدور: <span class="result-code">'+r.queue_number+'</span><br>ترتيبك الحالي: <b>'+ (r.queue_position||'—') +'</b>':'')+(r.published_url?'<br><a href="'+r.published_url+'" target="_blank" rel="noopener">فتح منشورك على فيسبوك</a>':'')+'</div>';
  }catch(error){result.textContent=error.message||'تعذر التحقق من الطلب.';}
  result.classList.add('show');
 }
