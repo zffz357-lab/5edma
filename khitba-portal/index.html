@@ -157,6 +157,8 @@ body{font-size:14px}
 @media(max-width:520px){#portalBackFloat{right:max(7px,env(safe-area-inset-right));padding:10px 11px;font-size:10px;max-width:137px;top:auto;bottom:calc(22px + env(safe-area-inset-bottom));transform:none}#portalBackFloat:active{transform:scale(.96)}}
 
 .payment-alt-card{margin:18px 0;padding:17px;border:1px solid #d8c49f;border-radius:16px;background:linear-gradient(135deg,#fbf5e9,#fffdf8);box-shadow:0 8px 22px #51243b0b}.payment-alt-card>b{display:block;color:#63334b;font-size:13px}.payment-alt-card p{margin:8px 0 13px;color:#806f69;font-size:11px;line-height:1.9}.payment-alt-card .btn{width:100%;white-space:normal;line-height:1.7}.payment-alt-status{font-size:11px;color:#42634a;line-height:1.8;margin-top:8px}
+
+[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
 </head>
@@ -314,8 +316,8 @@ body{font-size:14px}
 <div class="form-grid">
 <label class="field"><span>الاسم *</span><input name="full_name" maxlength="100" required placeholder="الاسم الكامل"></label>
 <label class="field"><span>العمر *</span><input name="age" type="number" min="18" max="100" required placeholder="18 أو أكثر"></label>
-<label class="field"><span>من أي محافظة أنت بالأصل؟ *</span><select name="origin_governorate" required><option value="">اختر محافظة الأصل</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <label class="field"><span>أنت حالياً؟ *</span><select name="residence_location_type" required><option value="">اختر</option><option value="syria">داخل سوريا</option><option value="outside">خارج سوريا</option></select></label>
+<label class="field residence-syria-origin-field" hidden><span>من أي محافظة أصلك؟ *</span><select name="origin_governorate" required disabled><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <input type="hidden" name="residence_country" value="سوريا" data-residence-syria>
 <label class="field residence-syria-field" hidden><span>بأي محافظة تقيم؟ *</span><select name="governorate" required disabled><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select></label>
 <label class="field residence-outside-field" hidden><span>من أي دولة أنت؟ *</span><input name="residence_country" maxlength="100" placeholder="اكتب اسم الدولة" required disabled></label>
