@@ -487,7 +487,7 @@ async function wireResidenceForms(){
  });
 }
 wireResidenceForms();
-function submitPortalForm(event,kind){
+async function submitPortalForm(event,kind){
  event.preventDefault();
  const form=event.currentTarget;const result=form.querySelector('.status-result');const button=form.querySelector('button[type=submit]');
  if(!form.reportValidity())return;
