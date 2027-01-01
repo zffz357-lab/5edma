@@ -1,24 +1,15 @@
 {
-  "name": "شركة خدمة | 5EDMA",
-  "short_name": "5EDMA",
-  "description": "خدمات التوصيل والتكسي والسوزوكي",
-  "start_url": "./index.html",
+  "name": "بوابة خطبة وزواج بالحلال",
+  "short_name": "خطبة وزواج",
+  "description": "بوابة مستقلة لتنظيم طلبات الخطبة والزواج ومتابعتها",
+  "start_url": "./khitba-portal/",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b172a",
-  "theme_color": "#0b172a",
+  "background_color": "#f7f1e7",
+  "theme_color": "#20131d",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml"
-    }
+    {"src":"./portal-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
 }
