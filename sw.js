@@ -1,4 +1,4 @@
-const CACHE_NAME = "5edma-app-cache-v19";
+const CACHE_NAME = "khitba-portal-cache-v20";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
