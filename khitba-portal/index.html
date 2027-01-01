@@ -272,7 +272,7 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 <label class="field"><span>رقم واتساب (إن كان مختلفاً)</span><input name="contact_whatsapp" type="tel" maxlength="40" placeholder="اختياري"></label>
 </div>
 <div class="form-subhead">بيانات التحويل</div>
-<label class="field"><span>وسيلة الدفع *</span><select name="payment_method" required><option value="">اختر وسيلة الدفع</option><option>شام كاش</option><option>الدولار الأمريكي</option><option>الليرة السورية الجديدة</option></select></label>
+<label class="field"><span>وسيلة الدفع *</span><select name="payment_method" required><option value="">اختر وسيلة الدفع</option><option>شام كاش</option><option>الدولار الأمريكي</option><option>الليرة السورية الجديدة</option></select></label><div class="shamcash-qr-card"><div class="shamcash-qr-title">الدفع عبر شام كاش</div><p>إذا اخترت شام كاش، امسح رمز QR أو احفظه واستورده من داخل التطبيق.</p><div id="vipShamCashQr" class="shamcash-qr"></div><div class="shamcash-code-label">كود الحساب للنسخ</div><code>8790510ec48898cc6dd4a560ed528079</code><div class="shamcash-qr-actions"><button type="button" class="btn btn-soft" id="copyVipShamCashCode">نسخ الكود</button><button type="button" class="btn btn-primary" id="downloadVipShamCashQr">حفظ صورة QR</button></div></div>
 <label class="field"><span>رقم عملية التحويل</span><input name="payment_reference" maxlength="100" placeholder="إذا كان متوفراً"></label>
 <label class="field"><span>صورة إثبات الدفع (اختياري إذا أدخلت رقم العملية)</span><input name="proof_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label class="honeypot" aria-hidden="true">اترك هذا الحقل فارغاً<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -413,10 +413,10 @@ const SUPABASE_KEY="sb_publishable_DpnGjKdocc15qt1JdFjf8A_eW-xgqos";
 const authClient=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const shamCashCode="8790510ec48898cc6dd4a560ed528079";
-const shamCashQrHost=document.getElementById("shamCashQr");
-if(shamCashQrHost&&window.QRCode)new QRCode(shamCashQrHost,{text:shamCashCode,width:240,height:240,colorDark:"#354a78",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
-document.getElementById("copyShamCashCode")?.addEventListener("click",()=>navigator.clipboard?.writeText(shamCashCode).then(()=>toast("تم نسخ كود شام كاش")).catch(()=>toast("تعذر النسخ تلقائياً")));
-document.getElementById("downloadShamCashQr")?.addEventListener("click",()=>{const canvas=shamCashQrHost?.querySelector("canvas");if(!canvas){toast("انتظر لحظة حتى يظهر رمز QR");return;}const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="shamcash-qr.png";a.click();});
+const shamCashQrHosts=["shamCashQr","vipShamCashQr"].map(id=>document.getElementById(id)).filter(Boolean);
+shamCashQrHosts.forEach(host=>{if(window.QRCode)new QRCode(host,{text:shamCashCode,width:240,height:240,colorDark:"#354a78",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});});
+["copyShamCashCode","copyVipShamCashCode"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>navigator.clipboard?.writeText(shamCashCode).then(()=>toast("تم نسخ كود شام كاش")).catch(()=>toast("تعذر النسخ تلقائياً"))));
+[["downloadShamCashQr","shamCashQr"],["downloadVipShamCashQr","vipShamCashQr"]].forEach(pair=>{const button=document.getElementById(pair[0]);button?.addEventListener("click",()=>{const canvas=document.getElementById(pair[1])?.querySelector("canvas");if(!canvas){toast("انتظر لحظة حتى يظهر رمز QR");return;}const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="shamcash-qr.png";a.click();});});
 
 const DEVICE_KEY="khitba_portal_device_v1";
 function deviceId(){let id=localStorage.getItem(DEVICE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,id)}return id}
