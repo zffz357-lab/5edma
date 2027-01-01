@@ -202,7 +202,7 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 
 <div class="form-subhead">وسيلة التواصل معك</div>
 <div class="form-grid">
-<label class="field"><span>رقم الهاتف *</span><input name="contact_phone" type="tel" maxlength="40" required placeholder="رقم يمكن للإدارة التواصل عبره"></label>
+<label class="field"><span>رقم الهاتف *</span><input name="contact_phone" type="tel" maxlength="40" placeholder="اختياري إذا أدخلت رقم واتساب"></label>
 <label class="field"><span>رقم واتساب (إن كان مختلفاً)</span><input name="contact_whatsapp" type="tel" maxlength="40" placeholder="اختياري"></label>
 </div>
 <div class="form-subhead">بيانات التحويل</div>
@@ -313,7 +313,7 @@ async function fileAsPayload(file){
 async function submitPortalForm(event,kind){
  event.preventDefault();
  const form=event.currentTarget;const result=form.querySelector('.status-result');const button=form.querySelector('button[type=submit]');
- if(!form.reportValidity())return;
+ if(!form.reportValidity())return;\n if(kind!=='women'&&!formValue(form,'contact_phone')&&!formValue(form,'contact_whatsapp')){toast('أدخل رقم هاتف أو رقم واتساب واحداً على الأقل');return;}
  button.disabled=true;button.textContent='جارٍ إرسال طلبك...';result.classList.remove('show');result.textContent='';
  try{
   const f=new FormData(form);const data={request_kind:kind};
