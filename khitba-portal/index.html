@@ -313,7 +313,8 @@ async function fileAsPayload(file){
 async function submitPortalForm(event,kind){
  event.preventDefault();
  const form=event.currentTarget;const result=form.querySelector('.status-result');const button=form.querySelector('button[type=submit]');
- if(!form.reportValidity())return;\n if(kind!=='women'&&!formValue(form,'contact_phone')&&!formValue(form,'contact_whatsapp')){toast('أدخل رقم هاتف أو رقم واتساب واحداً على الأقل');return;}
+ if(!form.reportValidity())return;
+ if(kind!=='women'&&!formValue(form,'contact_phone')&&!formValue(form,'contact_whatsapp')){toast('أدخل رقم هاتف أو رقم واتساب واحداً على الأقل');return;}
  button.disabled=true;button.textContent='جارٍ إرسال طلبك...';result.classList.remove('show');result.textContent='';
  try{
   const f=new FormData(form);const data={request_kind:kind};
