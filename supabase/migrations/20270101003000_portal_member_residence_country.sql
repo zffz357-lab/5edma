@@ -1,0 +1,2 @@
+alter table public.portal_requests add column if not exists residence_country text;
+comment on column public.portal_requests.residence_country is 'Country where the male applicant currently resides; Syria for in-country applicants.';
