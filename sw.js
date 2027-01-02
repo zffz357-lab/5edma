@@ -1,4 +1,4 @@
-const CACHE_NAME = "khitba-portal-cache-v101";
+const CACHE_NAME = "khitba-portal-cache-v102";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -24,6 +24,20 @@ self.addEventListener("fetch", event => {
   if (url.pathname.includes("/khitba-portal/")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const isPage = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
+      if (isPage) {
+        // Always request the current portal document first; never flash an old cached interface.
+        try {
+          const fresh = await fetch(req, { cache: "no-store" });
+          if (fresh && fresh.ok && fresh.type === "basic") await cache.put(req, fresh.clone());
+          return fresh;
+        } catch {
+          const saved = await cache.match(req);
+          if (saved) return saved;
+          const home = await cache.match(new URL("./index.html", self.registration.scope).href);
+          return home || Response.error();
+        }
+      }
       const saved = await cache.match(req);
       const update = fetch(req, { cache: "no-store" }).then(async response => {
         if (response && response.ok && response.type === "basic") await cache.put(req, response.clone());
