@@ -334,6 +334,15 @@ body.portal-dialog-open{overflow:hidden!important}
  #memberChatModal .portal-chat-compose button[type=submit]{min-width:64px!important;white-space:nowrap!important}
  #memberChatModal .portal-emoji-tray{flex:0 0 auto!important;max-height:90px!important;overflow:auto!important}
  #memberChatModal .portal-mini-note:last-child{flex:0 0 auto!important;margin:0!important;font-size:9px!important}
+ #memberChatModal .portal-chat-messages{padding:8px!important;gap:7px!important;font-size:13px!important;line-height:1.65!important}
+ #memberChatModal .portal-bubble{max-width:94%!important;padding:8px 10px 6px!important;font-size:13px!important;line-height:1.65!important}
+ #memberChatModal .portal-bubble small{font-size:9px!important}
+ #memberChatModal:has(#memberChatInput:focus) #openSupportRequestFromMessages,
+ #memberChatModal:has(#memberChatInput:focus) .portal-chat-list,
+ #memberChatModal:has(#memberChatInput:focus) .portal-mini-note:last-child{display:none!important}
+ #memberChatModal:has(#memberChatInput:focus) .portal-modal-head{padding:2px 0 4px!important}
+ #memberChatModal:has(#memberChatInput:focus) .portal-chat-messages{min-height:110px!important}
+
 }
 </style>
 </head>
