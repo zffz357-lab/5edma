@@ -345,6 +345,62 @@ body.portal-dialog-open{overflow:hidden!important}
 
 }
 </style>
+<style id="facebook-blue-and-card-glow">
+/* Facebook action: deep, polished blue with a restrained luminous edge */
+.portal-highlights-head .fb-page-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 17px;border:1px solid #287be0;border-radius:999px;
+  color:#fff!important;text-decoration:none!important;font-weight:900;font-size:12px;
+  background:linear-gradient(135deg,#0b3f91 0%,#0866d5 52%,#2494ff 100%);
+  box-shadow:0 7px 18px rgba(7,75,165,.28),0 0 0 3px rgba(30,125,235,.10),inset 0 1px 0 rgba(255,255,255,.34);
+  text-shadow:0 1px 3px rgba(0,20,60,.55);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+  position:relative;overflow:hidden
+}
+.portal-highlights-head .fb-page-link:before{
+  content:"";position:absolute;inset:-40% auto -40% -55%;width:38%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+  transform:skewX(-22deg);animation:fbButtonShine 4.2s ease-in-out infinite
+}
+.portal-highlights-head .fb-page-link:hover,
+.portal-highlights-head .fb-page-link:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(7,75,165,.38),0 0 0 4px rgba(30,125,235,.15),0 0 20px rgba(30,125,235,.24),inset 0 1px 0 rgba(255,255,255,.4);
+  filter:saturate(1.12);outline:2px solid #75b8ff;outline-offset:3px
+}
+@keyframes fbButtonShine{0%,62%,100%{left:-55%}82%{left:125%}}
+/* Lift the three main paths with a soft halo matching each path's color */
+.choices .action-card:not(.vip-card):not(.women-card){
+  box-shadow:0 15px 32px rgba(168,121,48,.18),0 0 18px rgba(213,164,75,.17),0 0 0 3px rgba(233,201,135,.30),inset 0 1px 0 #fff!important;
+}
+.choices .action-card:not(.vip-card):not(.women-card):after{
+  background:radial-gradient(circle,rgba(230,184,91,.42),rgba(230,184,91,.05) 65%,transparent 74%)!important;
+  filter:blur(3px);opacity:1
+}
+.choices .vip-card{
+  box-shadow:0 15px 32px rgba(140,76,121,.19),0 0 19px rgba(174,104,157,.20),0 0 0 3px rgba(217,177,211,.30),inset 0 1px 0 #fff!important
+}
+.choices .vip-card:after{
+  background:radial-gradient(circle,rgba(190,116,172,.43),rgba(190,116,172,.05) 65%,transparent 74%)!important;
+  filter:blur(3px);opacity:1
+}
+.choices .women-card{
+  box-shadow:0 15px 32px rgba(57,122,81,.18),0 0 19px rgba(91,168,120,.19),0 0 0 3px rgba(168,215,182,.34),inset 0 1px 0 #fff!important
+}
+.choices .women-card:after{
+  background:radial-gradient(circle,rgba(99,190,132,.42),rgba(99,190,132,.05) 65%,transparent 74%)!important;
+  filter:blur(3px);opacity:1
+}
+.choices .action-card:hover,.choices .action-card:focus-visible{
+  box-shadow:0 20px 38px rgba(48,35,43,.16),0 0 26px currentColor!important
+}
+@media(max-width:600px){
+  .portal-highlights-head .fb-page-link{font-size:11px;padding:9px 13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portal-highlights-head .fb-page-link:before{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="ambient"></div><div class="grain"></div>
