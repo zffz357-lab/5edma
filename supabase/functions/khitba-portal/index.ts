@@ -127,8 +127,6 @@ Deno.serve(async (req: Request) => {
         return json({ error: "أدخل رقم عملية التحويل أو أرفق صورة إثبات الدفع." }, 400);
       }
 
-      const trackingCode = randomCode(10);
-      const trackingHash = await sha256(trackingCode);
       const requestNumber = "KH-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomCode(5);
       let proofPath: string | null = null;
 
@@ -182,7 +180,6 @@ Deno.serve(async (req: Request) => {
         payment_reference: paymentReference || null,
         proof_path: proofPath,
         payment_status: kind === "women" ? "not_required" : "pending",
-        tracking_hash: trackingHash,
       };
 
       const { data, error } = await db.from("portal_requests").insert(row).select("id,request_number,status,created_at").single();
@@ -200,9 +197,8 @@ Deno.serve(async (req: Request) => {
       return json({
         success: true,
         request_number: data.request_number,
-        tracking_code: trackingCode,
         status: data.status,
-        message: kind === "women" ? (womenType === "private_match" ? "تم استلام طلب المطابقة الخاص بك مجاناً. ستتواصل معك الإدارة عند العثور على طلب مناسب." : "تم استلام طلب النشر المجاني. بعد مراجعة الإدارة سيُخصص لك رقم خاص بطلبات الفتيات.") : "تم رفع طلبك إلى الإدارة، يرجى انتظار تأكيد عملية التحويل. غالباً لا تستغرق المراجعة أكثر من 15 إلى 45 دقيقة.",
+        message: kind === "women" ? (womenType === "private_match" ? "تم استلام طلب المطابقة الخاصة مجاناً. الطلب الآن تحت التدقيق، وقد تستغرق المراجعة من 15 إلى 45 دقيقة. تابعي حالته من قائمة طلباتي." : "تم استلام طلب النشر المجاني. الطلب الآن تحت التدقيق من 15 إلى 45 دقيقة، وبعدها تحدد الإدارة رقم طلبك يدوياً.") : "تم استلام طلبك وإرساله إلى الإدارة. الطلب تحت التدقيق، وقد تستغرق المراجعة من 15 إلى 45 دقيقة. بعد قبول الطلب وتأكيد الدفع عند الحاجة، تحدد الإدارة رقم طلبك يدوياً."
       });
     }
 
@@ -241,7 +237,7 @@ Deno.serve(async (req: Request) => {
       const { data: memberProfile } = await db.from("portal_profiles").select("device_hash").eq("user_id", memberId).maybeSingle();
       if (!memberProfile || !deviceId || await sha256(deviceId) !== memberProfile.device_hash) return json({ error: "تعذر التحقق من حسابك على هذا الجهاز." }, 403);
       if (action === "member_requests") {
-        const { data, error } = await db.from("portal_requests").select("id,request_number,request_kind,women_request_type,status,created_at").eq("user_id", memberId).order("created_at", { ascending: false }).limit(30);
+        const { data, error } = await db.from("portal_requests").select("id,request_number,public_request_number,queue_number,request_kind,women_request_type,status,payment_status,approved_at,publish_at,published_url,created_at,updated_at,admin_notes").eq("user_id", memberId).order("created_at", { ascending: false }).limit(30);
         if (error) return json({ error: "تعذر تحميل طلباتك." }, 500);
         return json({ success: true, requests: data ?? [] });
       }
@@ -466,31 +462,39 @@ Deno.serve(async (req: Request) => {
 
       if (operation === "verify_payment") {
         if (current.request_kind === "women") return json({ error: "هذا الطلب مجاني ولا يحتاج إلى دفع." }, 400);
-        if (current.payment_status === "verified") return json({ error: "تم تأكيد الدفع وإصدار رقم الدور لهذا الطلب مسبقاً." }, 409);
-        const { data: nextNo, error: seqError } = current.request_kind === "standard"
-          ? await db.rpc("portal_next_standard_queue")
-          : { data: null, error: null };
-        if (seqError) return json({ error: "تعذر إصدار رقم الدور." }, 500);
+        if (current.payment_status === "verified") return json({ error: "تم تأكيد الدفع مسبقاً. يمكنك الآن تحديد رقم الطلب يدوياً." }, 409);
         patch.payment_status = "verified";
-        patch.status = current.request_kind === "standard" ? "accepted" : "matching";
-        patch.queue_number = nextNo;
+        patch.status = "accepted";
         patch.approved_at = new Date().toISOString();
+      } else if (operation === "assign_number") {
+        const supplied = clean(body.assigned_number, 30);
+        if (!supplied) return json({ error: "أدخل رقم الطلب الذي تريد تخصيصه." }, 400);
+        if (current.request_kind === "women") {
+          if (current.women_request_type !== "public_post") return json({ error: "طلب المطابقة الخاصة لا يحتاج إلى رقم طلب عام." }, 400);
+          const { data: duplicate } = await db.from("portal_requests").select("id").eq("public_request_number", supplied).neq("id", current.id).maybeSingle();
+          if (duplicate) return json({ error: "هذا الرقم مستخدم لطلب آخر. اختر رقماً مختلفاً." }, 409);
+          patch.public_request_number = supplied;
+        } else {
+          if (!/^\\d{1,8}$/.test(supplied) || Number(supplied) < 1) return json({ error: "رقم الطلب يجب أن يكون رقماً صحيحاً موجباً." }, 400);
+          const number = Number(supplied);
+          const { data: duplicate } = await db.from("portal_requests").select("id").eq("queue_number", number).in("request_kind", ["standard","vip"]).neq("id", current.id).maybeSingle();
+          if (duplicate) return json({ error: "هذا الرقم مستخدم لطلب رجل آخر. اختر رقماً مختلفاً." }, 409);
+          if (current.request_kind === "standard" && current.payment_status !== "verified") return json({ error: "أكد الدفع أولاً قبل تخصيص رقم الطلب." }, 409);
+          patch.queue_number = number;
+        }
+        patch.status = "accepted";
+        patch.approved_at = current.approved_at || new Date().toISOString();
       } else if (operation === "accept_women") {
         if (current.request_kind !== "women" || current.women_request_type !== "private_match") return json({ error: "هذا الإجراء مخصص لطلبات المطابقة الخاصة للفتيات." }, 400);
         patch.status = "matching";
         patch.approved_at = new Date().toISOString();
       } else if (operation === "accept_women_publish") {
         if (current.request_kind !== "women" || current.women_request_type !== "public_post") return json({ error: "هذا الإجراء مخصص لطلبات نشر الفتيات." }, 400);
-        if (!current.public_request_number) {
-          let assigned = "";
-          for (let attempt = 0; attempt < 5; attempt++) {
-            const candidate = "BN-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomCode(6);
-            const { data: existing } = await db.from("portal_requests").select("id").eq("public_request_number", candidate).maybeSingle();
-            if (!existing) { assigned = candidate; break; }
-          }
-          if (!assigned) return json({ error: "تعذر إنشاء رقم الفتاة حالياً، حاولي مرة أخرى." }, 500);
-          patch.public_request_number = assigned;
-        }
+        const assigned = clean(body.public_request_number, 30);
+        if (!assigned) return json({ error: "أدخل رقم طلب الفتاة الذي تحدده الإدارة يدوياً." }, 400);
+        const { data: duplicate } = await db.from("portal_requests").select("id").eq("public_request_number", assigned).neq("id", current.id).maybeSingle();
+        if (duplicate) return json({ error: "هذا الرقم مستخدم لطلب آخر. اختاري رقماً مختلفاً." }, 409);
+        patch.public_request_number = assigned;
         patch.status = "accepted";
         patch.approved_at = new Date().toISOString();
       } else if (operation === "reject") {
