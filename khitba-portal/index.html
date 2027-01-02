@@ -502,7 +502,7 @@ async function submitPortalForm(event,kind){
  try{
   await (window.portalAuthReady||Promise.resolve());if(!window.portalAuthSession)throw new Error('سجّل الدخول أولاً قبل إرسال الطلب.');
   const f=new FormData(form);const data={request_kind:kind};
-  for(const key of ['women_request_type','full_name','age','origin_governorate','residence_location_type','residence_country','governorate','marital_status','wife_count','has_children','children_count','children_live_with_user','education','profession','height_cm','smoking','about_self','preferred_age_min','preferred_age_max','preferred_marital_status','preferred_children','preferred_education','preferred_traits','contact_phone','contact_whatsapp','contact_facebook','payment_method','payment_reference'])data[key]=String(f.get(key)||'').trim();
+  for(const key of ['women_request_type','full_name','age','origin_governorate','residence_location_type','residence_country','governorate','marital_status','wife_count','has_children','children_count','children_live_with_user','education','profession','height_cm','smoking','about_self','preferred_age_min','preferred_age_max','preferred_marital_status','preferred_children','preferred_education','preferred_traits','contact_phone','contact_whatsapp','contact_facebook','payment_method','payment_reference','vip_refund_policy_ack'])data[key]=String(f.get(key)||'').trim();
   data.wife_count=String(f.get('wife_count')||'').trim();
   data.children_count=String(f.get('children_count')||'').trim();
   const preferredText=String(f.get('preferred_governorates_text')||'').trim();data.preferred_governorates=preferredText?preferredText.split(/[،,]/).map(x=>x.trim()).filter(Boolean):[];
