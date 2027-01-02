@@ -20,7 +20,20 @@
 .admin-contact-controls select,.admin-contact-controls textarea{width:100%;border:1px solid #dfd0b8;border-radius:10px;background:#fffefa;padding:10px;font:inherit;font-size:12px;color:#392632}
 .admin-contact-controls textarea{min-height:74px;resize:vertical}
 .admin-contact-saved{font-size:10px;color:#7a6a55}
-</style></head>
+</style>
+<style id="whatsapp-admin-chat-mobile-fix">
+@media(max-width:600px){
+ #adminChatModal.portal-admin-chat.open{position:fixed!important;inset:auto 0 auto!important;top:var(--admin-chat-vv-top,0px)!important;height:var(--admin-chat-vv-height,100dvh)!important;max-height:var(--admin-chat-vv-height,100dvh)!important;padding:0!important;display:flex!important;align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important}
+ #adminChatModal .portal-admin-chat-card{width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;border-radius:18px 18px 0 0!important;padding:10px 12px calc(8px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;gap:7px!important;overflow:hidden!important}
+ #adminChatModal .portal-admin-chat-head{flex:0 0 auto!important;margin:0!important}
+ #adminChatModal .portal-admin-chat-messages{flex:1 1 0!important;height:auto!important;min-height:70px!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+ #adminChatModal .portal-admin-chat-compose{flex:0 0 auto!important;margin:0!important;position:relative!important;z-index:5!important;padding:5px!important;background:#fff!important}
+ #adminChatModal .portal-admin-chat-compose input{min-height:42px!important;font-size:16px!important;touch-action:manipulation}
+ #adminChatModal .portal-admin-chat-compose button[type=submit]{min-width:64px!important;white-space:nowrap!important}
+ #adminChatModal .admin-emoji-tray{flex:0 0 auto!important;max-height:90px!important;overflow:auto!important}
+}
+</style>
+</head>
 <body>
 <header class="shell top"><div><h1>لوحة إدارة بوابة خطبة وزواج بالحلال</h1><div class="sub">إدارة الطلبات والتحويلات والأدوار والمطابقات</div></div><button id="logoutBtn" class="btn light hidden">تسجيل الخروج</button></header>
 <main class="shell">
@@ -184,5 +197,9 @@ async function loadDonations(){const host=$("adminDonations");host.innerHTML='<d
 async function startDonationAlerts(){if(donationAlertTimer)clearInterval(donationAlertTimer);try{const d=await call("admin_donations");knownDonationIds=new Set((d.donations||[]).map(x=>x.id))}catch{knownDonationIds=new Set()}donationAlertTimer=setInterval(async()=>{if($("dashboard").classList.contains("hidden"))return;try{const d=await call("admin_donations"),rows=d.donations||[],fresh=rows.filter(x=>!knownDonationIds.has(x.id));rows.forEach(x=>knownDonationIds.add(x.id));if(fresh.length){const x=fresh[0];adminNotice("بلاغ تبرع جديد وصل",Number(x.amount).toLocaleString("en-US")+" "+(x.currency==="USD"?"دولار":"ليرة سورية جديدة")+" — بانتظار التحقق");loadDonations().catch(()=>{})}}catch{}},15000)}
 $("donationsRefresh").addEventListener("click",()=>loadDonations().catch(e=>{$("adminDonations").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}));
 $("adminDonations").addEventListener("click",async ev=>{const b=ev.target.closest("[data-donation-review]");if(!b)return;const id=b.dataset.id,status=b.dataset.donationReview,note=status==="rejected"?prompt("سبب رفض البلاغ (اختياري):"):"";if(status==="rejected"&&note===null)return;if(status==="received"&&!confirm("هل تحققت من وصول المبلغ إلى شام كاش وتريد تأكيد الاستلام؟"))return;b.disabled=true;try{await call("admin_review_donation",{id,status,admin_note:note||""});await loadDonations();adminNotice(status==="received"?"تم تأكيد استلام التبرع":"تم رفض بلاغ التبرع","تم حفظ قرار المراجعة.")}catch(e){alert(e.message)}finally{b.disabled=false}});
+</script>
+
+<script id="whatsapp-admin-chat-viewport-fix">
+(()=>{const modal=document.getElementById("adminChatModal");if(!modal)return;const vv=window.visualViewport;const sync=()=>{const h=vv?vv.height:window.innerHeight,t=vv?vv.offsetTop:0;modal.style.setProperty("--admin-chat-vv-height",Math.max(260,h)+"px");modal.style.setProperty("--admin-chat-vv-top",Math.max(0,t)+"px")};sync();vv?.addEventListener("resize",sync);vv?.addEventListener("scroll",sync);window.addEventListener("resize",sync);const input=document.getElementById("adminChatInput");document.getElementById("adminChatForm")?.addEventListener("submit",()=>{setTimeout(()=>{if(modal.classList.contains("open")&&document.activeElement!==input)input.focus({preventScroll:true})},80)});})();
 </script>
 </body></html>
