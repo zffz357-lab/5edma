@@ -475,7 +475,7 @@ Deno.serve(async (req: Request) => {
           if (duplicate) return json({ error: "هذا الرقم مستخدم لطلب آخر. اختر رقماً مختلفاً." }, 409);
           patch.public_request_number = supplied;
         } else {
-          if (!/^\\d{1,8}$/.test(supplied) || Number(supplied) < 1) return json({ error: "رقم الطلب يجب أن يكون رقماً صحيحاً موجباً." }, 400);
+          if (!/^\d{1,8}$/.test(supplied) || Number(supplied) < 1) return json({ error: "رقم الطلب يجب أن يكون رقماً صحيحاً موجباً." }, 400);
           const number = Number(supplied);
           const { data: duplicate } = await db.from("portal_requests").select("id").eq("queue_number", number).in("request_kind", ["standard","vip"]).neq("id", current.id).maybeSingle();
           if (duplicate) return json({ error: "هذا الرقم مستخدم لطلب رجل آخر. اختر رقماً مختلفاً." }, 409);
