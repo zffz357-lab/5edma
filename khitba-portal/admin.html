@@ -7,7 +7,20 @@
 :root{--wine:#51243b;--wine2:#7b3653;--gold:#c9a66b;--cream:#f7f1e7;--paper:#fffdf8;--ink:#241923;--muted:#8d7e7d;--line:#e9dfd1}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif}.shell{width:min(1100px,calc(100% - 28px));margin:auto}.top{padding:22px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0;color:var(--wine)}.sub{font-size:11px;color:var(--muted);margin-top:6px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;margin:22px 0;box-shadow:0 14px 40px #3b24300c}.login{max-width:430px;margin:70px auto}.field{display:block;margin:14px 0}.field span{display:block;font-size:12px;margin-bottom:7px;color:#67565e}.field input,.field select,.field textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;font:inherit;outline:none}.field textarea{height:80px}.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(135deg,var(--wine2),var(--wine));color:#fff;font:inherit;font-size:12px;font-weight:bold;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}.btn.light{background:#f1e8da;color:var(--wine)}.btn.danger{background:#8d3546}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 16px;color:var(--wine);font:inherit;font-size:12px;cursor:pointer}.tab.active{background:var(--wine);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.request{border:1px solid var(--line);background:#fffefa;border-radius:16px;padding:17px;min-width:0}.request h3{font-size:15px;margin:0 0 10px;color:var(--wine)}.meta{font-size:11px;color:#76676b;line-height:2;overflow-wrap:anywhere}.meta b{color:#3c2934}.status{display:inline-block;background:#f1e8da;border-radius:20px;padding:5px 9px;font-size:10px;color:#765637;margin:5px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.actions .btn{font-size:10px;padding:9px 11px}.proof{display:block;margin-top:10px;font-size:12px;color:var(--wine)}.message{font-size:12px;line-height:1.8;padding:12px;border-radius:10px;background:#f7f1e7;color:#6b5148;margin-top:12px}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:28px;font-size:13px}.top button{font-size:11px}@media(max-width:550px){.panel{padding:16px}.top{align-items:flex-start;gap:10px}.grid{grid-template-columns:1fr}}
 </style>
-</head>
+<style id="admin-private-contact-style">
+.admin-contact-panel{margin:14px 0 4px;padding:14px;border:1px solid #d9c39b;border-radius:15px;background:linear-gradient(145deg,#fff9eb,#f8f0df);box-shadow:0 8px 24px #59334b12}
+.admin-contact-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#51243b;font-size:13px;font-weight:800}
+.admin-contact-title small{font-size:10px;color:#8a6b45;font-weight:500}
+.admin-contact-values{display:grid;gap:6px;margin:12px 0;color:#574650;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.admin-contact-values b{color:#392632}
+.admin-contact-values a{color:#6b3b87;font-weight:700}
+.admin-contact-actions{display:flex;gap:7px;flex-wrap:wrap}
+.admin-contact-controls{display:grid;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid #e8dcc5}
+.admin-contact-controls label{display:grid;gap:6px;color:#604c56;font-size:11px;font-weight:700}
+.admin-contact-controls select,.admin-contact-controls textarea{width:100%;border:1px solid #dfd0b8;border-radius:10px;background:#fffefa;padding:10px;font:inherit;font-size:12px;color:#392632}
+.admin-contact-controls textarea{min-height:74px;resize:vertical}
+.admin-contact-saved{font-size:10px;color:#7a6a55}
+</style></head>
 <body>
 <header class="shell top"><div><h1>لوحة إدارة بوابة خطبة وزواج بالحلال</h1><div class="sub">إدارة الطلبات والتحويلات والأدوار والمطابقات</div></div><button id="logoutBtn" class="btn light hidden">تسجيل الخروج</button></header>
 <main class="shell">
@@ -49,11 +62,50 @@ $("toggleStandardIntake").addEventListener("click",async()=>{const next=!intakeS
 $("toggleVipIntake").addEventListener("click",async()=>{const next=!intakeSettings.vip_intake_paused;const message=next?"سيتم إيقاف استقبال طلبات VIP فقط. الاستمارة العادية وطلبات الفتيات لن تتأثر. هل تريد المتابعة؟":"سيتم إعادة فتح استقبال طلبات VIP. هل تريد المتابعة؟";if(!confirm(message))return;const old=intakeSettings.vip_intake_paused;intakeSettings.vip_intake_paused=next;renderIntakeSettings();try{await saveIntakeSettings()}catch(e){intakeSettings.vip_intake_paused=old;renderIntakeSettings();showMessage("intakeSettingsMessage",e.message)}});
 $("refreshIntakeSettings").addEventListener("click",()=>loadIntakeSettings().catch(e=>showMessage("intakeSettingsMessage",e.message)));
 async function loadRequests(){const host=$("requests");host.innerHTML='<div class="empty">جارٍ تحميل الطلبات...</div>';try{const d=await call("admin_list",{request_kind:currentKind,women_request_type:currentKind==="women"?currentWomenType:null});renderRequests(d.requests||[])}catch(e){host.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+function renderAdminContact(r){
+ const phone=String(r.contact_phone||"").trim(),wa=String(r.contact_whatsapp||"").trim(),fb=String(r.contact_facebook||"").trim();
+ const phoneSafe=phone.replace(/[^+0-9(). -]/g,"");
+ const waDigits=wa.replace(/\\D/g,"");
+ const waUrl=waDigits.length>=8&&waDigits.length<=15?"https://wa.me/"+waDigits:"";
+ let fbUrl="";
+ try{const u=new URL(fb);if(u.protocol==="https:"&&["facebook.com","www.facebook.com","m.facebook.com","fb.com","www.fb.com"].includes(u.hostname))fbUrl=u.href}catch{}
+ const status=["not_contacted","contacted","waiting_reply"].includes(r.admin_contact_status)?r.admin_contact_status:"not_contacted";
+ const statusLabels={not_contacted:"لم يتم التواصل",contacted:"تم التواصل",waiting_reply:"بانتظار الرد"};
+ const contactText=[phone?"الهاتف: "+phone:"",wa?"واتساب: "+wa:"",fbUrl?"فيسبوك: "+fbUrl:""].filter(Boolean).join("\\n");
+ return `<section class="admin-contact-panel">
+  <div class="admin-contact-title"><span>🔒 التواصل الخاص بالإدارة فقط</span><small>لا يدخل في منشور فيسبوك ولا يظهر للأعضاء</small></div>
+  <div class="admin-contact-values">
+   <div><b>رقم الهاتف:</b> ${esc(phone||"لم يترك رقم هاتف")}</div>
+   <div><b>واتساب:</b> ${esc(wa||"لم يترك رقم واتساب")}</div>
+   <div><b>حساب فيسبوك:</b> ${fbUrl?`<a href="${esc(fbUrl)}" target="_blank" rel="noopener noreferrer">فتح الحساب الشخصي</a>`: "لم يترك رابطاً صالحاً"}</div>
+  </div>
+  <div class="admin-contact-actions">
+   ${phoneSafe?`<a class="btn light" href="tel:${encodeURIComponent(phoneSafe)}">اتصال بالهاتف</a>`:""}
+   ${waUrl?`<a class="btn light" href="${waUrl}" target="_blank" rel="noopener noreferrer">فتح واتساب</a>`:""}
+   ${fbUrl?`<a class="btn light" href="${esc(fbUrl)}" target="_blank" rel="noopener noreferrer">فتح فيسبوك</a>`:""}
+   <button class="btn light" type="button" data-copy-contact>نسخ بيانات التواصل</button>
+  </div>
+  <div class="admin-contact-controls">
+   <label>حالة المتابعة
+    <select data-contact-status>
+     <option value="not_contacted" ${status==="not_contacted"?"selected":""}>🔴 لم يتم التواصل</option>
+     <option value="contacted" ${status==="contacted"?"selected":""}>🟢 تم التواصل</option>
+     <option value="waiting_reply" ${status==="waiting_reply"?"selected":""}>🟡 بانتظار الرد</option>
+    </select>
+   </label>
+   <label>ملاحظات داخلية للإدارة فقط
+    <textarea data-contact-notes maxlength="2000" placeholder="اكتب نتيجة الاتصال أو موعد المتابعة...">${esc(r.admin_contact_notes||"")}</textarea>
+   </label>
+   <button class="btn" type="button" data-save-contact>حفظ متابعة التواصل</button>
+   <span class="admin-contact-saved" aria-live="polite">${r.admin_contact_updated_at?"آخر حفظ: "+esc(new Date(r.admin_contact_updated_at).toLocaleString("ar-SY")):"لم تُحفظ متابعة بعد"}</span>
+  </div>
+ </section>`;
+}
 function renderRequests(rows){const host=$("requests");if(!rows.length){host.innerHTML='<div class="empty">لا توجد طلبات في هذا القسم حالياً.</div>';return}
 host.innerHTML=rows.map(r=>`<article class="request" data-id="${esc(r.id)}" data-kind="${esc(r.request_kind)}"><h3>${esc(r.full_name||"طلب بدون اسم")} · ${esc(kindNames[r.request_kind])}</h3><div class="status">${esc(labels[r.status]||r.status)}</div><div class="meta">
 <b>طريقة ظهور الاسم:</b> ${r.name_visibility==="anonymous"?"بلا اسم":"إظهار الاسم"}<br><b>الاسم المختار للظهور:</b> ${esc(r.display_name||"—")}<br><b>الاسم الخاص بالإدارة:</b> ${esc(r.full_name||"غير مضاف")}<br>
-<b>رقم الطلب الداخلي:</b> ${esc(r.request_number)}<br>${r.public_request_number?'<b>رقم الفتاة المعتمد:</b> '+esc(r.public_request_number)+'<br>':""}<b>نوع طلب الفتاة:</b> ${esc(r.women_request_type?womenTypes[r.women_request_type]:"—")}<br><b>رسوم الطلب:</b> ${r.payment_currency==="USD"&&!r.payment_amount?"الدولار الأمريكي":r.payment_amount?esc(r.payment_amount+" "+r.payment_currency):"مجاني"}<br><b>العمر:</b> ${esc(r.age||"غير محدد")}<br><b>محافظة الأصل:</b> ${esc(r.origin_governorate||"—")}<br><b>بلد الإقامة:</b> ${esc(r.residence_country||"—")}<br><b>محافظة الإقامة:</b> ${esc(r.governorate||"غير محددة")}<br><b>الحالة الاجتماعية:</b> ${esc(r.marital_status||"—")}<br><b>عدد الزوجات:</b> ${esc(r.wife_count||"—")}<br><b>الأولاد:</b> ${esc(r.has_children||"—")} · <b>عدد الأولاد:</b> ${esc(r.children_count===16?"أكثر من 15":r.children_count||"—")}<br><b>المحافظات التي يفضل البحث فيها:</b> ${esc((r.preferred_governorates||[]).join("، ")||"بدون تحديد")}<br><b>الحالة الاجتماعية المفضلة:</b> ${esc(r.preferred_marital_status||"—")}<br><b>قبول أولاد الشريك:</b> ${esc(r.preferred_children||"—")}<br><b>التعليم:</b> ${esc(r.education)}<br><b>المهنة:</b> ${esc(r.profession)}<br><b>الهاتف:</b> ${esc(r.contact_phone)}<br><b>واتساب:</b> ${esc(r.contact_whatsapp)}<br><b>فيسبوك (للتواصل الإداري فقط):</b> ${r.contact_facebook?`<a href="${esc(r.contact_facebook)}" target="_blank" rel="noopener">فتح الرابط</a>`:"—"}<br><b>نبذة:</b> ${esc(r.about_self)}<br><b>المواصفات المطلوبة:</b> ${esc(r.preferred_traits)}<br><b>وسيلة الدفع:</b> ${esc(({sham_cash_syp:"شام كاش — 500 ليرة جديدة",sham_cash_usd:"شام كاش — 4 دولارات"}[r.payment_method])||r.payment_method)}<br><b>رقم العملية:</b> ${esc(r.payment_reference)}<br><b>حالة الدفع:</b> ${esc(r.payment_status)}<br><b>الدور:</b> ${esc(r.queue_number||"لم يصدر بعد")} · <b>الأولوية:</b> ${esc(r.queue_priority)}<br>${r.publish_at?`<b>موعد متابعة النشر:</b> ${esc(new Date(r.publish_at).toLocaleString("ar-SY"))} (${esc(r.publish_delay_value||"")} ${esc(({minutes:"دقيقة",hours:"ساعة",days:"يوم"}[r.publish_delay_unit]||""))})<br>`:""}<b>ملاحظات الإدارة:</b> ${esc(r.admin_notes)}<br><b>تاريخ الطلب:</b> ${esc(new Date(r.created_at).toLocaleString("ar-SY"))}
-</div>${r.proof_url?`<a class="proof" href="${esc(r.proof_url)}" target="_blank" rel="noopener">عرض صورة إثبات التحويل (رابط مؤقت)</a>`:""}<div class="actions">
+<b>رقم الطلب الداخلي:</b> ${esc(r.request_number)}<br>${r.public_request_number?'<b>رقم الفتاة المعتمد:</b> '+esc(r.public_request_number)+'<br>':""}<b>نوع طلب الفتاة:</b> ${esc(r.women_request_type?womenTypes[r.women_request_type]:"—")}<br><b>رسوم الطلب:</b> ${r.payment_currency==="USD"&&!r.payment_amount?"الدولار الأمريكي":r.payment_amount?esc(r.payment_amount+" "+r.payment_currency):"مجاني"}<br><b>العمر:</b> ${esc(r.age||"غير محدد")}<br><b>محافظة الأصل:</b> ${esc(r.origin_governorate||"—")}<br><b>بلد الإقامة:</b> ${esc(r.residence_country||"—")}<br><b>محافظة الإقامة:</b> ${esc(r.governorate||"غير محددة")}<br><b>الحالة الاجتماعية:</b> ${esc(r.marital_status||"—")}<br><b>عدد الزوجات:</b> ${esc(r.wife_count||"—")}<br><b>الأولاد:</b> ${esc(r.has_children||"—")} · <b>عدد الأولاد:</b> ${esc(r.children_count===16?"أكثر من 15":r.children_count||"—")}<br><b>المحافظات التي يفضل البحث فيها:</b> ${esc((r.preferred_governorates||[]).join("، ")||"بدون تحديد")}<br><b>الحالة الاجتماعية المفضلة:</b> ${esc(r.preferred_marital_status||"—")}<br><b>قبول أولاد الشريك:</b> ${esc(r.preferred_children||"—")}<br><b>التعليم:</b> ${esc(r.education)}<br><b>المهنة:</b> ${esc(r.profession)}<br><b>نبذة:</b> ${esc(r.about_self)}<br><b>المواصفات المطلوبة:</b> ${esc(r.preferred_traits)}<br><b>وسيلة الدفع:</b> ${esc(({sham_cash_syp:"شام كاش — 500 ليرة جديدة",sham_cash_usd:"شام كاش — 4 دولارات"}[r.payment_method])||r.payment_method)}<br><b>رقم العملية:</b> ${esc(r.payment_reference)}<br><b>حالة الدفع:</b> ${esc(r.payment_status)}<br><b>الدور:</b> ${esc(r.queue_number||"لم يصدر بعد")} · <b>الأولوية:</b> ${esc(r.queue_priority)}<br>${r.publish_at?`<b>موعد متابعة النشر:</b> ${esc(new Date(r.publish_at).toLocaleString("ar-SY"))} (${esc(r.publish_delay_value||"")} ${esc(({minutes:"دقيقة",hours:"ساعة",days:"يوم"}[r.publish_delay_unit]||""))})<br>`:""}<b>ملاحظات الإدارة:</b> ${esc(r.admin_notes)}<br><b>تاريخ الطلب:</b> ${esc(new Date(r.created_at).toLocaleString("ar-SY"))}
+</div>${renderAdminContact(r)}${r.proof_url?`<a class="proof" href="${esc(r.proof_url)}" target="_blank" rel="noopener">عرض صورة إثبات التحويل (رابط مؤقت)</a>`:""}<div class="actions">
 ${r.request_kind!=="women"&&r.payment_status!=="verified"?'<button class="btn" data-op="verify_payment">تأكيد الدفع</button>':""}
 ${r.request_kind!=="women"&&r.payment_status==="verified"&&!r.queue_number?'<button class="btn" data-op="assign_number">تحديد رقم الطلب يدوياً</button>':""}
 ${r.request_kind==="women"&&r.women_request_type==="private_match"&&r.status==="submitted"?'<button class="btn" data-op="accept_women">قبول طلب المطابقة الخاصة</button>':""}
@@ -64,7 +116,14 @@ ${r.status!=="rejected"?'<button class="btn danger" data-op="reject">رفض ال
 ${(r.request_kind!=="women"||(r.women_request_type==="public_post"&&r.public_request_number))&&["accepted","matching"].includes(r.status)?'<button class="btn light" data-op="schedule">تحديد/تعديل موعد النشر</button>':""}\n${(r.request_kind!=="women"||(r.women_request_type==="public_post"&&r.public_request_number))&&r.status!=="published"?'<button class="btn light" data-op="publish">تأكيد النشر وإضافة الرابط</button>':""}
 ${((r.request_kind!=="women"&&r.payment_status==="verified"&&!!r.queue_number)||(r.request_kind==="women"&&r.women_request_type==="public_post"&&!!r.public_request_number&&["accepted","matching","published"].includes(r.status)))?'<button class="btn" type="button" data-prepare-post>تجهيز منشور فيسبوك</button>':""}
 ${r.user_id?'<button class="btn light" data-op="contact">مراسلة صاحب الطلب</button>':""}</div></article>`).join("");
-host.querySelectorAll(".request").forEach(card=>card.querySelectorAll("[data-op]").forEach(btn=>btn.addEventListener("click",()=>handleAction(card.dataset.id,btn.dataset.op))));host.querySelectorAll(".request").forEach(card=>{const b=card.querySelector("[data-prepare-post]");if(b){const row=rows.find(x=>String(x.id)===card.dataset.id);b.addEventListener("click",()=>openPostComposer(row));}})}
+host.querySelectorAll(".request").forEach(card=>card.querySelectorAll("[data-op]").forEach(btn=>btn.addEventListener("click",()=>handleAction(card.dataset.id,btn.dataset.op))));host.querySelectorAll(".request").forEach(card=>{
+ const row=rows.find(x=>String(x.id)===card.dataset.id);
+ const copy=card.querySelector("[data-copy-contact]");
+ if(copy)copy.addEventListener("click",async()=>{const info=[row.contact_phone?"الهاتف: "+row.contact_phone:"",row.contact_whatsapp?"واتساب: "+row.contact_whatsapp:"",row.contact_facebook?"فيسبوك: "+row.contact_facebook:""].filter(Boolean).join("\\n");if(!info){alert("لا توجد بيانات تواصل لهذا الطلب.");return}try{await navigator.clipboard.writeText(info);copy.textContent="تم النسخ ✓";setTimeout(()=>copy.textContent="نسخ بيانات التواصل",1800)}catch{alert(info)}});
+ const save=card.querySelector("[data-save-contact]");
+ if(save)save.addEventListener("click",async()=>{const status=card.querySelector("[data-contact-status]").value,notes=card.querySelector("[data-contact-notes]").value;save.disabled=true;try{const d=await call("admin_update_contact",{request_id:card.dataset.id,contact_status:status,contact_notes:notes});const stamp=d.contact.admin_contact_updated_at?new Date(d.contact.admin_contact_updated_at).toLocaleString("ar-SY"):"الآن";card.querySelector(".admin-contact-saved").textContent="تم الحفظ · "+stamp;save.textContent="تم الحفظ ✓";setTimeout(()=>save.textContent="حفظ متابعة التواصل",1800)}catch(e){alert(e.message)}finally{save.disabled=false}});
+});
+host.querySelectorAll(".request").forEach(card=>{const b=card.querySelector("[data-prepare-post]");if(b){const row=rows.find(x=>String(x.id)===card.dataset.id);b.addEventListener("click",()=>openPostComposer(row));}})}
 function postValue(v){const s=String(v??"").trim();return s&&s!=="—"&&s!=="غير محدد"?s:""}
 function buildFacebookPost(r){
  const women=r.request_kind==="women",num=women?r.public_request_number:r.queue_number,name=r.name_visibility==="named"?postValue(r.display_name):"",origin=postValue(r.origin_governorate),country=postValue(r.residence_country),res=postValue(r.governorate),loc=[origin?("الأصل: "+origin):"",res?("الإقامة: "+(country&&country!=="سوريا"?country+" — ":"")+res):""].filter(Boolean).join(" | ");
