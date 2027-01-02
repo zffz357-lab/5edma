@@ -75,7 +75,7 @@ main,section,header,footer,.hero,.hero-copy,.visual,.panel,.cards,.privacy,.jour
 @keyframes glintTravel{to{stroke-dashoffset:-84}}
 @keyframes sparkMeet{0%,43%,57%,100%{opacity:.08;transform:scale(.45)}48%,52%{opacity:1;transform:scale(1.2)}}
 @media(max-width:800px){.emblem.infinity-emblem{width:min(100%,360px);height:245px}.infinity-art{width:100%!important}}
-@media(prefers-reduced-motion:reduce){.infinity-glint,.infinity-line,.infinity-dash,.meeting-spark{animation:none!important}.ring-runner animateMotion{display:none}}
+@media(prefers-reduced-motion:reduce){.infinity-glint,.infinity-line,.infinity-dash,.meeting-spark{animation-duration:.01ms!important;animation-iteration-count:1!important}.ring-runner animateMotion{display:none}}
  
 /* واجهة المسارات الثلاثة والرسالة الفاصلة */
 .promise-banner{margin:0 auto 24px;max-width:920px;min-height:76px;padding:17px 22px;border:1px solid #d4b36f;border-radius:18px;background:linear-gradient(110deg,#51243b,#7b3653 48%,#51243b);color:#fff7e8;box-shadow:0 12px 30px #51243b25,inset 0 1px #ffffff45;text-align:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 13px;position:relative;overflow:hidden}
@@ -164,7 +164,7 @@ body{font-size:14px}
 .intake-pause-banner{margin:0 auto 18px;max-width:760px;padding:18px 20px;border:1px solid #d7a9a9;border-radius:16px;background:linear-gradient(120deg,#fff1ed,#fff8ee);color:#873b42;font-weight:800;text-align:center;line-height:2;box-shadow:0 10px 24px #8d354615}.intake-pause-banner[hidden]{display:none!important}.intake-paused .form-panel{display:none!important}
 /* First-open performance: keep the initial viewport light on phones. */
 .journey,.privacy,.portal-highlights{content-visibility:auto;contain-intrinsic-size:auto 480px}
-@media(max-width:800px){.infinity-line,.infinity-dash,.infinity-glint,.meeting-spark,.halo,.brandmark:after,.promise-banner:after,.banner-spark{animation:none!important}.ring-runner animateMotion{display:none!important}.ring-runner,.infinity-art{filter:none!important}.float-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(max-width:800px){.ring-runner,.infinity-art{filter:none!important}.float-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Premium portal masthead */
@@ -631,12 +631,12 @@ document.querySelectorAll('[data-payment-alternative]').forEach(button=>button.a
  catch(error){status.textContent=error.message||'تعذر إرسال الطلب إلى الإدارة.';}
  finally{button.disabled=false;}
 }));
-function showChat(){["memberSupportRequestModal","memberEditModal","memberRequestsModal"].forEach(id=>byId(id)?.classList.remove("open"));byId("memberChatModal").classList.add("open")}
-window.closeMemberChat=()=>{byId("memberChatModal").classList.remove("open");if(chatPoll)clearInterval(chatPoll);chatPoll=null};
-window.closeMemberEdit=()=>byId("memberEditModal").classList.remove("open");
-window.closeMemberRequests=()=>{};
+function showChat(){["memberSupportRequestModal","memberEditModal","memberRequestsModal"].forEach(id=>byId(id)?.classList.remove("open"));byId("memberChatModal")?.classList.add("open")}
+window.closeMemberChat=()=>{byId("memberChatModal")?.classList.remove("open");if(chatPoll)clearInterval(chatPoll);chatPoll=null};
+window.closeMemberEdit=()=>byId("memberEditModal")?.classList.remove("open");
+window.closeMemberRequests=()=>{const modal=byId("memberRequestsModal");if(modal)modal.classList.remove("open");if(byId("myRequests")?.classList.contains("active"))go("home")};
 window.closeSupportRequest=()=>byId("memberSupportRequestModal")?.classList.remove("open");
-window.closeAllPortalModals=()=>{["memberChatModal","memberSupportRequestModal","memberEditModal"].forEach(id=>byId(id)?.classList.remove("open"));if(chatPoll)clearInterval(chatPoll);chatPoll=null};
+window.closeAllPortalModals=()=>{["memberChatModal","memberRequestsModal","memberSupportRequestModal","memberEditModal"].forEach(id=>byId(id)?.classList.remove("open"));if(chatPoll)clearInterval(chatPoll);chatPoll=null};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".portal-modal.open"))window.closeAllPortalModals()});
 
 function escapePortalText(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
