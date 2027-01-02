@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
       if (kind === "women" && !/^https?:\/\//i.test(facebook)) return json({ error: "رابط حساب فيسبوك الصحيح مطلوب حتى تتمكن الإدارة من التواصل معك." }, 400);
       if (kind !== "women" && !phone && !whatsapp) return json({ error: "أدخِل رقم هاتف أو واتساب واحداً على الأقل." }, 400);
       if (kind === "standard" && !["sham_cash_syp", "sham_cash_usd"].includes(paymentMethod)) return json({ error: "الطلب العادي يُدفع حصراً عبر شام كاش: 500 ليرة جديدة أو 4 دولارات." }, 400);
-      if (kind === "vip" && !["شام كاش", "الدولار الأمريكي", "الليرة السورية الجديدة"].includes(paymentMethod)) return json({ error: "اختاري وسيلة دفع صحيحة لطلب VIP." }, 400);
+      if (kind === "vip" && !["sham_cash_syp", "sham_cash_usd", "شام كاش", "الدولار الأمريكي", "الليرة السورية الجديدة"].includes(paymentMethod)) return json({ error: "اختاري العملة الصحيحة لدفع طلب VIP عبر شام كاش." }, 400);
       if (kind === "vip" && clean(f.vip_refund_policy_ack, 10) !== "true") return json({ error: "يرجى قراءة سياسة الاسترداد الخاصة بطلب VIP والموافقة عليها قبل الإرسال." }, 400);
 
       const proof = body.proof_file;
@@ -179,8 +179,8 @@ Deno.serve(async (req: Request) => {
         request_number: requestNumber,
         request_kind: kind,
         women_request_type: womenType,
-        payment_amount: kind === "standard" ? (paymentMethod === "sham_cash_usd" ? 4 : 500) : kind === "vip" ? (paymentMethod.includes("الدولار") ? null : 5000) : null,
-        payment_currency: kind === "standard" ? (paymentMethod === "sham_cash_usd" ? "USD" : "SYP_NEW") : kind === "vip" ? (paymentMethod.includes("الدولار") ? "USD" : "SYP_NEW") : null,
+        payment_amount: kind === "standard" ? (paymentMethod === "sham_cash_usd" ? 4 : 500) : kind === "vip" ? (paymentMethod === "sham_cash_usd" || paymentMethod === "الدولار الأمريكي" ? 40 : 5000) : null,
+        payment_currency: kind === "standard" ? (paymentMethod === "sham_cash_usd" ? "USD" : "SYP_NEW") : kind === "vip" ? (paymentMethod === "sham_cash_usd" || paymentMethod === "الدولار الأمريكي" ? "USD" : "SYP_NEW") : null,
         status: kind === "women" ? "submitted" : "payment_review",
         full_name: fullName,
         name_visibility: nameVisibility,
