@@ -329,7 +329,7 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await verifyUser(token);
     if (authError || !authData.user) return json({ error: "جلسة الإدارة غير صالحة." }, 401);
     const { data: admin } = await db.from("portal_admins").select("role,active").eq("user_id", authData.user.id).maybeSingle();
-    if (!admin?.active) return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
+    if (!admin?.active || admin.role !== "superadmin" || clean(authData.user.email, 255).toLowerCase() !== "zffz357@gmail.com") return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
 
 
     if (action === "admin_update_contact") {
