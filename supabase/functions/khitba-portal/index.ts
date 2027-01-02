@@ -112,6 +112,10 @@ Deno.serve(async (req: Request) => {
       }
 
       const fullName = clean(f.full_name, 100);
+      const nameVisibility = clean(f.name_visibility, 20);
+      const displayName = nameVisibility === "named" ? clean(f.display_name, 100) : null;
+      if (!["named", "anonymous"].includes(nameVisibility)) return json({ error: "اختر إظهار الاسم أو إرسال الطلب بلا اسم." }, 400);
+      if (nameVisibility === "named" && !displayName) return json({ error: "اكتب الاسم الذي تريد إظهاره أو اختر بلا اسم." }, 400);
       const age = memberProfile.age;
       const governorate = clean(f.governorate, 60);
       const phone = clean(f.contact_phone, 40);
@@ -160,6 +164,8 @@ Deno.serve(async (req: Request) => {
         payment_currency: kind === "standard" ? (paymentMethod === "sham_cash_usd" ? "USD" : "SYP_NEW") : kind === "vip" ? (paymentMethod.includes("الدولار") ? "USD" : "SYP_NEW") : null,
         status: kind === "women" ? "submitted" : "payment_review",
         full_name: fullName,
+        name_visibility: nameVisibility,
+        display_name: displayName,
         age,
         governorate,
         city: clean(f.city, 60) || null,
