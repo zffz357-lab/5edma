@@ -21,6 +21,22 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
 
+  if (url.pathname.includes("/khitba-portal/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const saved = await cache.match(req);
+      const update = fetch(req, { cache: "no-store" }).then(async response => {
+        if (response && response.ok && response.type === "basic") await cache.put(req, response.clone());
+        return response;
+      });
+      if (saved) {
+        event.waitUntil(update.then(() => {}).catch(() => {}));
+        return saved;
+      }
+      try { return await update; } catch { return Response.error(); }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
