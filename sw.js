@@ -1,4 +1,4 @@
-const CACHE_NAME = "khitba-portal-cache-v77";
+const CACHE_NAME = "khitba-portal-cache-v78";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
