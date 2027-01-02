@@ -332,6 +332,26 @@ Deno.serve(async (req: Request) => {
     if (!admin?.active) return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
 
 
+    if (action === "admin_update_contact") {
+      const requestId = clean(body.request_id, 60);
+      const status = clean(body.contact_status, 30);
+      const notes = clean(body.contact_notes, 2000);
+      if (!requestId) return json({ error: "رقم الطلب غير صالح." }, 400);
+      if (!["not_contacted", "contacted", "waiting_reply"].includes(status)) return json({ error: "اختر حالة تواصل صحيحة." }, 400);
+      const now = new Date().toISOString();
+      const { data: updated, error } = await db.from("portal_requests")
+        .update({ admin_contact_status: status, admin_contact_notes: notes || null, admin_contact_updated_at: now })
+        .eq("id", requestId)
+        .select("id,admin_contact_status,admin_contact_notes,admin_contact_updated_at")
+        .maybeSingle();
+      if (error) {
+        console.error("admin contact update", error);
+        return json({ error: "تعذر حفظ متابعة التواصل الخاصة بهذا الطلب." }, 500);
+      }
+      if (!updated) return json({ error: "لم يتم العثور على الطلب." }, 404);
+      return json({ success: true, contact: updated });
+    }
+
     if (action === "admin_intake_settings") {
       const { data } = await db.from("portal_public_settings").select("setting_key,setting_value").in("setting_key", ["standard_intake_paused","vip_intake_paused"]);
       const values = Object.fromEntries((data ?? []).map((x: any) => [x.setting_key, x.setting_value]));
