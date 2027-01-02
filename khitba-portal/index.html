@@ -218,7 +218,7 @@ body{font-size:14px}
 /* طبقة رأس الصفحة والقائمة: تمنع اختفاء آخر الأزرار خلف الشعار */
 .topbar{position:relative!important;z-index:10020!important;overflow:visible!important}
 .top-actions,.member-bar,.account-menu{position:relative!important;z-index:10021!important;overflow:visible!important}
-.account-menu-panel{position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:auto!important;z-index:10030!important;width:min(250px,calc(100vw - 28px))!important;min-width:210px!important;padding:9px!important;display:grid;gap:7px!important;border:1px solid #d5b878!important;border-radius:17px!important;background:linear-gradient(145deg,#fffdf8,#f4e8d5)!important;box-shadow:0 18px 48px #24131d55,0 0 0 1px #fff9,inset 0 1px #fff!important;overflow:visible!important}
+.account-menu-panel{position:absolute!important;top:calc(100% + 8px)!important;right:auto!important;left:0!important;z-index:10030!important;width:min(208px,calc(100vw - 30px))!important;min-width:188px!important;max-height:62vh!important;padding:7px!important;display:grid;gap:6px!important;border:1.5px solid #c9a66b!important;border-radius:15px!important;background:linear-gradient(145deg,#fffefa,#f1e4d1)!important;box-shadow:0 16px 38px #24131d4d,0 0 0 2px #c9a66b20,inset 0 1px #fff!important;overflow-y:auto!important;overscroll-behavior:contain!important}
 .account-menu-panel[hidden]{display:none!important}
 .account-menu-panel button{position:relative!important;z-index:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-height:47px!important;padding:11px 14px!important;border-radius:12px!important;border-width:1px!important;opacity:1!important;visibility:visible!important;filter:none!important;color:#fff!important;font-size:12px!important;font-weight:900!important;text-shadow:0 1px 2px #0005!important;overflow:hidden!important;isolation:isolate!important;box-shadow:0 5px 14px #20111f30,inset 0 1px 0 #ffffff66!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important}
 .account-menu-panel button:after{content:""!important;position:absolute!important;z-index:-1!important;top:-35%!important;bottom:-35%!important;left:-65%!important;width:42%!important;transform:rotate(22deg)!important;background:linear-gradient(90deg,transparent,#ffffffb8,transparent)!important;pointer-events:none!important;animation:accountItemShine 3.1s ease-in-out infinite!important}
@@ -656,7 +656,55 @@ const API="https://mankbdsgolwabyjlhgbq.supabase.co/functions/v1/khitba-portal";
 const KEY="sb_publishable_DpnGjKdocc15qt1JdFjf8A_eW-xgqos";
 const byId=id=>document.getElementById(id);
 let activeConversation=null,chatPoll=null,memberConversations=[];
-async function memberCall(action,extra={}){await window.portalAuthReady;let {data:authData,error:authError}=await window.portalAuthClient.auth.getSession();if(authError)throw new Error("تعذر استعادة جلسة الحساب: "+authError.message);let session=authData.session;if(!session?.access_token){const refreshed=await window.portalAuthClient.auth.refreshSession();session=refreshed.data?.session;if(refreshed.error||!session?.access_token)throw new Error("انتهت صلاحية تسجيل الدخول. سجّل الدخول مجدداً.");}window.portalAuthSession=session;try{localStorage.setItem("khitba_portal_last_activity_v1",String(Date.now()))}catch{}const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,device_id:window.portalDeviceId,...extra})});const data=await res.json().catch(()=>({error:"تعذر قراءة رد الخادم."}));if(!res.ok||!data.success)throw new Error(data.error||("تعذر إتمام العملية (رمز "+res.status+")."));return data}
+let memberRefreshTask=null;
+async function getMemberSession(forceRefresh=false){
+  const {data,error}=await window.portalAuthClient.auth.getSession();
+  if(error)throw new Error("تعذر استعادة جلسة الحساب: "+error.message);
+  let session=data.session;
+  const nearExpiry=!!session?.expires_at&&session.expires_at*1000<Date.now()+90000;
+  if(forceRefresh||!session?.access_token||nearExpiry){
+    if(!memberRefreshTask){
+      memberRefreshTask=window.portalAuthClient.auth.refreshSession().finally(()=>{memberRefreshTask=null});
+    }
+    const refreshed=await memberRefreshTask;
+    if(refreshed.error||!refreshed.data?.session?.access_token){
+      window.portalAuthSession=null;
+      throw new Error("تعذر تجديد جلسة حسابك. سجّل الدخول من جديد للمتابعة.");
+    }
+    session=refreshed.data.session;
+  }
+  if(!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+  window.portalAuthSession=session;
+  return session;
+}
+async function sendMemberAction(action,extra,session){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+    const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,device_id:window.portalDeviceId,...extra}),signal:controller.signal});
+    const data=await res.json().catch(()=>({error:"تعذر قراءة رد الخادم."}));
+    return {res,data};
+  }catch(error){
+    if(error?.name==="AbortError")throw new Error("تأخر رد الخادم أكثر من المعتاد. تحقق من اتصال الإنترنت وحاول مجدداً.");
+    throw error;
+  }finally{clearTimeout(timeout)}
+}
+async function memberCall(action,extra={}){
+  await window.portalAuthReady;
+  let session=await getMemberSession(false);
+  try{localStorage.setItem("khitba_portal_last_activity_v1",String(Date.now()))}catch{}
+  let result=await sendMemberAction(action,extra,session);
+  if(result.res.status===401){
+    session=await getMemberSession(true);
+    result=await sendMemberAction(action,extra,session);
+  }
+  if(!result.res.ok||!result.data.success){
+    if(result.res.status===401)throw new Error("انتهت صلاحية جلسة الدخول. سجّل الدخول مجدداً.");
+    throw new Error(result.data.error||("تعذر إتمام العملية (رمز "+result.res.status+")."));
+  }
+  window.portalAuthSession=session;
+  return result.data;
+}
 document.querySelectorAll('[data-payment-alternative]').forEach(button=>button.addEventListener('click',async()=>{
  const form=button.closest('form'),status=form?.querySelector('.payment-alt-status');if(!form||!status)return;
  const val=name=>String(new FormData(form).get(name)||'').trim();
