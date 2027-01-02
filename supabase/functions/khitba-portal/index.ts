@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     if (action === "donation_submit") {
       const donorName = clean(body.donor_name, 80) || null;
       const amount = Number(body.amount), currency = clean(body.currency, 12);
-      const paymentReference = clean(body.payment_reference, 100).replace(/\\s+/g, "");
+      const paymentReference = clean(body.payment_reference, 100).replace(/\s+/g, "");
       const proof = body.proof_file;
       if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) return json({ error: "أدخل مبلغاً صحيحاً أكبر من صفر." }, 400);
       if (!["SYP_NEW", "USD"].includes(currency)) return json({ error: "اختر عملة صحيحة." }, 400);
