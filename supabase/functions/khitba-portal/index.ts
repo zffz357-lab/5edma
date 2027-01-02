@@ -38,9 +38,10 @@ Deno.serve(async (req: Request) => {
     if (action === "public_info") {
       const [{ data: posts }, { data: settings }] = await Promise.all([
         db.from("portal_featured_posts").select("slot,title,post_url,active").eq("active", true).order("slot"),
-        db.from("portal_public_settings").select("setting_value").eq("setting_key", "facebook_page_url").maybeSingle()
+        db.from("portal_public_settings").select("setting_key,setting_value").in("setting_key", ["facebook_page_url","standard_intake_paused","vip_intake_paused"])
       ]);
-      return json({ success: true, featured_posts: posts ?? [], facebook_page_url: settings?.setting_value ?? "" });
+      const settingMap = Object.fromEntries((settings ?? []).map((x: any) => [x.setting_key, x.setting_value]));
+      return json({ success: true, featured_posts: posts ?? [], facebook_page_url: settingMap.facebook_page_url ?? "", standard_intake_paused: settingMap.standard_intake_paused === "true", vip_intake_paused: settingMap.vip_intake_paused === "true" });
     }
 
     if (action === "register") {
@@ -104,6 +105,11 @@ Deno.serve(async (req: Request) => {
       if (!["standard", "vip", "women"].includes(kind)) return json({ error: "نوع الطلب غير صحيح." }, 400);
       if (["standard", "vip"].includes(kind) && memberProfile.gender !== "male") return json({ error: "هذا القسم مخصص للرجال فقط. حسابك مسجل كأنثى." }, 403);
       if (kind === "women" && memberProfile.gender !== "female") return json({ error: "هذا القسم مخصص للفتيات فقط. حسابك مسجل كرجل." }, 403);
+      if (kind === "standard" || kind === "vip") {
+        const settingKey = kind === "standard" ? "standard_intake_paused" : "vip_intake_paused";
+        const { data: intakeSetting } = await db.from("portal_public_settings").select("setting_value").eq("setting_key", settingKey).maybeSingle();
+        if (intakeSetting?.setting_value === "true") return json({ error: kind === "vip" ? "استقبال طلبات VIP متوقف مؤقتاً بسبب ضغط الطلبات. حاول بوقت لاحق، وطلبات الفتيات مستمرة كالمعتاد." : "التسجيل العادي متوقف اليوم مؤقتاً بسبب ضغط الطلبات. حاول بوقت آخر حتى لا تضطر للانتظار طويلاً. طلبات الفتيات مستمرة كالمعتاد." }, 423);
+      }
 
       const fullName = clean(f.full_name, 100);
       const age = memberProfile.age;
@@ -299,6 +305,21 @@ Deno.serve(async (req: Request) => {
     const { data: admin } = await db.from("portal_admins").select("role,active").eq("user_id", authData.user.id).maybeSingle();
     if (!admin?.active) return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
 
+
+    if (action === "admin_intake_settings") {
+      const { data } = await db.from("portal_public_settings").select("setting_key,setting_value").in("setting_key", ["standard_intake_paused","vip_intake_paused"]);
+      const values = Object.fromEntries((data ?? []).map((x: any) => [x.setting_key, x.setting_value]));
+      return json({ success: true, standard_intake_paused: values.standard_intake_paused === "true", vip_intake_paused: values.vip_intake_paused === "true" });
+    }
+    if (action === "admin_set_intake_settings") {
+      const standardPaused = !!body.standard_intake_paused, vipPaused = !!body.vip_intake_paused, now = new Date().toISOString();
+      const { error } = await db.from("portal_public_settings").upsert([
+        { setting_key: "standard_intake_paused", setting_value: String(standardPaused), updated_at: now },
+        { setting_key: "vip_intake_paused", setting_value: String(vipPaused), updated_at: now }
+      ], { onConflict: "setting_key" });
+      if (error) return json({ error: "تعذر حفظ إعدادات استقبال الطلبات." }, 500);
+      return json({ success: true, standard_intake_paused: standardPaused, vip_intake_paused: vipPaused });
+    }
 
     if (action === "admin_open_conversation") {
       const requestId = clean(body.request_id, 60);
