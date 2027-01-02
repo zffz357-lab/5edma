@@ -72,7 +72,7 @@ function buildFacebookPost(r){
  if(name)lines.push("👤 الاسم: "+name);if(r.age)lines.push("🎂 العمر: "+r.age+" سنة");if(loc)lines.push("📍 "+loc);
  if(postValue(r.marital_status))lines.push("💠 الحالة الاجتماعية: "+r.marital_status);if(postValue(r.wife_count))lines.push("💠 عدد الزوجات: "+r.wife_count);
  if(postValue(r.has_children))lines.push("👨‍👧‍👦 الأولاد: "+r.has_children+(r.children_count?" — العدد: "+(r.children_count===16?"أكثر من 15":r.children_count):""));
- if(postValue(r.education))lines.push("🎓 التعليم: "+r.education);if(postValue(r.profession))lines.push("💼 المهنة: "+r.profession);if(postValue(r.height_cm))lines.push("📏 الطول: "+r.height_cm+" سم);if(postValue(r.smoking))lines.push("🚭 التدخين: "+r.smoking);
+ if(postValue(r.education))lines.push("🎓 التعليم: "+r.education);if(postValue(r.profession))lines.push("💼 المهنة: "+r.profession);if(postValue(r.height_cm))lines.push("📏 الطول: "+r.height_cm+" سم");if(postValue(r.smoking))lines.push("🚭 التدخين: "+r.smoking);
  if(postValue(r.about_self))lines.push("✨ نبذة: "+r.about_self);if(postValue(r.preferred_marital_status))lines.push("🤝 الحالة الاجتماعية المطلوبة: "+r.preferred_marital_status);if(postValue(r.preferred_children))lines.push("🤝 بخصوص أطفال الشريك: "+r.preferred_children);if(postValue(r.preferred_traits))lines.push("💬 المواصفات المطلوبة: "+r.preferred_traits);
  lines.push("━━━━━━━━━━━━━━━━━━","📩 للاستفسار والتواصل، يرجى مراسلة صفحة بوابة خطبة وزواج بالحلال.","تنويه: لا تُنشر أرقام الهواتف أو وسائل التواصل الخاصة.");return lines.join("\n");
 }
