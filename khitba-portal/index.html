@@ -214,7 +214,34 @@ body{font-size:14px}
 @media(max-width:600px){.iti__country-list{max-height:48vh!important}.iti__country{padding:10px!important}}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
-</head>
+<style id="account-menu-modal-repair">
+/* طبقة رأس الصفحة والقائمة: تمنع اختفاء آخر الأزرار خلف الشعار */
+.topbar{position:relative!important;z-index:10020!important;overflow:visible!important}
+.top-actions,.member-bar,.account-menu{position:relative!important;z-index:10021!important;overflow:visible!important}
+.account-menu-panel{position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:auto!important;z-index:10030!important;width:min(250px,calc(100vw - 28px))!important;min-width:210px!important;padding:9px!important;display:grid;gap:7px!important;border:1px solid #d5b878!important;border-radius:17px!important;background:linear-gradient(145deg,#fffdf8,#f4e8d5)!important;box-shadow:0 18px 48px #24131d55,0 0 0 1px #fff9,inset 0 1px #fff!important;overflow:visible!important}
+.account-menu-panel[hidden]{display:none!important}
+.account-menu-panel button{position:relative!important;z-index:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-height:47px!important;padding:11px 14px!important;border-radius:12px!important;border-width:1px!important;opacity:1!important;visibility:visible!important;filter:none!important;color:#fff!important;font-size:12px!important;font-weight:900!important;text-shadow:0 1px 2px #0005!important;overflow:hidden!important;isolation:isolate!important;box-shadow:0 5px 14px #20111f30,inset 0 1px 0 #ffffff66!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important}
+.account-menu-panel button:after{content:""!important;position:absolute!important;z-index:-1!important;top:-35%!important;bottom:-35%!important;left:-65%!important;width:42%!important;transform:rotate(22deg)!important;background:linear-gradient(90deg,transparent,#ffffffb8,transparent)!important;pointer-events:none!important;animation:accountItemShine 3.1s ease-in-out infinite!important}
+.account-menu-panel button>*{position:relative!important;z-index:1!important}
+.account-menu-panel button:hover{filter:brightness(1.16)!important;transform:translateY(-2px)!important;box-shadow:0 8px 18px #20111f45,0 0 13px #ffffff38!important}
+.account-menu-panel button:active{transform:scale(.975)!important}
+#memberMessagesBtn{background:linear-gradient(115deg,#082f25,#126044 52%,#21805d)!important;border-color:#76c49c!important;box-shadow:0 0 15px #17644755,0 5px 14px #20111f30,inset 0 1px #ffffff66!important}
+#memberRequestsBtn{background:linear-gradient(115deg,#101e3b,#263f70 52%,#42669d)!important;border-color:#9bb4e1!important;box-shadow:0 0 15px #263f7055,0 5px 14px #20111f30,inset 0 1px #ffffff66!important}
+#memberEditBtn{background:linear-gradient(115deg,#371529,#71334e 52%,#a35372)!important;border-color:#d8a1b7!important;box-shadow:0 0 15px #74364f55,0 5px 14px #20111f30,inset 0 1px #ffffff66!important}
+#memberLogout{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;background:linear-gradient(115deg,#28232b,#51434d 52%,#78616f)!important;border:1px solid #c9aebc!important;box-shadow:0 0 15px #51444c66,0 5px 14px #20111f30,inset 0 1px #ffffff66!important}
+#memberLogout:disabled,#memberLogout.is-busy{opacity:1!important;filter:brightness(.92)!important}
+.account-toggle{position:relative!important;z-index:1!important;min-height:44px!important;padding:10px 20px!important;border-radius:14px!important;color:#fff9e8!important;background:linear-gradient(120deg,#56300f 0%,#a66e25 20%,#f3d58c 43%,#c18a3d 63%,#704018 100%)!important;border:1px solid #f8dfa2!important;box-shadow:0 0 0 1px #8b5a24,0 7px 22px #8b5a2466,0 0 20px #e1b45e88,inset 0 2px 0 #fffbdc!important;text-shadow:0 1px 3px #44250f!important}
+.account-toggle:after{z-index:-1!important;pointer-events:none!important;background:linear-gradient(105deg,transparent 25%,#fff 48%,#fff5 55%,transparent 75%)!important;animation:accountGoldShine 2.7s ease-in-out infinite!important}
+.portal-modal{position:fixed!important;inset:0!important;z-index:2147483000!important;display:none!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(25,14,22,.76)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;overflow-y:auto!important}
+.portal-modal.open{display:flex!important;visibility:visible!important;opacity:1!important;animation:portalFade .2s ease both!important}
+.portal-modal-card{position:relative!important;z-index:1!important;width:min(540px,100%)!important;max-height:min(86dvh,780px)!important;overflow:auto!important;padding:22px!important;border:1px solid #d6b978!important;border-radius:23px!important;background:linear-gradient(145deg,#fffefa,#f5ead9)!important;box-shadow:0 28px 90px #0008,0 0 0 1px #fff8,inset 0 1px #fff!important}
+.portal-modal-head{position:sticky!important;top:-22px!important;z-index:3!important;padding:8px 0 13px!important;background:linear-gradient(180deg,#fffefa 75%,#fffefa00)!important}
+.portal-close{position:relative!important;z-index:4!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border:1px solid #c9a66b!important;border-radius:12px!important;background:linear-gradient(145deg,#fff8e8,#e6c98f)!important;color:#684321!important;box-shadow:0 4px 13px #8e6b3640!important}
+body.portal-dialog-open{overflow:hidden!important}
+@keyframes accountItemShine{0%,55%{left:-65%}88%,100%{left:135%}}
+@media(max-width:600px){.topbar{z-index:10020!important}.account-menu-panel{right:auto!important;left:0!important;width:min(245px,calc(100vw - 24px))!important}.portal-modal{padding:9px!important;align-items:center!important}.portal-modal-card{width:100%!important;max-height:90dvh!important;padding:17px!important;border-radius:20px!important}#memberChatModal .portal-modal-card{max-height:92dvh!important}}
+@media(prefers-reduced-motion:reduce){.account-menu-panel button:after,.account-toggle:after{animation:none!important}}
+</style></head>
 <body>
 <div class="ambient"></div><div class="grain"></div>
 <header class="shell topbar">
@@ -676,5 +703,37 @@ async function loadPublicInfo(){try{const res=await fetch(API,{method:"POST",hea
 document.querySelectorAll('form').forEach(form=>form.addEventListener('change',event=>{if(event.target.name!=='name_visibility')return;const field=form.querySelector('[data-public-name-field]');const input=field?.querySelector('input[name="display_name"]');const show=event.target.value==='named';if(field)field.hidden=!show;if(input){input.disabled=!show;input.required=show;if(!show)input.value='';}}));
 window.portalAuthReady?.then(()=>{if(window.portalAuthSession){updateMemberUnreadBadge();window.refreshMemberRequestBadges?.();memberUnreadPoll=setInterval(()=>{updateMemberUnreadBadge();window.refreshMemberRequestBadges?.()},20000)}}).catch(()=>{});
 loadPublicInfo();
+
+// Unified, capture-phase account controls: one reliable route for all four actions.
+(function(){
+ const ids=["memberChatModal","memberRequestsModal","memberEditModal","memberSupportRequestModal"];
+ const panel=document.getElementById("accountMenuPanel"),toggle=document.getElementById("accountToggle");
+ function hideMenu(){if(panel){panel.hidden=true;panel.style.removeProperty("display")}toggle?.setAttribute("aria-expanded","false")}
+ function showModal(id){const el=document.getElementById(id);if(!el){toast("تعذر العثور على النافذة المطلوبة. حدّث الصفحة وحاول مجدداً.");return null}ids.forEach(x=>{const other=document.getElementById(x);if(other&&x!==id){other.classList.remove("open");other.style.display="none";other.setAttribute("aria-hidden","true")}});el.hidden=false;el.style.display="flex";el.classList.add("open");el.setAttribute("aria-hidden","false");document.body.classList.add("portal-dialog-open");return el}
+ function hideModal(id){const el=document.getElementById(id);if(el){el.classList.remove("open");el.style.display="none";el.setAttribute("aria-hidden","true")}if(!document.querySelector(".portal-modal.open"))document.body.classList.remove("portal-dialog-open")}
+ window.openPortalDialog=showModal;
+ window.closePortalDialog=hideModal;
+ window.showChat=()=>showModal("memberChatModal");
+ window.closeMemberChat=()=>{hideModal("memberChatModal");if(chatPoll)clearInterval(chatPoll);chatPoll=null};
+ window.closeMemberRequests=()=>hideModal("memberRequestsModal");
+ window.closeMemberEdit=()=>hideModal("memberEditModal");
+ window.closeSupportRequest=()=>hideModal("memberSupportRequestModal");
+ window.closeAllPortalModals=()=>{ids.forEach(hideModal);if(chatPoll)clearInterval(chatPoll);chatPoll=null;document.body.classList.remove("portal-dialog-open")};
+ document.addEventListener("click",async e=>{
+  const target=e.target instanceof Element?e.target:null;if(!target)return;
+  const toggleHit=target.closest("#accountToggle");
+  if(toggleHit){e.preventDefault();e.stopPropagation();const open=panel?.hidden!==false; if(panel){panel.hidden=!open;panel.style.display=open?"grid":"none"}toggle?.setAttribute("aria-expanded",String(open));return}
+  const action=target.closest("#memberMessagesBtn,#memberRequestsBtn,#memberEditBtn,#memberLogout");
+  if(action){e.preventDefault();e.stopPropagation();hideMenu();
+   if(action.id==="memberMessagesBtn"){window.showChat();await openMemberChats();return}
+   if(action.id==="memberRequestsBtn"){showModal("memberRequestsModal");await loadMemberRequests();return}
+   if(action.id==="memberEditBtn"){showModal("memberEditModal");await window.openMemberEditModal();return}
+   if(action.id==="memberLogout"){await window.performMemberLogout?.();return}
+  }
+  if(target.closest("#openSupportRequestFromMessages")){e.preventDefault();e.stopPropagation();window.closeMemberChat();byId("memberSupportRequestStatus").textContent="";byId("memberSupportRequestForm").reset();showModal("memberSupportRequestModal");return}
+  if(panel&&!target.closest(".account-menu"))hideMenu();
+ },true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".portal-modal.open"))window.closeAllPortalModals()});
+})();
 </script>
 \n</body></html>
