@@ -834,7 +834,25 @@ const REQUEST_NOTICE_KEY="khitba_request_notice_state_v1";let requestNoticeSeede
 function requestSnapshot(rows){const o={};rows.forEach(r=>o[r.id]=[r.status||"",r.queue_number||"",r.public_request_number||"",r.publish_at||"",r.published_url||"",r.updated_at||""].join("|"));return o}
 function updateRequestBadge(n){const b=byId("memberRequestsBadge");if(b){b.hidden=n<1;b.textContent=n?String(n):"0";b.classList.toggle("has-new",n>0)}}
 function requestNoticeTone(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const x=new C(),o=x.createOscillator(),g=x.createGain();o.type="sine";o.frequency.value=740;o.connect(g);g.connect(x.destination);g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.07,x.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.28);o.start();o.stop(x.currentTime+.3);setTimeout(()=>x.close(),450)}catch{}}
-async function pollMemberRequestChanges(){if(!window.portalAuthSession)return;try{const d=await memberCall("member_requests"),rows=d.requests||[],next=requestSnapshot(rows);if(!requestNoticeSeeded){requestNoticeSnapshot=next;requestNoticeSeeded=true;let st={};try{st=JSON.parse(localStorage.getItem(REQUEST_NOTICE_KEY)||"{}")}catch{}updateRequestBadge(Number(st.unread||0));return}const fresh=rows.filter(r=>requestNoticeSnapshot[r.id]&&requestNoticeSnapshot[r.id]!==next[r.id]);requestNoticeSnapshot=next;if(fresh.length){let st={unread:0};try{st=JSON.parse(localStorage.getItem(REQUEST_NOTICE_KEY)||"{}")}catch{}st.unread=Math.min(99,Number(st.unread||0)+fresh.length);try{localStorage.setItem(REQUEST_NOTICE_KEY,JSON.stringify({unread:st.unread,snapshot:next}))}catch{}updateRequestBadge(st.unread);requestNoticeTone();const msg="صار في تحديث جديد على طلبك. افتح «طلباتي» للتفاصيل.";toast(msg);if("Notification"in window&&Notification.permission==="granted"){try{new Notification("تحديث على طلبك",{body:msg})}catch{}}}}catch{}}
+async function pollMemberRequestChanges(){
+ if(!window.portalAuthSession)return;
+ try{
+  const d=await memberCall("member_requests"),rows=d.requests||[],next=requestSnapshot(rows);
+  let stored={};try{stored=JSON.parse(localStorage.getItem(REQUEST_NOTICE_KEY)||"{}")}catch{}
+  const previous=requestNoticeSeeded?requestNoticeSnapshot:(stored.snapshot||{});
+  const fresh=rows.filter(r=>previous[r.id]&&previous[r.id]!==next[r.id]);
+  requestNoticeSnapshot=next;requestNoticeSeeded=true;
+  if(fresh.length){
+   stored.unread=Math.min(99,Number(stored.unread||0)+fresh.length);
+   requestNoticeTone();
+   const msg="صار في تحديث جديد على طلبك. افتح «طلباتي» للتفاصيل.";
+   toast(msg);
+   if("Notification"in window&&Notification.permission==="granted"){try{new Notification("تحديث على طلبك",{body:msg})}catch{}}
+  }
+  stored.snapshot=next;try{localStorage.setItem(REQUEST_NOTICE_KEY,JSON.stringify(stored))}catch{}
+  updateRequestBadge(Number(stored.unread||0));
+ }catch{}
+}
 function clearRequestNotices(){let st={};try{st=JSON.parse(localStorage.getItem(REQUEST_NOTICE_KEY)||"{}")}catch{}st.unread=0;try{localStorage.setItem(REQUEST_NOTICE_KEY,JSON.stringify(st))}catch{}updateRequestBadge(0)}
 window.refreshMemberRequestBadges=pollMemberRequestChanges;
 
