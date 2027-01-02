@@ -30,6 +30,18 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey) return json({ error: "إعدادات الخادم غير مكتملة." }, 500);
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
+  // Verify JWT with an explicit Authorization header on the Auth request.
+  const verifyUser = async (jwt: string) => {
+    const response = await fetch(url + "/auth/v1/user", {
+      method: "GET",
+      headers: { apikey: serviceKey, Authorization: "Bearer " + jwt },
+    });
+    const user = await response.json().catch(() => null);
+    return response.ok && user?.id
+      ? { data: { user }, error: null }
+      : { data: { user: null }, error: new Error("Invalid member session") };
+  };
+
   try {
     const body = await req.json();
     const action = clean(body.action, 40);
@@ -80,7 +92,7 @@ Deno.serve(async (req: Request) => {
     if (action === "validate_session") {
       const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!token) return json({ error: "سجّل الدخول للمتابعة." }, 401);
-      const { data: authData, error: authError } = await db.auth.getUser(token);
+      const { data: authData, error: authError } = await verifyUser(token);
       if (authError || !authData.user) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401);
       const deviceId = clean(body.device_id, 160);
       const { data: profile } = await db.from("portal_profiles").select("phone_e164,gender,age,device_hash").eq("user_id", authData.user.id).maybeSingle();
@@ -98,7 +110,7 @@ Deno.serve(async (req: Request) => {
       if (clean(body.website, 120)) return json({ error: "تعذر إرسال الطلب." }, 400);
       const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!token) return json({ error: "يجب تسجيل الدخول قبل إرسال أي طلب." }, 401);
-      const { data: authData, error: authError } = await db.auth.getUser(token);
+      const { data: authData, error: authError } = await verifyUser(token);
       if (authError || !authData.user) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401);
       const deviceId = clean(body.device_id, 160);
       const { data: memberProfile } = await db.from("portal_profiles").select("user_id,phone_e164,gender,age,device_hash").eq("user_id", authData.user.id).maybeSingle();
@@ -250,7 +262,7 @@ Deno.serve(async (req: Request) => {
     if (["member_conversations","member_requests","member_open_support","member_send_message","member_request_edit","member_edit_requests"].includes(action)) {
       const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "");
       if (!token) return json({ error: "سجّل الدخول أولاً." }, 401);
-      const { data: memberAuth, error: memberAuthError } = await db.auth.getUser(token);
+      const { data: memberAuth, error: memberAuthError } = await verifyUser(token);
       if (memberAuthError || !memberAuth.user) return json({ error: "انتهت جلسة الدخول." }, 401);
       const memberId = memberAuth.user.id;
       const deviceId = clean(body.device_id, 160);
@@ -314,7 +326,7 @@ Deno.serve(async (req: Request) => {
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "يلزم تسجيل دخول الإدارة." }, 401);
-    const { data: authData, error: authError } = await db.auth.getUser(token);
+    const { data: authData, error: authError } = await verifyUser(token);
     if (authError || !authData.user) return json({ error: "جلسة الإدارة غير صالحة." }, 401);
     const { data: admin } = await db.from("portal_admins").select("role,active").eq("user_id", authData.user.id).maybeSingle();
     if (!admin?.active) return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
