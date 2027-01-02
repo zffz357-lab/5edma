@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#20131d">
 <meta name="description" content="بوابة خطبة وزواج بالحلال — رحلة واضحة، خصوصية محفوظة، ومتابعة منظمة لطلبك.">
+<link rel="preconnect" href="https://mankbdsgolwabyjlhgbq.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="manifest" href="../manifest.json">
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.min.css" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.min.css"></noscript>
 <title>بوابة خطبة وزواج بالحلال</title>
@@ -159,7 +161,12 @@ body{font-size:14px}
 .payment-alt-card{margin:18px 0;padding:17px;border:1px solid #d8c49f;border-radius:16px;background:linear-gradient(135deg,#fbf5e9,#fffdf8);box-shadow:0 8px 22px #51243b0b}.payment-alt-card>b{display:block;color:#63334b;font-size:13px}.payment-alt-card p{margin:8px 0 13px;color:#806f69;font-size:11px;line-height:1.9}.payment-alt-card .btn{width:100%;white-space:normal;line-height:1.7}.payment-alt-status{font-size:11px;color:#42634a;line-height:1.8;margin-top:8px}
 
 [hidden]{display:none!important}
-.intake-pause-banner{margin:0 auto 18px;max-width:760px;padding:18px 20px;border:1px solid #d7a9a9;border-radius:16px;background:linear-gradient(120deg,#fff1ed,#fff8ee);color:#873b42;font-weight:800;text-align:center;line-height:2;box-shadow:0 10px 24px #8d354615}.intake-pause-banner[hidden]{display:none!important}.intake-paused .form-panel{display:none!important}</style>
+.intake-pause-banner{margin:0 auto 18px;max-width:760px;padding:18px 20px;border:1px solid #d7a9a9;border-radius:16px;background:linear-gradient(120deg,#fff1ed,#fff8ee);color:#873b42;font-weight:800;text-align:center;line-height:2;box-shadow:0 10px 24px #8d354615}.intake-pause-banner[hidden]{display:none!important}.intake-paused .form-panel{display:none!important}
+/* First-open performance: keep the initial viewport light on phones. */
+.journey,.privacy,.portal-highlights{content-visibility:auto;contain-intrinsic-size:auto 480px}
+@media(max-width:800px){.infinity-line,.infinity-dash,.infinity-glint,.meeting-spark,.halo,.brandmark:after,.promise-banner:after,.banner-spark{animation:none!important}.ring-runner animateMotion{display:none!important}.ring-runner,.infinity-art{filter:none!important}.float-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 <script defer src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
 </head>
 <body>
@@ -305,7 +312,7 @@ body{font-size:14px}
 <div class="notice">أدخل رقم العملية أو أرفق صورة واضحة لإثبات التحويل. لا يُعتمد الطلب قبل مراجعة الإدارة.</div>
 <label class="field"><span>وسيلة الدفع</span><select name="payment_method" required><option value="">اختر طريقة الدفع</option><option value="sham_cash_syp">شام كاش — 500 ليرة سورية جديدة</option><option value="sham_cash_usd">شام كاش — 4 دولارات أمريكية</option></select></label>
 <div class="notice">رسوم الطلب العادي: 500 ليرة سورية جديدة أو 4 دولارات أمريكية، ويُرسل المبلغ حصراً إلى حساب شام كاش المعتمد. أرفق رقم العملية أو صورة التحويل.</div>
-<div class="shamcash-qr-card"><div class="shamcash-qr-title">الدفع عبر شام كاش</div><p>امسح رمز QR أو احفظه واستورده من داخل تطبيق شام كاش، ثم أرفق رقم العملية أو صورة التحويل.</p><div class="shamcash-qr"><img src="./shamcash-qr.png" alt="رمز QR واضح لحساب شام كاش" width="240" height="240" decoding="async"></div><div class="shamcash-code-label">كود الحساب للنسخ</div><code>8790510ec48898cc6dd4a560ed528079</code><div class="shamcash-qr-actions"><button type="button" class="btn btn-soft" id="copyShamCashCode">نسخ الكود</button><button type="button" class="btn btn-primary" id="downloadShamCashQr">حفظ صورة QR</button></div><small>يرجى التأكد من اسم المستفيد وقيمة التحويل قبل التأكيد.</small></div>
+<div class="shamcash-qr-card"><div class="shamcash-qr-title">الدفع عبر شام كاش</div><p>امسح رمز QR أو احفظه واستورده من داخل تطبيق شام كاش، ثم أرفق رقم العملية أو صورة التحويل.</p><div class="shamcash-qr"><img src="./shamcash-qr.png" alt="رمز QR واضح لحساب شام كاش" width="240" height="240" loading="lazy" decoding="async"></div><div class="shamcash-code-label">كود الحساب للنسخ</div><code>8790510ec48898cc6dd4a560ed528079</code><div class="shamcash-qr-actions"><button type="button" class="btn btn-soft" id="copyShamCashCode">نسخ الكود</button><button type="button" class="btn btn-primary" id="downloadShamCashQr">حفظ صورة QR</button></div><small>يرجى التأكد من اسم المستفيد وقيمة التحويل قبل التأكيد.</small></div>
 <label class="field"><span>رقم عملية التحويل</span><input name="payment_reference" maxlength="100" placeholder="إذا كان متوفراً"></label>
 <label class="field"><span>صورة إثبات الدفع (اختياري إذا أدخلت رقم العملية)</span><input name="proof_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <div class="payment-alt-card"><b>هل تقيم خارج سوريا أو لا تستطيع الدفع عبر شام كاش؟</b><p>للاتفاق على وسيلة دفع أخرى، اضغط للتواصل مع الإدارة مباشرةً من داخل البوابة. هذا طلب استثنائي ولا يصدر رقم دور قبل تأكيد وسيلة الدفع.</p><button type="button" class="btn btn-soft" data-payment-alternative>للاتفاق على وسيلة دفع أخرى، اضغط للتواصل مع الإدارة</button><div class="payment-alt-status" aria-live="polite"></div></div>
@@ -353,7 +360,7 @@ body{font-size:14px}
 </div>
 
 <div class="form-subhead">بيانات التحويل</div>
-<label class="field"><span>وسيلة الدفع *</span><select name="payment_method" required><option value="">اختر وسيلة الدفع</option><option>شام كاش</option></select></label><div class="shamcash-qr-card"><div class="shamcash-qr-title">الدفع عبر شام كاش</div><p>إذا اخترت شام كاش، امسح رمز QR أو احفظه واستورده من داخل التطبيق.</p><div class="shamcash-qr"><img src="./shamcash-qr.png" alt="رمز QR لحساب شام كاش" width="240" height="240" decoding="async"></div><div class="shamcash-code-label">كود الحساب للنسخ</div><code>8790510ec48898cc6dd4a560ed528079</code><div class="shamcash-qr-actions"><button type="button" class="btn btn-soft" id="copyVipShamCashCode">نسخ الكود</button><button type="button" class="btn btn-primary" id="downloadVipShamCashQr">حفظ صورة QR</button></div></div>
+<label class="field"><span>وسيلة الدفع *</span><select name="payment_method" required><option value="">اختر وسيلة الدفع</option><option>شام كاش</option></select></label><div class="shamcash-qr-card"><div class="shamcash-qr-title">الدفع عبر شام كاش</div><p>إذا اخترت شام كاش، امسح رمز QR أو احفظه واستورده من داخل التطبيق.</p><div class="shamcash-qr"><img src="./shamcash-qr.png" alt="رمز QR لحساب شام كاش" width="240" height="240" loading="lazy" decoding="async"></div><div class="shamcash-code-label">كود الحساب للنسخ</div><code>8790510ec48898cc6dd4a560ed528079</code><div class="shamcash-qr-actions"><button type="button" class="btn btn-soft" id="copyVipShamCashCode">نسخ الكود</button><button type="button" class="btn btn-primary" id="downloadVipShamCashQr">حفظ صورة QR</button></div></div>
 <label class="field"><span>رقم عملية التحويل</span><input name="payment_reference" maxlength="100" placeholder="إذا كان متوفراً"></label>
 <label class="field"><span>صورة إثبات الدفع (اختياري إذا أدخلت رقم العملية)</span><input name="proof_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <div class="payment-alt-card"><b>هل تقيم خارج سوريا أو لا تستطيع الدفع عبر شام كاش؟</b><p>للاتفاق على وسيلة دفع أخرى، اضغط للتواصل مع الإدارة مباشرةً من داخل البوابة. هذا طلب استثنائي ولا يصدر رقم دور قبل تأكيد وسيلة الدفع.</p><button type="button" class="btn btn-soft" data-payment-alternative>للاتفاق على وسيلة دفع أخرى، اضغط للتواصل مع الإدارة</button><div class="payment-alt-status" aria-live="polite"></div></div>
@@ -519,7 +526,7 @@ async function submitPortalForm(event,kind){
 }
 
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm";
 const SUPABASE_URL="https://mankbdsgolwabyjlhgbq.supabase.co";
@@ -617,6 +624,6 @@ byId("memberChatForm")?.addEventListener("submit",async e=>{e.preventDefault();i
 byId("memberEditBtn")?.addEventListener("click",async()=>{const modal=byId("memberEditModal"),form=byId("memberEditForm"),status=byId("memberEditStatus"),select=byId("memberEditRequest");form.reset();status.textContent="جارٍ تحميل طلباتك...";modal.classList.add("open");try{const d=await memberCall("member_requests");const rows=d.requests||[];select.innerHTML=rows.map(r=>'<option value="'+r.id+'">'+(r.request_number||"طلب")+' — '+({standard:"عادي",vip:"VIP",women:"فتيات"}[r.request_kind]||"")+"</option>").join("");if(!rows.length){form.style.display="none";status.textContent="لا يوجد طلب سابق مرتبط بهذا الحساب حتى الآن.";return}form.style.display="grid";const ed=await memberCall("member_edit_requests");const stateNames={pending:"بانتظار مراجعة الإدارة",approved:"وافقت الإدارة",rejected:"مرفوض"};const mine=(ed.edit_requests||[]).slice(0,4);status.textContent=mine.length?"آخر حالة لطلبات التعديل: "+(stateNames[mine[0].status]||mine[0].status):"اكتب التعديل المطلوب وسببه، وستراجعه الإدارة قبل تغيير بياناتك."}catch(e){status.textContent=e.message;form.style.display="none"}});
 byId("memberEditForm")?.addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const note=byId("memberEditChanges").value.trim();try{await memberCall("member_request_edit",{request_id:byId("memberEditRequest").value,requested_changes:note,reason:note});byId("memberEditStatus").textContent="تم إرسال ملاحظتك إلى الإدارة بنجاح، وبانتظار مراجعتها.";byId("memberEditForm").reset()}catch(err){alert(err.message)}finally{b.disabled=false}});
 async function loadPublicInfo(){try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({action:"public_info"})});const d=await res.json();if(!res.ok||!d.success)return;const page=byId("portalFacebookPage");page.href=d.facebook_page_url||"https://www.facebook.com/share/1F8kp8TDDi/";page.style.display="inline-flex";const list=byId("portalFeaturedList");list.innerHTML=(d.featured_posts||[]).map(p=>'<a class="featured-link" href="'+p.post_url+'" target="_blank" rel="noopener">'+String(p.title).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</a>').join("")||'<span class="portal-mini-note">ستظهر هنا أبرز المنشورات بعد إضافتها من الإدارة.</span>';const standardPaused=!!d.standard_intake_paused,vipPaused=!!d.vip_intake_paused;byId("standardPauseBanner").hidden=!standardPaused;byId("vipPauseBanner").hidden=!vipPaused;byId("register").classList.toggle("intake-paused",standardPaused);byId("vip").classList.toggle("intake-paused",vipPaused);if(standardPaused&&location.hash==="#register")window.go("home");if(vipPaused&&location.hash==="#vip")window.go("home")}catch{}}
-loadPublicInfo();
+setTimeout(loadPublicInfo,350);
 </script>
 \n</body></html>
