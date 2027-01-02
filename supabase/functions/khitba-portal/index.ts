@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
       const deviceHash = await sha256(deviceId);
       const { data: phoneExists } = await db.from("portal_profiles").select("user_id").eq("phone_e164", phone).maybeSingle();
       if (phoneExists) return json({ error: "هذا الرقم مسجل مسبقاً. استخدم واجهة تسجيل الدخول." }, 409);
-      const { data: deviceExists } = await db.from("portal_profiles").select("user_id").eq("device_hash", deviceHash).maybeSingle();
+      const { data: deviceExists } = await db.from("portal_device_links").select("user_id").eq("device_hash", deviceHash).maybeSingle();
       if (deviceExists) return json({ error: "تم إنشاء حساب مسبقاً من هذا الجهاز. لا يمكن إنشاء أكثر من حساب واحد للجهاز نفسه." }, 409);
       const phoneHash = await sha256(phone);
       const syntheticEmail = "p-" + phoneHash + "@members.5edma.com";
@@ -68,6 +68,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: createError?.message?.includes("already") ? "هذا الرقم مسجل مسبقاً. استخدم تسجيل الدخول." : "تعذر إنشاء الحساب حالياً. تحقق من البيانات وحاول مجدداً." }, 400);
       }
       const { error: profileError } = await db.from("portal_profiles").insert({ user_id: created.user.id, phone_e164: phone, gender, age, device_hash: deviceHash });
+      if (!profileError) { const { error: linkError } = await db.from("portal_device_links").insert({device_hash:deviceHash,user_id:created.user.id}); if(linkError) console.error("portal device link",linkError); }
       if (profileError) {
         /* account rollback omitted: profile uniqueness is enforced by database constraints */
         console.error("portal profile create", profileError);
@@ -84,7 +85,12 @@ Deno.serve(async (req: Request) => {
       const deviceId = clean(body.device_id, 160);
       const { data: profile } = await db.from("portal_profiles").select("phone_e164,gender,age,device_hash").eq("user_id", authData.user.id).maybeSingle();
       if (!profile) return json({ error: "هذا الحساب غير مسجل في بوابة الطلبات." }, 403);
-      if (!deviceId || await sha256(deviceId) !== profile.device_hash) return json({ error: "هذا الحساب مرتبط بجهاز آخر. لا يمكن استخدامه من هذا الجهاز." }, 403);
+      if (!deviceId || !/^[A-Za-z0-9-]{24,160}$/.test(deviceId)) return json({error:"تعذر التحقق من هذا المتصفح. حدّث الصفحة وحاول مجدداً."},403);
+      const currentDeviceHash = await sha256(deviceId);
+      const {data:claimedDevice}=await db.from("portal_device_links").select("user_id").eq("device_hash",currentDeviceHash).maybeSingle();
+      if(claimedDevice && claimedDevice.user_id!==authData.user.id) return json({error:"هذا المتصفح مرتبط بحساب آخر ولا يمكن استخدامه لحسابين."},403);
+      const {error:linkError}=await db.from("portal_device_links").upsert({device_hash:currentDeviceHash,user_id:authData.user.id},{onConflict:"device_hash",ignoreDuplicates:true});
+      if(linkError) return json({error:"تعذر ربط هذا المتصفح بحسابك. حاول مجدداً."},500);
       return json({ success: true, profile: { phone_e164: profile.phone_e164, gender: profile.gender, age: profile.age } });
     }
 
@@ -96,7 +102,8 @@ Deno.serve(async (req: Request) => {
       if (authError || !authData.user) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401);
       const deviceId = clean(body.device_id, 160);
       const { data: memberProfile } = await db.from("portal_profiles").select("user_id,phone_e164,gender,age,device_hash").eq("user_id", authData.user.id).maybeSingle();
-      if (!memberProfile || !deviceId || await sha256(deviceId) !== memberProfile.device_hash) return json({ error: "تعذر التحقق من حسابك على هذا الجهاز. سجّل الدخول مجدداً." }, 403);
+      const {data:deviceLink}=deviceId?await db.from("portal_device_links").select("user_id").eq("device_hash",await sha256(deviceId)).maybeSingle():{data:null};
+      if (!memberProfile || !deviceLink || deviceLink.user_id!==authData.user.id) return json({ error: "تعذر التحقق من حسابك على هذا المتصفح. سجّل الدخول مجدداً." }, 403);
       const member = memberProfile;
       const f = body.form_data ?? {};
       const kind = clean(f.request_kind, 20);
@@ -247,8 +254,8 @@ Deno.serve(async (req: Request) => {
       if (memberAuthError || !memberAuth.user) return json({ error: "انتهت جلسة الدخول." }, 401);
       const memberId = memberAuth.user.id;
       const deviceId = clean(body.device_id, 160);
-      const { data: memberProfile } = await db.from("portal_profiles").select("device_hash").eq("user_id", memberId).maybeSingle();
-      if (!memberProfile || !deviceId || await sha256(deviceId) !== memberProfile.device_hash) return json({ error: "تعذر التحقق من حسابك على هذا الجهاز." }, 403);
+      const {data:deviceLink}=deviceId?await db.from("portal_device_links").select("user_id").eq("device_hash",await sha256(deviceId)).maybeSingle():{data:null};
+      if (!deviceLink || deviceLink.user_id!==memberId) return json({ error: "تعذر التحقق من حسابك على هذا المتصفح." }, 403);
       if (action === "member_requests") {
         const { data, error } = await db.from("portal_requests").select("id,request_number,public_request_number,queue_number,request_kind,women_request_type,status,payment_status,approved_at,publish_at,published_url,created_at,updated_at,admin_notes").eq("user_id", memberId).order("created_at", { ascending: false }).limit(30);
         if (error) return json({ error: "تعذر تحميل طلباتك." }, 500);
