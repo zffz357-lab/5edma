@@ -834,7 +834,7 @@ async function loadMemberRequests(){
 window.loadMemberRequests=loadMemberRequests;
 const REQUEST_NOTICE_KEY="khitba_request_notice_state_v1";let requestNoticeSeeded=false,requestNoticeSnapshot={};
 function requestSnapshot(rows){const o={};rows.forEach(r=>o[r.id]=[r.status||"",r.queue_number||"",r.public_request_number||"",r.publish_at||"",r.published_url||"",r.updated_at||""].join("|"));return o}
-function updateRequestBadge(n){const b=byId("memberRequestsBadge");if(b){b.hidden=n<1;b.textContent=n?String(n):"0";b.classList.toggle("has-new",n>0)}}
+function updateRequestBadge(n){[byId("memberRequestsBadge"),byId("topRequestBadge")].filter(Boolean).forEach(b=>{b.hidden=n<1;b.textContent=n?String(n):"0";b.classList.toggle("has-new",n>0)})}
 function requestNoticeTone(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const x=new C(),o=x.createOscillator(),g=x.createGain();o.type="sine";o.frequency.value=740;o.connect(g);g.connect(x.destination);g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.07,x.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.28);o.start();o.stop(x.currentTime+.3);setTimeout(()=>x.close(),450)}catch{}}
 async function pollMemberRequestChanges(){
  if(!window.portalAuthSession)return;
