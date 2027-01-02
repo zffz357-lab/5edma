@@ -47,6 +47,32 @@ Deno.serve(async (req: Request) => {
     const action = clean(body.action, 40);
 
 
+    if (action === "donation_submit") {
+      const donorName = clean(body.donor_name, 80) || null;
+      const amount = Number(body.amount), currency = clean(body.currency, 12);
+      const paymentReference = clean(body.payment_reference, 100).replace(/\\s+/g, "");
+      const proof = body.proof_file;
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) return json({ error: "أدخل مبلغاً صحيحاً أكبر من صفر." }, 400);
+      if (!["SYP_NEW", "USD"].includes(currency)) return json({ error: "اختر عملة صحيحة." }, 400);
+      if (!paymentReference && !proof?.data_base64) return json({ error: "أدخل رقم عملية التحويل أو أرفق صورة إثبات التحويل." }, 400);
+      let proofPath: string | null = null;
+      if (proof?.data_base64) {
+        const mime = clean(proof.type, 60).toLowerCase();
+        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "";
+        if (!ext) return json({ error: "صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP." }, 400);
+        const raw = clean(proof.data_base64, 7100000);
+        let binary: string; try { binary = atob(raw); } catch { return json({ error: "ملف الصورة غير صالح." }, 400); }
+        if (binary.length > 5 * 1024 * 1024) return json({ error: "حجم الصورة يجب ألا يتجاوز 5 ميغابايت." }, 400);
+        const bytes = new Uint8Array(binary.length); for (let n=0;n<binary.length;n++) bytes[n]=binary.charCodeAt(n);
+        proofPath = crypto.randomUUID()+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await db.storage.from("portal-donation-proofs").upload(proofPath,bytes,{contentType:mime,upsert:false});
+        if(uploadError)return json({error:"تعذر حفظ صورة التحويل. جرّب إدخال رقم العملية بدلاً منها."},500);
+      }
+      const {data,error}=await db.from("portal_donations").insert({donor_name:donorName,amount,currency,payment_reference:paymentReference||null,proof_path:proofPath}).select("id,created_at,status").single();
+      if(error){if(proofPath)await db.storage.from("portal-donation-proofs").remove([proofPath]);if(error.code==="23505")return json({error:"رقم عملية التحويل مسجل مسبقاً ضمن بلاغ تبرع."},409);console.error("donation submit",error);return json({error:"تعذر حفظ بلاغ التبرع حالياً. حاول مجدداً."},500)}
+      return json({success:true,donation_id:data.id,status:"pending",message:"وصل بلاغ التبرع إلى الإدارة. سيظهر كمبلغ قيد التحقق حتى تتم مطابقته مع تحويل شام كاش."});
+    }
+
     if (action === "public_info") {
       const [{ data: posts }, { data: settings }] = await Promise.all([
         db.from("portal_featured_posts").select("slot,title,post_url,active").eq("active", true).order("slot"),
@@ -331,6 +357,21 @@ Deno.serve(async (req: Request) => {
     const { data: admin } = await db.from("portal_admins").select("role,active").eq("user_id", authData.user.id).maybeSingle();
     if (!admin?.active || admin.role !== "superadmin" || clean(authData.user.email, 255).toLowerCase() !== "zffz357@gmail.com") return json({ error: "هذا الحساب غير مخوّل لإدارة البوابة." }, 403);
 
+
+    if (action === "admin_donations") {
+      const {data,error}=await db.from("portal_donations").select("*").order("created_at",{ascending:false}).limit(200);
+      if(error)return json({error:"تعذر تحميل بلاغات التبرع."},500);
+      const rows=await Promise.all((data??[]).map(async(item:any)=>{if(!item.proof_path)return {...item,proof_url:null};const {data:signed}=await db.storage.from("portal-donation-proofs").createSignedUrl(item.proof_path,300);return {...item,proof_url:signed?.signedUrl??null}}));
+      return json({success:true,donations:rows,pending_count:rows.filter((x:any)=>x.status==="pending").length});
+    }
+    if (action === "admin_review_donation") {
+      const id=clean(body.id,60),status=clean(body.status,20),note=clean(body.admin_note,500);
+      if(!id||!["received","rejected"].includes(status))return json({error:"بيانات مراجعة التبرع غير صحيحة."},400);
+      const {data,error}=await db.from("portal_donations").update({status,admin_note:note||null,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending").select("*").maybeSingle();
+      if(error)return json({error:"تعذر حفظ قرار مراجعة التبرع."},500);
+      if(!data)return json({error:"هذا البلاغ غير موجود أو تمت مراجعته سابقاً."},404);
+      return json({success:true,donation:data});
+    }
 
     if (action === "admin_update_contact") {
       const requestId = clean(body.request_id, 60);
